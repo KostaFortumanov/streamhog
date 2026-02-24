@@ -1,0 +1,28 @@
+[versions]
+kotlin = "2.2.21"
+spring-boot = "4.0.2"
+spring-dependency-management = "1.1.7"
+
+[libraries]
+springBootH2console = { module = "org.springframework.boot:spring-boot-h2console" }
+springBootStarterSecurity = { module = "org.springframework.boot:spring-boot-starter-security" }
+springBootStarterDataJpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa" }
+springBootStarterFlyway = { module = "org.springframework.boot:spring-boot-starter-flyway" }
+springBootStarterWebmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
+springBootStarterDataJpaTest = { module = "org.springframework.boot:spring-boot-starter-data-jpa-test" }
+springBootStarterFlywayTest = { module = "org.springframework.boot:spring-boot-starter-flyway-test" }
+springBootStarterWebmvcTest = { module = "org.springframework.boot:spring-boot-starter-webmvc-test" }
+springBootStarterSecurityTest = { module = "org.springframework.boot:spring-boot-starter-security-test" }
+springBootStarterTest = { module = "org.springframework.boot:spring-boot-starter-test" }
+jacksonModuleKotlin = { module = "tools.jackson.module:jackson-module-kotlin" }
+kotlinReflect = { module = "org.jetbrains.kotlin:kotlin-reflect" }
+kotlinTestJunit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5" }
+h2 = { module = "com.h2database:h2" }
+junitPlatformLauncher = { module = "org.junit.platform:junit-platform-launcher" }
+
+[plugins]
+kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlinSpring = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
+kotlinJpa = { id = "org.jetbrains.kotlin.plugin.jpa", version.ref = "kotlin" }
+springBoot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+springDependencyManagement = { id = "io.spring.dependency-management", version.ref = "spring-dependency-management" }

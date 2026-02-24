@@ -1,0 +1,11 @@
+package me.fortumanov.streamhog.security.repository
+
+import me.fortumanov.streamhog.security.entity.StreamhogUser
+import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.stereotype.Repository
+
+@Repository
+interface StreamhogUserRepository : JpaRepository<StreamhogUser, Long> {
+
+    fun findByUsername(username: String): StreamhogUser?
+}
