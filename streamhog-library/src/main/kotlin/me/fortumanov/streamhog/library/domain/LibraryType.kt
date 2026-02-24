@@ -1,4 +1,4 @@
-package me.fortumanov.streamhog.library.entity
+package me.fortumanov.streamhog.library.domain
 
 enum class LibraryType {
     MOVIES,

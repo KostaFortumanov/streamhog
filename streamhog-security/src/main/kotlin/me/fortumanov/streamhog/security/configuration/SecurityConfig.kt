@@ -1,6 +1,6 @@
 package me.fortumanov.streamhog.security.configuration
 
-import me.fortumanov.streamhog.security.entity.UserRole
+import me.fortumanov.streamhog.security.domain.UserRole
 import me.fortumanov.streamhog.security.service.StreamhogUserService
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration

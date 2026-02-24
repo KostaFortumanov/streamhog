@@ -1,4 +1,4 @@
-package me.fortumanov.streamhog.security.entity
+package me.fortumanov.streamhog.security.domain
 
 import jakarta.persistence.*
 import java.time.LocalDateTime

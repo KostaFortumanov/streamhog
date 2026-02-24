@@ -1,6 +1,6 @@
 package me.fortumanov.streamhog.security.service
 
-import me.fortumanov.streamhog.security.entity.StreamhogUser
+import me.fortumanov.streamhog.security.domain.StreamhogUser
 import me.fortumanov.streamhog.security.repository.StreamhogUserRepository
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.userdetails.User

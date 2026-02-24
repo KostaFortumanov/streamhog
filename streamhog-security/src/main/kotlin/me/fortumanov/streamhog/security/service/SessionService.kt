@@ -1,7 +1,7 @@
 package me.fortumanov.streamhog.security.service
 
-import me.fortumanov.streamhog.security.entity.StreamhogSession
-import me.fortumanov.streamhog.security.entity.StreamhogUser
+import me.fortumanov.streamhog.security.domain.StreamhogSession
+import me.fortumanov.streamhog.security.domain.StreamhogUser
 import me.fortumanov.streamhog.security.repository.StreamhogSessionRepository
 import me.fortumanov.streamhog.commons.util.loggerFor
 import org.springframework.stereotype.Service

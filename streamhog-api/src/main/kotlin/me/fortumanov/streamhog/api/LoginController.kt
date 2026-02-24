@@ -1,12 +1,12 @@
 package me.fortumanov.streamhog.api
 
 import jakarta.servlet.http.HttpServletRequest
+import me.fortumanov.streamhog.commons.util.authToken
+import me.fortumanov.streamhog.commons.util.userAgent
 import me.fortumanov.streamhog.requests.LoginRequest
 import me.fortumanov.streamhog.responses.TokenResponse
 import me.fortumanov.streamhog.security.service.SessionService
 import me.fortumanov.streamhog.security.service.StreamhogUserService
-import me.fortumanov.streamhog.commons.util.authToken
-import me.fortumanov.streamhog.commons.util.userAgent
 import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.Authentication
@@ -28,7 +28,7 @@ class LoginController(
     fun login(@RequestBody loginRequest: LoginRequest, request: HttpServletRequest): TokenResponse =
         with(loginRequest) {
             val authentication = authenticationManager.authenticate(
-                UsernamePasswordAuthenticationToken(username, password)
+                UsernamePasswordAuthenticationToken(username, password),
             )
             SecurityContextHolder.getContext().authentication = authentication
 
@@ -36,7 +36,6 @@ class LoginController(
             // TODO parse user agent
             TokenResponse(sessionService.createSession(user, request.userAgent()))
         }
-
 
     @PostMapping("/logout")
     fun logout(request: HttpServletRequest, authentication: Authentication) {

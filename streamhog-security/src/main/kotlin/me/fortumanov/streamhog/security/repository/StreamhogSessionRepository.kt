@@ -1,6 +1,6 @@
 package me.fortumanov.streamhog.security.repository
 
-import me.fortumanov.streamhog.security.entity.StreamhogSession
+import me.fortumanov.streamhog.security.domain.StreamhogSession
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
 

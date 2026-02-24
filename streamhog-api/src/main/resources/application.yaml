@@ -11,3 +11,6 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+
+tmdb:
+  read-access-token: set-api-token
