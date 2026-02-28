@@ -14,3 +14,6 @@ spring:
 
 tmdb:
   read-access-token: set-api-token
+
+omdb:
+  api-key: set-api-key

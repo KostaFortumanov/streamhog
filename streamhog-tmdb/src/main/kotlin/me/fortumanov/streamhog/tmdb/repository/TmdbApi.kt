@@ -1,14 +1,14 @@
 package me.fortumanov.streamhog.tmdb.repository
 
+import me.fortumanov.streamhog.commons.config.RequestInterceptor
 import me.fortumanov.streamhog.commons.util.loggerFor
-import me.fortumanov.streamhog.tmdb.domain.TmdbSearchTvShowResponse
-import me.fortumanov.streamhog.tmdb.domain.TmdbTvShowDetails
+import me.fortumanov.streamhog.tmdb.domain.*
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.stereotype.Service
+import org.springframework.stereotype.Repository
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
 
-@Service
+@Repository
 class TmdbApi(
     // TODO use later implemented config
     @Value($$"${tmdb.read-access-token}") val token: String,
@@ -17,27 +17,72 @@ class TmdbApi(
     private val logger = loggerFor<TmdbApi>()
 
     private val api = RestClient.builder()
+        .requestInterceptor(RequestInterceptor())
         .baseUrl("https://api.themoviedb.org/3")
         .defaultHeaders { it.setBearerAuth(token) }
         .build()
 
-    fun searchTvShow(query: String, year: String?): TmdbSearchTvShowResponse? = runCatching {
+    fun searchMovie(query: String, year: String?): TmdbResultsListResponse<TmdbMovie>? = runCatching {
+        api.get()
+            .uri("/search/movie?&query=$query&primary_release_year=$year")
+            .retrieve()
+            .body<TmdbResultsListResponse<TmdbMovie>>()
+    }.getOrElse {
+        logger.error("Searching tmdb movies failed with error [{}]", it.message, it)
+        null
+    }
+
+    fun findMovieByTmdbId(tmdbId: String): TmdbMovieDetails? = runCatching {
+        api.get()
+            .uri("/movie/$tmdbId?append_to_response=keywords,credits")
+            .retrieve()
+            .body<TmdbMovieDetails>()
+    }.getOrElse {
+        logger.error("Find movie by tmdb id [{}] failed with error [{}]", tmdbId, it.message, it)
+        null
+    }
+
+    fun searchTvShow(query: String, year: String?): TmdbResultsListResponse<TmdbTvShow>? = runCatching {
         api.get()
             .uri("/search/tv?query=$query&first_air_date_year=$year")
             .retrieve()
-            .body<TmdbSearchTvShowResponse>()
+            .body<TmdbResultsListResponse<TmdbTvShow>>()
     }.getOrElse {
         logger.error("Searching tmdb tv shows failed with error [{}]", it.message, it)
         null
     }
 
-    fun findTvShowByProviderId(providerId: String): TmdbTvShowDetails? = runCatching {
+    fun findTvShowByTmdbId(tmdbId: String): TmdbTvShowDetails? = runCatching {
         api.get()
-            .uri("/tv/$providerId")
+            .uri("/tv/$tmdbId?append_to_response=keywords,credits")
             .retrieve()
             .body<TmdbTvShowDetails>()
     }.getOrElse {
-        logger.error("Find tv show by tmdb id failed with error [{}]", it.message, it)
+        logger.error("Find tv show by tmdb id [{}] failed with error [{}]", tmdbId, it.message, it)
         null
     }
+
+    fun findTvShowSeasonDetails(tmdbId: String, seasonNumber: Int): TmdbTvSeasonDetails? = runCatching {
+        api.get()
+            .uri("/tv/$tmdbId/season/$seasonNumber")
+            .retrieve()
+            .body<TmdbTvSeasonDetails>()
+    }.getOrElse {
+        logger.error("Find tv season details failed with error [{}]", it.message, it)
+        null
+    }
+
+    fun findTvEpisodeDetails(tmdbId: String, seasonNumber: Int, episodeNumber: Int): TmdbTvEpisodeDetails? =
+        runCatching {
+            api.get()
+                .uri("tv/$tmdbId/season/$seasonNumber/episode/$episodeNumber")
+                .retrieve()
+                .body<TmdbTvEpisodeDetails>()
+        }.getOrElse {
+            logger.error("Find tv episode details failed with error [{}]", it.message, it)
+            null
+        }
+
+    // TODO append "External Id", "Credits" where applicable
+    // TODO episode groups
 }

@@ -1,8 +1,8 @@
 package me.fortumanov.streamhog.api
 
 import me.fortumanov.streamhog.commons.util.loggerFor
-import me.fortumanov.streamhog.library.VideoMetadataProvider
 import me.fortumanov.streamhog.library.domain.ExternalTvShow
+import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
 import org.springframework.beans.factory.getBeansOfType
 import org.springframework.context.ApplicationContext
 import org.springframework.web.bind.annotation.GetMapping
@@ -39,7 +39,7 @@ class TestController(
         @RequestParam query: String,
         @RequestParam year: String?,
         @RequestParam providerId: String?,
-    ): ExternalTvShow? = videoMetadataProvidersMap["TmdbMetadataProvider"]?.identifyTvShow(
+    ): ExternalTvShow? = videoMetadataProvidersMap["OmdbMetadataProvider"]?.identifyTvShow(
         title = query,
         year = year,
         providerId = providerId,

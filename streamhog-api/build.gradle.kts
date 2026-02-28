@@ -1,7 +1,8 @@
 dependencies {
-    implementation(project(":streamhog-security"))
-    implementation(project(":streamhog-library"))
     implementation(project(":streamhog-commons"))
+    implementation(project(":streamhog-library"))
+    implementation(project(":streamhog-omdb"))
+    implementation(project(":streamhog-security"))
     implementation(project(":streamhog-tmdb"))
 
     implementation(libs.springBootH2console)
