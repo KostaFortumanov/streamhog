@@ -23,7 +23,7 @@ data class TmdbMovieDetails(
 
     val budget: Int,
 
-    val genres: List<TmdbGenre>,
+    val genres: List<TmdbNamedEntity>,
 
     val homepage: String?,
 
@@ -71,4 +71,8 @@ data class TmdbMovieDetails(
     val keywords: TmdbKeywords,
 
     val credits: TmdbCredits,
+
+    val images: TmdbImages,
 )
+
+data class TmdbKeywords(val keywords: List<TmdbNamedEntity>)

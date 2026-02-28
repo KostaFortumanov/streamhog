@@ -34,7 +34,7 @@ class TmdbApi(
 
     fun findMovieByTmdbId(tmdbId: String): TmdbMovieDetails? = runCatching {
         api.get()
-            .uri("/movie/$tmdbId?append_to_response=keywords,credits")
+            .uri("/movie/$tmdbId?append_to_response=keywords,credits,images&include_image_language=en-US,null")
             .retrieve()
             .body<TmdbMovieDetails>()
     }.getOrElse {
@@ -54,7 +54,7 @@ class TmdbApi(
 
     fun findTvShowByTmdbId(tmdbId: String): TmdbTvShowDetails? = runCatching {
         api.get()
-            .uri("/tv/$tmdbId?append_to_response=keywords,credits")
+            .uri("/tv/$tmdbId?append_to_response=keywords,credits,images&include_image_language=en-US,null")
             .retrieve()
             .body<TmdbTvShowDetails>()
     }.getOrElse {

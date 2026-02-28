@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import java.time.LocalDate
 
-// TODO combine with TmdbTvSeasonEpisode
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class TmdbTvEpisodeDetails(
     val id: Int,
@@ -17,6 +16,9 @@ data class TmdbTvEpisodeDetails(
     @JsonFormat(pattern = "yyyy-MM-dd")
     @JsonProperty("air_date")
     val airDate: LocalDate?,
+
+    @JsonProperty("show_id")
+    val showId: Int?,
 
     @JsonProperty("season_number")
     val seasonNumber: Int,
@@ -33,16 +35,16 @@ data class TmdbTvEpisodeDetails(
     @JsonProperty("vote_count")
     val voteCount: Int,
 
-    val crew: List<TmdbCrew>,
-
-    @JsonProperty("guest_stars")
-    val guestStars: List<TmdbCast>,
-
-    val runtime: Int?,
+    val runtime: Int,
 
     @JsonProperty("production_code")
     val productionCode: String?,
 
     @JsonProperty("still_path")
     val stillPath: String?,
+
+    val crew: List<TmdbCrew> = listOf(),
+
+    @JsonProperty("guest_stars")
+    val guestStars: List<TmdbCast> = listOf(),
 )

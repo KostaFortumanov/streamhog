@@ -5,8 +5,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import java.time.LocalDate
 
-// TODO separate classes and remove not needed fields
-
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class TmdbTvShowDetails(
     val id: Int,
@@ -21,7 +19,7 @@ data class TmdbTvShowDetails(
     val backdropPath: String?,
 
     @JsonProperty("created_by")
-    val createdBy: List<TmdbCreatedBy>,
+    val createdBy: List<TmdbPerson>,
 
     @JsonProperty("episode_run_time")
     val episodeRunTime: List<Int>,
@@ -30,7 +28,7 @@ data class TmdbTvShowDetails(
     @JsonProperty("first_air_date")
     val firstAirDate: LocalDate?,
 
-    val genres: List<TmdbGenre>,
+    val genres: List<TmdbNamedEntity>,
 
     val homepage: String?,
 
@@ -44,10 +42,10 @@ data class TmdbTvShowDetails(
     val lastAirDate: LocalDate?,
 
     @JsonProperty("last_episode_to_air")
-    val lastEpisodeToAir: TmdbEpisodeToAir?,
+    val lastEpisodeToAir: TmdbTvEpisodeDetails?,
 
     @JsonProperty("next_episode_to_air")
-    val nextEpisodeToAir: TmdbEpisodeToAir?,
+    val nextEpisodeToAir: TmdbTvEpisodeDetails?,
 
     val networks: List<TmdbNetwork>,
 
@@ -94,76 +92,11 @@ data class TmdbTvShowDetails(
     @JsonProperty("vote_count")
     val voteCount: Int,
 
-    val keywords: TmdbResultsListResponse<TmdbKeyword>,
+    val keywords: TmdbResultsListResponse<TmdbNamedEntity>,
 
     val credits: TmdbCredits,
-)
 
-@JsonIgnoreProperties(ignoreUnknown = true)
-data class TmdbCreatedBy(
-    val id: Int,
-
-    @JsonProperty("credit_id")
-    val creditId: String,
-
-    val name: String,
-
-    val gender: Int,
-
-    @JsonProperty("profile_path")
-    val profilePath: String?,
-)
-
-@JsonIgnoreProperties(ignoreUnknown = true)
-data class TmdbEpisodeToAir(
-    val id: Int,
-
-    val name: String,
-
-    val overview: String,
-
-    @JsonProperty("show_id")
-    val showId: Int,
-
-    @JsonProperty("season_number")
-    val seasonNumber: Int,
-
-    @JsonProperty("episode_number")
-    val episodeNumber: Int,
-
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @JsonProperty("air_date")
-    val airDate: LocalDate?,
-
-    @JsonProperty("vote_average")
-    val voteAverage: Double,
-
-    @JsonProperty("vote_count")
-    val voteCount: Int,
-
-    @JsonProperty("episode_type")
-    val episodeType: String?,
-
-    val runtime: Int,
-
-    @JsonProperty("production_code")
-    val productionCode: String?,
-
-    @JsonProperty("still_path")
-    val stillPath: String?,
-)
-
-@JsonIgnoreProperties(ignoreUnknown = true)
-data class TmdbNetwork(
-    val id: Int,
-
-    val name: String,
-
-    @JsonProperty("logo_path")
-    val logoPath: String?,
-
-    @JsonProperty("origin_country")
-    val originCountry: String?,
+    val images: TmdbImages
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)

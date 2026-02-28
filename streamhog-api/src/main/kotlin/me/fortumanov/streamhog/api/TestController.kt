@@ -39,7 +39,7 @@ class TestController(
         @RequestParam query: String,
         @RequestParam year: String?,
         @RequestParam providerId: String?,
-    ): ExternalTvShow? = videoMetadataProvidersMap["OmdbMetadataProvider"]?.identifyTvShow(
+    ): ExternalTvShow? = videoMetadataProvidersMap["TmdbMetadataProvider"]?.identifyTvShow(
         title = query,
         year = year,
         providerId = providerId,
