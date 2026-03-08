@@ -3,6 +3,7 @@ package me.fortumanov.streamhog.api
 import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.library.domain.ExternalTvShow
 import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
+import me.fortumanov.streamhog.library.service.FfProbeService
 import org.springframework.beans.factory.getBeansOfType
 import org.springframework.context.ApplicationContext
 import org.springframework.web.bind.annotation.GetMapping
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api")
 class TestController(
     val applicationContext: ApplicationContext,
+    val ffProbeService: FfProbeService,
 ) {
 
     val logger = loggerFor<TestController>()
@@ -47,4 +49,7 @@ class TestController(
         logger.warn("No video metadata provider named [TmdbMetadataProvider] was found")
         null
     }
+
+    @GetMapping("/probe")
+    fun probeTest(@RequestParam filePath: String) = ffProbeService.probeFile(filePath)
 }
