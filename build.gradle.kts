@@ -1,13 +1,12 @@
-
 import org.jetbrains.kotlin.allopen.gradle.AllOpenExtension
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    alias(libs.plugins.kotlinJvm) apply false
-    alias(libs.plugins.kotlinSpring) apply false
-    alias(libs.plugins.kotlinJpa) apply false
-    alias(libs.plugins.springBoot) apply false
-    alias(libs.plugins.springDependencyManagement) apply false
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.spring) apply false
+    alias(libs.plugins.kotlin.jpa) apply false
+    alias(libs.plugins.spring.boot) apply false
+    alias(libs.plugins.spring.dependency.management) apply false
 }
 
 group = "me.fortumanov"
@@ -23,6 +22,18 @@ subprojects {
 
     repositories {
         mavenCentral()
+    }
+
+    dependencies {
+        val libs = rootProject.libs
+
+        implementation(libs.spring.boot.starter.webmvc)
+        implementation(libs.kotlin.reflect)
+        implementation(libs.jackson.module.kotlin)
+
+        testImplementation(libs.spring.boot.starter.test)
+        testImplementation(libs.kotest.runner.junit5)
+        testImplementation(libs.kotest.assertions.core)
     }
 
     extensions.configure<JavaPluginExtension> {
@@ -44,4 +55,8 @@ subprojects {
     tasks.withType<Test> {
         useJUnitPlatform()
     }
+}
+
+repositories {
+    mavenCentral()
 }

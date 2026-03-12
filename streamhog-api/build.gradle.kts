@@ -5,20 +5,15 @@ dependencies {
     implementation(project(":streamhog-security"))
     implementation(project(":streamhog-tmdb"))
 
-    implementation(libs.springBootH2console)
-    implementation(libs.springBootStarterSecurity)
-    implementation(libs.springBootStarterDataJpa)
-    implementation(libs.springBootStarterFlyway)
-    implementation(libs.springBootStarterWebmvc)
-    implementation(libs.kotlinReflect)
-    implementation(libs.jacksonModuleKotlin)
+    implementation(libs.spring.boot.h2console)
+    implementation(libs.spring.boot.starter.security)
+    implementation(libs.spring.boot.starter.data.jpa)
+    implementation(libs.spring.boot.starter.flyway)
 
     runtimeOnly(libs.h2)
 
-    testImplementation(libs.springBootStarterDataJpaTest)
-    testImplementation(libs.springBootStarterFlywayTest)
-    testImplementation(libs.springBootStarterWebmvcTest)
-    testImplementation(libs.springBootStarterSecurityTest)
-    testImplementation(libs.kotlinTestJunit5)
-    testRuntimeOnly(libs.junitPlatformLauncher)
+    testImplementation(libs.spring.boot.starter.data.jpa.test)
+    testImplementation(libs.spring.boot.starter.flyway.test)
+    testImplementation(libs.spring.boot.starter.webmvc.test)
+    testImplementation(libs.spring.boot.starter.security.test)
 }

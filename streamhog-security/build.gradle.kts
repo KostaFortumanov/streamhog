@@ -2,13 +2,9 @@ import org.springframework.boot.gradle.tasks.bundling.BootJar
 
 dependencies {
     implementation(project(":streamhog-commons"))
-    implementation(libs.springBootStarterSecurity)
-    implementation(libs.springBootStarterDataJpa)
-    implementation(libs.springBootStarterWebmvc)
-    implementation(libs.kotlinReflect)
 
-    testImplementation(libs.springBootStarterTest)
-    testImplementation(libs.kotlinTestJunit5)
+    implementation(libs.spring.boot.starter.security)
+    implementation(libs.spring.boot.starter.data.jpa)
 }
 
 tasks.named<BootJar>("bootJar") {
