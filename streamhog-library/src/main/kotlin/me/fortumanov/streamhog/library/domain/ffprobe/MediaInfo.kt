@@ -1,7 +1,9 @@
-package me.fortumanov.streamhog.library.domain
+package me.fortumanov.streamhog.library.domain.ffprobe
 
-// TODO separate
-// TODO Are these entities?
+import me.fortumanov.streamhog.library.domain.MediaStreamType
+import me.fortumanov.streamhog.library.domain.VideoRange
+import me.fortumanov.streamhog.library.domain.VideoRangeType
+
 data class MediaInfo(
     val container: String,
     val durationMillis: Long,
@@ -47,20 +49,3 @@ data class MediaChapter(
     val title: String,
     val startMillis: Long,
 )
-
-enum class MediaStreamType {
-    VIDEO,
-    AUDIO,
-    SUBTITLE,
-}
-
-enum class VideoRange {
-    SDR,
-    HDR,
-}
-
-enum class VideoRangeType {
-    SDR,
-    HDR10,
-    HLG
-}

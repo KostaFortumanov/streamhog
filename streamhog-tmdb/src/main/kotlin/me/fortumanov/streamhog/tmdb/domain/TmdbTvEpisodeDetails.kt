@@ -7,7 +7,7 @@ import java.time.LocalDate
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class TmdbTvEpisodeDetails(
-    val id: Int,
+    override val id: Int,
 
     val name: String,
 
@@ -15,7 +15,7 @@ data class TmdbTvEpisodeDetails(
 
     @JsonFormat(pattern = "yyyy-MM-dd")
     @JsonProperty("air_date")
-    val airDate: LocalDate?,
+    val airDate: LocalDate,
 
     @JsonProperty("show_id")
     val showId: Int?,
@@ -47,4 +47,17 @@ data class TmdbTvEpisodeDetails(
 
     @JsonProperty("guest_stars")
     val guestStars: List<TmdbCast> = listOf(),
-)
+
+    @JsonProperty("external_ids")
+    val externalIds: TmdbExternalIds? = null,
+) : TmdbIds {
+
+    override val imdbId: String?
+        get() = externalIds?.imdbId
+
+    val credits: TmdbCredits
+        get() = TmdbCredits(guestStars, crew)
+
+    val imageUrl: String?
+        get() = stillPath?.let { "${TmdbUrls.BASE_IMAGE_URL}$it" }
+}

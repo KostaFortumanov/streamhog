@@ -1,12 +1,6 @@
-package me.fortumanov.streamhog.library.domain
+package me.fortumanov.streamhog.library.domain.ffprobe
 
 import com.fasterxml.jackson.annotation.JsonProperty
-
-data class FfProbeOutput(
-    val streams: List<FfProbeStream> = emptyList(),
-    val chapters: List<FfProbeChapter> = emptyList(),
-    val format: FfProbeFormat,
-)
 
 data class FfProbeStream(
     val index: Int,
@@ -153,66 +147,3 @@ data class FfProbeStream(
     val hearingImpaired: Boolean
         get() = disposition?.hearingImpaired == 1
 }
-
-data class FfProbeChapter(
-    @JsonProperty("start_time")
-    val startTime: String,
-
-    val tags: Map<String, String> = emptyMap(),
-)
-
-data class FfProbeFormat(
-    @JsonProperty("format_name")
-    val formatName: String,
-
-    val duration: String? = null,
-
-    val size: String? = null,
-
-    @JsonProperty("bit_rate")
-    val bitrate: String? = null,
-)
-
-data class FfProbeDisposition(
-    val default: Int,
-
-    val dub: Int,
-
-    val original: Int,
-
-    val comment: Int,
-
-    val lyrics: Int,
-
-    val karaoke: Int,
-
-    val forced: Int,
-
-    @JsonProperty("hearing_impaired")
-    val hearingImpaired: Int,
-
-    @JsonProperty("visual_impaired")
-    val visualImpaired: Int,
-
-    @JsonProperty("clean_effects")
-    val cleanEffects: Int,
-
-    @JsonProperty("attached_pic")
-    val attachedPic: Int,
-
-    @JsonProperty("timed_thumbnails")
-    val timedThumbnails: Int,
-
-    val captions: Int,
-
-    val descriptions: Int,
-
-    val metadata: Int,
-
-    val dependent: Int,
-
-    @JsonProperty("still_image")
-    val stillImage: Int,
-
-    val multilayer: Int,
-)

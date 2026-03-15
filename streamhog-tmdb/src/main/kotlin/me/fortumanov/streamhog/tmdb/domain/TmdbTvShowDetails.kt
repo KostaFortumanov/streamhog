@@ -7,7 +7,7 @@ import java.time.LocalDate
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class TmdbTvShowDetails(
-    val id: Int,
+    override val id: Int,
 
     val name: String,
 
@@ -59,10 +59,10 @@ data class TmdbTvShowDetails(
     val originCountry: List<String>,
 
     @JsonProperty("original_language")
-    val originalLanguage: String?,
+    val originalLanguage: String,
 
     @JsonProperty("original_name")
-    val originalName: String?,
+    val originalName: String,
 
     val popularity: Double,
 
@@ -96,8 +96,18 @@ data class TmdbTvShowDetails(
 
     val credits: TmdbCredits,
 
-    val images: TmdbImages
-)
+    val images: TmdbImages,
+
+    @JsonProperty("content_ratings")
+    val contentRatings: TmdbResultsListResponse<TmdbContentRating>,
+
+    @JsonProperty("external_ids")
+    val externalIds: TmdbExternalIds,
+) : TmdbIds {
+
+    override val imdbId: String
+        get() = externalIds.imdbId
+}
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class TmdbSeason(

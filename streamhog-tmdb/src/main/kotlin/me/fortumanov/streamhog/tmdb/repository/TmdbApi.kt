@@ -18,7 +18,7 @@ class TmdbApi(
 
     private val api = RestClient.builder()
         .requestInterceptor(RequestInterceptor())
-        .baseUrl("https://api.themoviedb.org/3")
+        .baseUrl(TmdbUrls.BASE_URL)
         .defaultHeaders { it.setBearerAuth(token) }
         .build()
 
@@ -34,7 +34,7 @@ class TmdbApi(
 
     fun findMovieByTmdbId(tmdbId: String): TmdbMovieDetails? = runCatching {
         api.get()
-            .uri("/movie/$tmdbId?append_to_response=keywords,credits,images&include_image_language=en-US,null")
+            .uri("/movie/$tmdbId?append_to_response=keywords,credits,images,release_dates&include_image_language=en-US,null")
             .retrieve()
             .body<TmdbMovieDetails>()
     }.getOrElse {
@@ -54,7 +54,7 @@ class TmdbApi(
 
     fun findTvShowByTmdbId(tmdbId: String): TmdbTvShowDetails? = runCatching {
         api.get()
-            .uri("/tv/$tmdbId?append_to_response=keywords,credits,images&include_image_language=en-US,null")
+            .uri("/tv/$tmdbId?append_to_response=keywords,credits,images,content_ratings,external_ids&include_image_language=en-US,null")
             .retrieve()
             .body<TmdbTvShowDetails>()
     }.getOrElse {
@@ -75,7 +75,7 @@ class TmdbApi(
     fun findTvEpisodeDetails(tmdbId: String, seasonNumber: Int, episodeNumber: Int): TmdbTvEpisodeDetails? =
         runCatching {
             api.get()
-                .uri("tv/$tmdbId/season/$seasonNumber/episode/$episodeNumber")
+                .uri("/tv/$tmdbId/season/$seasonNumber/episode/$episodeNumber?append_to_response=external_ids")
                 .retrieve()
                 .body<TmdbTvEpisodeDetails>()
         }.getOrElse {
@@ -83,6 +83,5 @@ class TmdbApi(
             null
         }
 
-    // TODO append "External Id", "Credits" where applicable
     // TODO episode groups
 }

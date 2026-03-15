@@ -29,4 +29,8 @@ data class TmdbTvSeasonDetails(
     val posterPath: String?,
 
     val networks: List<TmdbNetwork>,
-)
+) {
+
+    val imageUrl: String?
+        get() = posterPath?.let { "${TmdbUrls.BASE_IMAGE_URL}$posterPath" }
+}

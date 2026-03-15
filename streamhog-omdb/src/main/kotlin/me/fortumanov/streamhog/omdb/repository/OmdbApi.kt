@@ -20,7 +20,6 @@ class OmdbApi(
     private val api = RestClient.builder()
         .requestInterceptor(RequestInterceptor())
         .baseUrl("https://www.omdbapi.com/")
-        .defaultUriVariables(mapOf("apikey" to apiKey))
         .build()
 
     fun search(title: String, year: String?, type: OmdbType): OmdbSearchResponse? = runCatching {

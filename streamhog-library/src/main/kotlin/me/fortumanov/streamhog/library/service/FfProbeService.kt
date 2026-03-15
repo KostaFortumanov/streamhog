@@ -1,7 +1,10 @@
 package me.fortumanov.streamhog.library.service
 
 import me.fortumanov.streamhog.commons.util.getIfNotBlank
-import me.fortumanov.streamhog.library.domain.*
+import me.fortumanov.streamhog.library.domain.MediaStreamType
+import me.fortumanov.streamhog.library.domain.VideoRange
+import me.fortumanov.streamhog.library.domain.VideoRangeType
+import me.fortumanov.streamhog.library.domain.ffprobe.*
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import tools.jackson.databind.ObjectMapper
@@ -194,14 +197,18 @@ class FfProbeService(
 
     fun parseBitRateFromTags(stream: FfProbeStream): Long? {
         val bps = (stream.tags.getIfNotBlank("BPS-eng") ?: stream.tags.getIfNotBlank("BPS"))?.toLongOrNull()
-        val duration = (stream.tags.getIfNotBlank("DURATION-eng") ?: stream.tags.getIfNotBlank("DURATION"))?.let {
-            LocalTime.parse(it).toSecondOfDay()
-        }
+        return bps ?: run {
+            val numBytes = (stream.tags.getIfNotBlank("NUMBER_OF_BYTES-eng")
+                ?: stream.tags.getIfNotBlank("NUMBER_OF_BYTES"))?.toLongOrNull()
+            val duration = (stream.tags.getIfNotBlank("DURATION-eng") ?: stream.tags.getIfNotBlank("DURATION"))?.let {
+                LocalTime.parse(it).toSecondOfDay()
+            }
 
-        return if (bps != null && duration != null) {
-            (bps * 8) / duration
-        } else {
-            null
+            if (numBytes != null && duration != null && duration != 0) {
+                (numBytes * 8) / duration
+            } else {
+                null
+            }
         }
     }
 

@@ -1,0 +1,38 @@
+package me.fortumanov.streamhog.library.domain
+
+import jakarta.persistence.*
+import me.fortumanov.streamhog.library.converter.ExternalIdsConverter
+import java.time.LocalDate
+
+@Entity
+@Table(name = "episodes")
+data class Episode(
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long,
+
+    @Column(name = "title")
+    val title: String,
+
+    @Column(name = "number")
+    val number: Int,
+
+    @Column(name = "overview")
+    val overview: String?,
+
+    @Column(name = "release_date")
+    val releaseDate: LocalDate?,
+
+    @OneToOne
+    @JoinColumn(name = "image_id")
+    val image: Image?,
+
+    @ManyToOne
+    @JoinColumn(name = "season_id")
+    val season: Season,
+
+    @Lob
+    @Column(name = "external_ids")
+    @Convert(converter = ExternalIdsConverter::class)
+    val externalIds: Map<ExternalIdType, String>,
+)

@@ -7,6 +7,242 @@ create table libraries
     date_created timestamp without time zone not null default current_timestamp
 );
 
+create table media_items
+(
+    id            bigint auto_increment primary key,
+    path          text   not null,
+    container     text   not null,
+    duration_ms   bigint not null,
+    size_bytes    bigint not null,
+    total_bitrate bigint not null,
+    type          text   not null,
+    media_type    text   not null,
+    library_id    bigint not null references libraries (id),
+    unique (library_id, path)
+);
+
+create table media_item_streams
+(
+    id                 bigint auto_increment primary key,
+    media_item_id      bigint  not null references media_items (id),
+    index              integer not null,
+    codec              text    not null,
+    type               text    not null,
+    profile            text,
+    level              integer,
+    codec_tag          text,
+    width              integer,
+    height             integer,
+    aspect_ratio       text,
+    anamorphic         boolean not null,
+    interlaced         boolean not null,
+    average_frame_rate real,
+    real_frame_rate    real,
+    bitrate            bigint,
+    bit_depth          integer,
+    video_range        text,
+    video_range_type   text,
+    color_space        text,
+    color_transfer     text,
+    color_primaries    text,
+    pixel_format       text,
+    sample_rate        text,
+    channels           integer,
+    channel_layout     text,
+    is_default         boolean not null,
+    is_forced          boolean not null,
+    hearing_impaired   boolean not null,
+    language           text,
+    title              text
+);
+
+create table media_item_chapters
+(
+    id            bigint auto_increment primary key,
+    media_item_id bigint not null references media_items (id),
+    title         text   not null,
+    start_ms      bigint not null
+);
+
+create table images
+(
+    id     bigint auto_increment primary key,
+    path   text    not null,
+    type   text    not null,
+    width  integer not null,
+    height integer not null
+);
+
+create table movies
+(
+    id                 bigint auto_increment primary key,
+    title              text not null,
+    original_title     text,
+    overview           text,
+    parental_rating    text,
+    release_date       text,
+    runtime            text,
+    language           text,
+    country            text,
+    poster_image_id    bigint references images (id),
+    backdrop_image_id  bigint references images (id),
+    thumbnail_image_id bigint references images (id),
+    logo_image_id      bigint references images (id),
+    external_ids       clob not null default '{}'
+);
+
+create table tv_shows
+(
+    id                 bigint auto_increment primary key,
+    title              text not null,
+    original_title     text,
+    overview           text,
+    parental_rating    text,
+    release_date       text,
+    runtime            text,
+    language           text,
+    country            text,
+    poster_image_id    bigint references images (id),
+    backdrop_image_id  bigint references images (id),
+    thumbnail_image_id bigint references images (id),
+    logo_image_id      bigint references images (id),
+    external_ids       clob not null default '{}'
+);
+
+create table seasons
+(
+    id              bigint auto_increment primary key,
+    title           text    not null,
+    number          integer not null,
+    overview        text,
+    release_date    date,
+    poster_image_id bigint references images (id),
+    tv_show_id      bigint  not null references tv_shows (id)
+);
+
+create table episodes
+(
+    id           bigint auto_increment primary key,
+    title        text    not null,
+    number       integer not null,
+    overview     text,
+    release_date date,
+    image_id     bigint references images (id),
+    season_id    bigint references seasons (id),
+    external_ids clob    not null default '{}'
+);
+
+create table genres
+(
+    id   bigint auto_increment primary key,
+    name text not null
+);
+
+create table movie_genres
+(
+    id       bigint auto_increment primary key,
+    movie_id bigint not null references movies (id),
+    genre_id bigint not null references genres (id),
+    unique (movie_id, genre_id)
+);
+
+create table tv_show_genres
+(
+    id         bigint auto_increment primary key,
+    tv_show_id bigint not null references tv_shows (id),
+    genre_id   bigint not null references genres (id),
+    unique (tv_show_id, genre_id)
+);
+
+create table keywords
+(
+    id   bigint auto_increment primary key,
+    name text not null
+);
+
+create table movie_keywords
+(
+    id         bigint auto_increment primary key,
+    movie_id   bigint not null references movies (id),
+    keyword_id bigint not null references keywords (id),
+    unique (movie_id, keyword_id)
+);
+
+create table tv_show_keywords
+(
+    id         bigint auto_increment primary key,
+    tv_show_id bigint not null references tv_shows (id),
+    keyword_id bigint not null references keywords (id),
+    unique (tv_show_id, keyword_id)
+);
+
+create table people
+(
+    id           bigint auto_increment primary key,
+    name         text not null,
+    overview     text,
+    birthday     date,
+    deathday     date,
+    birthplace   text,
+    image_id     bigint references images (id),
+    external_ids clob not null default '{}'
+);
+
+create table movie_people
+(
+    id        bigint auto_increment primary key,
+    movie_id  bigint not null references movies (id),
+    person_id bigint not null references people (id),
+    role      text   not null,
+    unique (movie_id, person_id)
+);
+
+create table tv_show_people
+(
+    id         bigint auto_increment primary key,
+    tv_show_id bigint not null references tv_shows (id),
+    person_id  bigint not null references people (id),
+    role       text   not null,
+    unique (tv_show_id, person_id)
+);
+
+create table episode_people
+(
+    id                  bigint auto_increment primary key,
+    episode_id          bigint not null references episodes (id),
+    person_id           bigint not null references people (id),
+    role                text   not null,
+    episode_person_type text   not null,
+    unique (episode_id, person_id)
+);
+
+create table movie_external_ratings
+(
+    id       bigint auto_increment primary key,
+    rating   text   not null,
+    type     text   not null,
+    movie_id bigint not null references movies (id),
+    unique (movie_id, type)
+);
+
+create table tv_show_external_ratings
+(
+    id         bigint auto_increment primary key,
+    rating     text   not null,
+    type       text   not null,
+    tv_show_id bigint not null references tv_shows (id),
+    unique (tv_show_id, type)
+);
+
+create table episode_external_ratings
+(
+    id         bigint auto_increment primary key,
+    rating     text   not null,
+    type       text   not null,
+    episode_id bigint not null references episodes (id),
+    unique (episode_id, type)
+);
+
 create table users
 (
     id           bigint auto_increment primary key,

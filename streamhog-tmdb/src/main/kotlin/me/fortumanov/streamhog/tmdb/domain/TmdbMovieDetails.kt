@@ -7,7 +7,7 @@ import java.time.LocalDate
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class TmdbMovieDetails(
-    val id: Int,
+    override val id: Int,
 
     val title: String,
 
@@ -28,7 +28,7 @@ data class TmdbMovieDetails(
     val homepage: String?,
 
     @JsonProperty("imdb_id")
-    val imdbId: String?,
+    override val imdbId: String,
 
     @JsonProperty("original_language")
     val originalLanguage: String,
@@ -41,8 +41,10 @@ data class TmdbMovieDetails(
     @JsonProperty("poster_path")
     val posterPath: String?,
 
+    @JsonProperty("production_companies")
     val productionCompanies: List<TmdbProductionCompany>,
 
+    @JsonProperty("production_countries")
     val productionCountries: List<TmdbProductionCountry>,
 
     @JsonFormat(pattern = "yyyy-MM-dd")
@@ -73,6 +75,9 @@ data class TmdbMovieDetails(
     val credits: TmdbCredits,
 
     val images: TmdbImages,
-)
+
+    @JsonProperty("release_dates")
+    val releaseDates: TmdbResultsListResponse<TmdbReleaseDates>,
+) : TmdbIds
 
 data class TmdbKeywords(val keywords: List<TmdbNamedEntity>)

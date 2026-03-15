@@ -1,9 +1,9 @@
 package me.fortumanov.streamhog.library.repository
 
-import me.fortumanov.streamhog.library.domain.ExternalEpisode
-import me.fortumanov.streamhog.library.domain.ExternalMovie
-import me.fortumanov.streamhog.library.domain.ExternalSeason
-import me.fortumanov.streamhog.library.domain.ExternalTvShow
+import me.fortumanov.streamhog.library.domain.external.ExternalEpisode
+import me.fortumanov.streamhog.library.domain.external.ExternalMovie
+import me.fortumanov.streamhog.library.domain.external.ExternalSeason
+import me.fortumanov.streamhog.library.domain.external.ExternalTvShow
 
 interface VideoMetadataProvider {
 

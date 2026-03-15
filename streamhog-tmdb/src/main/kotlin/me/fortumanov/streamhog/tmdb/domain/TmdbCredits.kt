@@ -33,7 +33,16 @@ data class TmdbCrew(
     val personCredit: TmdbPersonCredit,
     val job: String,
     val department: String?,
-)
+) {
+
+    val name: String
+        get() = personCredit.person.name
+
+    val url: String?
+        get() = personCredit.person.profilePath?.let {
+            "${TmdbUrls.BASE_IMAGE_URL}$it"
+        }
+}
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class TmdbCast(
@@ -41,7 +50,16 @@ data class TmdbCast(
     val personCredit: TmdbPersonCredit,
     val character: String,
     val order: Int,
-)
+) {
+
+    val name: String
+        get() = personCredit.person.name
+
+    val url: String?
+        get() = personCredit.person.profilePath?.let {
+            "${TmdbUrls.BASE_IMAGE_URL}$it"
+        }
+}
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class TmdbCredits(val cast: List<TmdbCast>, val crew: List<TmdbCrew>)

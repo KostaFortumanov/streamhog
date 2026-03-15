@@ -35,4 +35,8 @@ data class TmdbImage(
 
     @JsonProperty("iso_639_1")
     val iso6391: String?,
-)
+) {
+
+    val url: String
+        get() = "${TmdbUrls.BASE_IMAGE_URL}$filePath"
+}
