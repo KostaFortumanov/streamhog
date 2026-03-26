@@ -36,7 +36,7 @@ class LibraryScannerService(
                     LibraryType.TV_SHOWS -> groupByTvShowFolder(
                         libraryPath = path,
                         episodePaths = videoFiles.toList()
-                    ).forEach { (tvShowPath, episodePaths) -> scanTvShow(tvShowPath, episodePaths, library) }
+                    ).forEach { [tvShowPath, episodePaths] -> scanTvShow(tvShowPath, episodePaths, library) }
                 }
             }
         }

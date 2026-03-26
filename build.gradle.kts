@@ -1,5 +1,4 @@
 import org.jetbrains.kotlin.allopen.gradle.AllOpenExtension
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -36,14 +35,20 @@ subprojects {
         testImplementation(libs.kotest.assertions.core)
     }
 
+    kotlin {
+        compilerOptions {
+            freeCompilerArgs.addAll(
+                "-Xjsr305=strict",
+                "-Xannotation-default-target=param-property",
+                "-Xname-based-destructuring=complete",
+            )
+        }
+    }
+
     extensions.configure<JavaPluginExtension> {
         toolchain {
             languageVersion = JavaLanguageVersion.of(21)
         }
-    }
-
-    tasks.withType<KotlinCompile>().configureEach {
-        compilerOptions.freeCompilerArgs.addAll("-Xjsr305=strict", "-Xannotation-default-target=param-property")
     }
 
     extensions.configure<AllOpenExtension> {

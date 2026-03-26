@@ -64,7 +64,7 @@ class FfProbeService(
                 else -> return@mapNotNull null
             }
             val aspectRatio = simplifyAspectRatio(stream.displayAspectRatio)
-            val (videoRange, videoRangeType) = videoRangeAndType(stream, type)
+            val [videoRange, videoRangeType] = videoRangeAndType(stream, type)
 
             val bitRate = if (type == MediaStreamType.VIDEO || type == MediaStreamType.AUDIO) {
                 // TODO estimate bitrate
@@ -190,7 +190,7 @@ class FfProbeService(
         val parts = frameRate.split("/").mapNotNull { it.toFloatOrNull() }
 
         if (parts.size == 2 && parts[1] != 0f) {
-            val (dividend, divisor) = parts
+            val [dividend, divisor] = parts
             dividend / divisor
         } else {
             null

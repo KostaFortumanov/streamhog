@@ -30,7 +30,7 @@ class TestController(
         applicationContext.getBeansOfType<VideoMetadataProvider>().values.associateBy { provider ->
             provider.javaClass.simpleName
         }.also { providers ->
-            providers.forEach { (name, provider) ->
+            providers.forEach { [name, provider] ->
                 logger.info("Loaded video metadata provider service bean [{}-{}]", name, provider.javaClass.name)
             }
         }

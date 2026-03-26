@@ -38,7 +38,7 @@ class MovieMetadataService(
         })
 
         moviePersonRepository.saveAll(
-            commonExternalMetadataImportService.findOrCreatePeople(externalPeople).map { (externalPerson, person) ->
+            commonExternalMetadataImportService.findOrCreatePeople(externalPeople).map { [externalPerson, person] ->
                 MoviePerson(
                     id = 0L,
                     movie = movie,

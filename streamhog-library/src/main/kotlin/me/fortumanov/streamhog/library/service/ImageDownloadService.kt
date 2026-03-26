@@ -81,7 +81,7 @@ class ImageDownloadService(
         URI.create(externalImage.url).toURL().openStream().use {
             Files.copy(it, destination, StandardCopyOption.REPLACE_EXISTING)
         }
-        val (width, height) = readDimensions(destination)
+        val [width, height] = readDimensions(destination)
         val image = Image(
             id = 0L,
             path = destination.absolutePathString(),

@@ -37,7 +37,7 @@ class TvShowMetadataService(
         })
 
         tvShowPersonRepository.saveAll(
-            commonExternalMetadataImportService.findOrCreatePeople(externalPeople).map { (externalPerson, person) ->
+            commonExternalMetadataImportService.findOrCreatePeople(externalPeople).map { [externalPerson, person] ->
                 TvShowPerson(
                     id = 0L,
                     tvShow = tvShow,
@@ -59,7 +59,7 @@ class TvShowMetadataService(
         })
 
         episodePersonRepository.saveAll(
-            commonExternalMetadataImportService.findOrCreatePeople(externalPeople).map { (externalPerson, person) ->
+            commonExternalMetadataImportService.findOrCreatePeople(externalPeople).map { [externalPerson, person] ->
                 EpisodePerson(
                     id = 0L,
                     episode = episode,
