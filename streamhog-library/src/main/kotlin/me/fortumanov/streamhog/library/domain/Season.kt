@@ -22,11 +22,11 @@ data class Season(
     @Column(name = "release_date")
     val releaseDate: LocalDate?,
 
-    @OneToOne
-    @JoinColumn(name = "poster_image_id")
-    val posterImage: Image?,
-
     @ManyToOne
     @JoinColumn(name = "tv_show_id")
     val tvShow: TvShow,
+
+    @OneToOne
+    @JoinColumn(name = "image_id")
+    val image: Image? = null,
 )

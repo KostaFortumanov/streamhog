@@ -9,15 +9,17 @@ import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
 import me.fortumanov.streamhog.omdb.domain.OmdbItemResponse
 import me.fortumanov.streamhog.omdb.domain.OmdbType
 import me.fortumanov.streamhog.omdb.repository.OmdbApi
+import org.springframework.core.annotation.Order
 import org.springframework.stereotype.Service
 
 @Service
+@Order(1)
 class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider {
 
     private val logger = loggerFor<OmdbMetadataProvider>()
 
-    override fun identifyMovie(title: String, year: String?, providerId: String?): ExternalMovie? =
-        identify(title, year, providerId, OmdbType.MOVIE)?.let { response ->
+    override fun identifyMovie(title: String, year: String?, externalIds: ExternalIds): ExternalMovie? =
+        identify(title, year, externalIds[ExternalIdType.IMDB], OmdbType.MOVIE)?.let { response ->
             ExternalMovie(
                 title = response.title,
                 originalTitle = null,
@@ -25,12 +27,11 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
                 releaseDate = response.released,
                 runtime = response.runtime.ifNotNA(),
                 genres = response.genre.ifNotNA()?.split(", ") ?: emptyList(),
-                externalPeople = parsePeople(response),
+                people = parsePeople(response),
                 overview = response.plot,
                 language = response.language,
-                country = response.country,
                 ratings = parseRatings(response),
-                externalIds = listOf(ExternalId(response.imdbId, ExternalIdType.IMDB)),
+                externalIds = mapOf(ExternalIdType.IMDB to response.imdbId),
                 images = listOf(ExternalImage(response.poster, ImageType.POSTER)),
                 keywords = emptyList(),
             )
@@ -39,8 +40,8 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
     override fun identifyTvShow(
         title: String,
         year: String?,
-        providerId: String?,
-    ): ExternalTvShow? = identify(title, year, providerId, OmdbType.SERIES)?.let { response ->
+        externalIds: ExternalIds,
+    ): ExternalTvShow? = identify(title, year, externalIds[ExternalIdType.IMDB], OmdbType.SERIES)?.let { response ->
         ExternalTvShow(
             title = response.title,
             originalTitle = null,
@@ -48,58 +49,63 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
             releaseDate = response.released,
             runtime = response.runtime.ifNotNA(),
             genres = response.genre.ifNotNA()?.split(", ") ?: emptyList(),
-            externalPeople = parsePeople(response),
+            people = parsePeople(response),
             overview = response.plot,
             language = response.language,
-            country = response.country,
             ratings = parseRatings(response),
-            externalIds = listOf(ExternalId(response.imdbId, ExternalIdType.IMDB)),
+            externalIds = mapOf(ExternalIdType.IMDB to response.imdbId),
             images = listOf(ExternalImage(response.poster, ImageType.POSTER)),
             keywords = emptyList(),
         )
     }
 
     override fun findTvSeasonDetails(
-        providerId: String,
+        externalIds: ExternalIds,
         seasonNumber: Int,
-    ): ExternalSeason? = omdbApi.findTvSeasonDetails(providerId, seasonNumber)?.let {
-        ExternalSeason(
-            title = it.title,
-            overview = null,
-            releaseDate = it.episodes.minOfOrNull { episode -> episode.released },
-            ratings = listOf(),
-            posterImageUrl = null,
-        )
+    ): ExternalSeason? = externalIds[ExternalIdType.IMDB]?.let { imdbId ->
+        omdbApi.findTvSeasonDetails(imdbId, seasonNumber)?.let {
+            ExternalSeason(
+                title = it.title,
+                overview = null,
+                releaseDate = it.episodes.minOfOrNull { episode -> episode.released },
+                ratings = listOf(),
+                image = null,
+            )
+        }
     }
 
     override fun findTvEpisodeDetails(
-        providerId: String,
+        externalIds: ExternalIds,
         seasonNumber: Int,
         episodeNumber: Int,
-    ): ExternalEpisode? = omdbApi.findTvEpisodeDetails(providerId, seasonNumber, episodeNumber)?.let {
-        ExternalEpisode(
-            title = it.title,
-            overview = it.plot,
-            releaseDate = it.released,
-            externalIds = listOf(ExternalId(it.imdbId, ExternalIdType.IMDB)),
-            ratings = parseRatings(it),
-            imageUrl = it.poster,
-            people = parsePeople(it),
-        )
+    ): ExternalEpisode? = externalIds[ExternalIdType.IMDB]?.let { imdbId ->
+        omdbApi.findTvEpisodeDetails(imdbId, seasonNumber, episodeNumber)?.let {
+            ExternalEpisode(
+                title = it.title,
+                overview = it.plot,
+                releaseDate = it.released,
+                externalIds = mapOf(ExternalIdType.IMDB to it.imdbId),
+                ratings = parseRatings(it),
+                image = ExternalImage(url = it.poster, type = ImageType.THUMBNAIL),
+                people = parsePeople(it),
+            )
+        }
     }
 
-    private fun identify(title: String, year: String?, providerId: String?, type: OmdbType): OmdbItemResponse? =
-        providerId?.let {
+    override fun findPersonDetails(externalIds: ExternalIds): ExternalPersonDetails? = null
+
+    private fun identify(title: String, year: String?, omdbId: String?, type: OmdbType): OmdbItemResponse? =
+        omdbId?.let {
             omdbApi.findByImdbId(it)
         } ?: omdbApi.search(title, year, type)?.search?.firstOrNull()?.imdbId?.let {
             omdbApi.findByImdbId(it)
         } ?: run {
             logger.warn(
-                "Failed identifying omdb [{}] with title [{}] year [{}] and providerId [{}]",
+                "Failed identifying omdb [{}] with title [{}] year [{}] and omdbId [{}]",
                 type,
                 title,
                 year,
-                providerId,
+                omdbId,
             )
             null
         }

@@ -2,6 +2,7 @@ package me.fortumanov.streamhog.library.domain
 
 import jakarta.persistence.*
 import me.fortumanov.streamhog.library.converter.ExternalIdsConverter
+import me.fortumanov.streamhog.library.domain.external.ExternalIds
 import java.time.LocalDate
 
 @Entity
@@ -32,27 +33,27 @@ data class TvShow(
     @Column(name = "language")
     val language: String?,
 
-    @Column(name = "country")
-    val country: String?,
-
-    @OneToOne
-    @JoinColumn(name = "poster_image_id")
-    val poster: Image?,
-
-    @OneToOne
-    @JoinColumn(name = "backdrop_image_id")
-    val backdrop: Image?,
-
-    @OneToOne
-    @JoinColumn(name = "thumbnail_image_id")
-    val thumbnail: Image?,
-
-    @OneToOne
-    @JoinColumn(name = "logo_image_id")
-    val logo: Image?,
+    @Column(name = "path")
+    val path: String,
 
     @Lob
     @Column(name = "external_ids")
     @Convert(converter = ExternalIdsConverter::class)
-    val externalIds: Map<ExternalIdType, String>,
+    val externalIds: ExternalIds,
+
+    @OneToOne
+    @JoinColumn(name = "poster_image_id")
+    val poster: Image? = null,
+
+    @OneToOne
+    @JoinColumn(name = "backdrop_image_id")
+    val backdrop: Image? = null,
+
+    @OneToOne
+    @JoinColumn(name = "thumbnail_image_id")
+    val thumbnail: Image? = null,
+
+    @OneToOne
+    @JoinColumn(name = "logo_image_id")
+    val logo: Image? = null,
 )

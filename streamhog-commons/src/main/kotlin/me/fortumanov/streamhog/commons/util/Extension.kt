@@ -13,3 +13,11 @@ fun UriBuilder.queryParamIfPresent(name: String, value: Any?) = value?.let {
 } ?: this
 
 fun <K> Map<K, String>.getIfNotBlank(key: K) = get(key)?.takeIf { it.isNotBlank() }
+
+fun Boolean.alsoIfFalse(block: () -> Unit): Boolean {
+    if (!this) {
+        block()
+    }
+
+    return this
+}

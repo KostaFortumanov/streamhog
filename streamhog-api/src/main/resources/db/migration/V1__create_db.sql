@@ -76,19 +76,19 @@ create table images
 create table movies
 (
     id                 bigint auto_increment primary key,
-    title              text not null,
+    title              text   not null,
     original_title     text,
     overview           text,
     parental_rating    text,
     release_date       text,
     runtime            text,
     language           text,
-    country            text,
+    media_item_id      bigint not null references media_items (id),
     poster_image_id    bigint references images (id),
     backdrop_image_id  bigint references images (id),
     thumbnail_image_id bigint references images (id),
     logo_image_id      bigint references images (id),
-    external_ids       clob not null default '{}'
+    external_ids       clob   not null default '{}'
 );
 
 create table tv_shows
@@ -101,7 +101,7 @@ create table tv_shows
     release_date       text,
     runtime            text,
     language           text,
-    country            text,
+    path               text not null unique,
     poster_image_id    bigint references images (id),
     backdrop_image_id  bigint references images (id),
     thumbnail_image_id bigint references images (id),
@@ -111,31 +111,32 @@ create table tv_shows
 
 create table seasons
 (
-    id              bigint auto_increment primary key,
-    title           text    not null,
-    number          integer not null,
-    overview        text,
-    release_date    date,
-    poster_image_id bigint references images (id),
-    tv_show_id      bigint  not null references tv_shows (id)
-);
-
-create table episodes
-(
     id           bigint auto_increment primary key,
     title        text    not null,
     number       integer not null,
     overview     text,
     release_date date,
     image_id     bigint references images (id),
-    season_id    bigint references seasons (id),
-    external_ids clob    not null default '{}'
+    tv_show_id   bigint  not null references tv_shows (id)
+);
+
+create table episodes
+(
+    id            bigint auto_increment primary key,
+    title         text    not null,
+    number        integer not null,
+    overview      text,
+    release_date  date,
+    media_item_id bigint references media_items (id),
+    image_id      bigint references images (id),
+    season_id     bigint references seasons (id),
+    external_ids  clob    not null default '{}'
 );
 
 create table genres
 (
     id   bigint auto_increment primary key,
-    name text not null
+    name varchar_ignorecase not null unique
 );
 
 create table movie_genres
@@ -157,7 +158,7 @@ create table tv_show_genres
 create table keywords
 (
     id   bigint auto_increment primary key,
-    name text not null
+    name varchar_ignorecase not null unique
 );
 
 create table movie_keywords
@@ -179,13 +180,13 @@ create table tv_show_keywords
 create table people
 (
     id           bigint auto_increment primary key,
-    name         text not null,
+    name         varchar_ignorecase not null,
     overview     text,
     birthday     date,
     deathday     date,
     birthplace   text,
     image_id     bigint references images (id),
-    external_ids clob not null default '{}'
+    external_ids clob               not null default '{}'
 );
 
 create table movie_people
@@ -194,7 +195,7 @@ create table movie_people
     movie_id  bigint not null references movies (id),
     person_id bigint not null references people (id),
     role      text   not null,
-    unique (movie_id, person_id)
+    unique (movie_id, person_id, role)
 );
 
 create table tv_show_people
@@ -203,7 +204,7 @@ create table tv_show_people
     tv_show_id bigint not null references tv_shows (id),
     person_id  bigint not null references people (id),
     role       text   not null,
-    unique (tv_show_id, person_id)
+    unique (tv_show_id, person_id, role)
 );
 
 create table episode_people
@@ -213,7 +214,7 @@ create table episode_people
     person_id           bigint not null references people (id),
     role                text   not null,
     episode_person_type text   not null,
-    unique (episode_id, person_id)
+    unique (episode_id, person_id, role)
 );
 
 create table movie_external_ratings

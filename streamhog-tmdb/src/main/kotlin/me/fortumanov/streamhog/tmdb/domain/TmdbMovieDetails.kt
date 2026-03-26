@@ -19,7 +19,7 @@ data class TmdbMovieDetails(
     val backdropPath: String?,
 
     @JsonProperty("belongs_to_collection")
-    val belongsToCollection: String?,
+    val belongsToCollection: TmdbCollection?,
 
     val budget: Int,
 

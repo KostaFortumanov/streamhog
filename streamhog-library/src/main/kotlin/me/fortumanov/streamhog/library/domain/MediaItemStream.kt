@@ -59,12 +59,12 @@ data class MediaItemStream(
     @Column(name = "bit_depth")
     val bitDepth: Int?,
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "video_range")
+    @Enumerated(EnumType.STRING)
     val videoRange: VideoRange?,
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "video_range_type")
+    @Enumerated(EnumType.STRING)
     val videoRangeType: VideoRangeType?,
 
     @Column(name = "color_space")

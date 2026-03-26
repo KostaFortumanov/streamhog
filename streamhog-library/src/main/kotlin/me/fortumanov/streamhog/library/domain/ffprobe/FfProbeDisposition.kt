@@ -43,5 +43,5 @@ data class FfProbeDisposition(
     @JsonProperty("still_image")
     val stillImage: Int,
 
-    val multilayer: Int,
+    val multilayer: Int?,
 )

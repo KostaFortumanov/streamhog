@@ -22,7 +22,7 @@ class TmdbApi(
         .defaultHeaders { it.setBearerAuth(token) }
         .build()
 
-    fun searchMovie(query: String, year: String?): TmdbResultsListResponse<TmdbMovie>? = runCatching {
+    fun searchMovie(query: String, year: String? = null): TmdbResultsListResponse<TmdbMovie>? = runCatching {
         api.get()
             .uri("/search/movie?&query=$query&primary_release_year=$year")
             .retrieve()
@@ -42,7 +42,7 @@ class TmdbApi(
         null
     }
 
-    fun searchTvShow(query: String, year: String?): TmdbResultsListResponse<TmdbTvShow>? = runCatching {
+    fun searchTvShow(query: String, year: String? = null): TmdbResultsListResponse<TmdbTvShow>? = runCatching {
         api.get()
             .uri("/search/tv?query=$query&first_air_date_year=$year")
             .retrieve()
@@ -75,13 +75,23 @@ class TmdbApi(
     fun findTvEpisodeDetails(tmdbId: String, seasonNumber: Int, episodeNumber: Int): TmdbTvEpisodeDetails? =
         runCatching {
             api.get()
-                .uri("/tv/$tmdbId/season/$seasonNumber/episode/$episodeNumber?append_to_response=external_ids")
+                .uri("/tv/$tmdbId/season/$seasonNumber/episode/$episodeNumber?append_to_response=external_ids,credits")
                 .retrieve()
                 .body<TmdbTvEpisodeDetails>()
         }.getOrElse {
             logger.error("Find tv episode details failed with error [{}]", it.message, it)
             null
         }
+
+    fun findPersonDetails(tmdbId: String): TmdbPersonDetails? = runCatching {
+        api.get()
+            .uri("/person/$tmdbId")
+            .retrieve()
+            .body<TmdbPersonDetails>()
+    }.getOrElse {
+        logger.error("Find person details failed with error [{}]", it.message, it)
+        null
+    }
 
     // TODO episode groups
 }

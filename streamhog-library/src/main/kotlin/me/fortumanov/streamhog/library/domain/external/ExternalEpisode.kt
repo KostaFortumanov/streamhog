@@ -6,8 +6,8 @@ data class ExternalEpisode(
     val title: String,
     val overview: String?,
     val releaseDate: LocalDate?,
-    val externalIds: List<ExternalId>,
+    val externalIds: ExternalIds,
     val ratings: List<ExternalRating>,
-    val imageUrl: String?,
+    val image: ExternalImage?,
     val people: List<ExternalPerson>,
 )

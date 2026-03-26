@@ -7,5 +7,5 @@ data class ExternalSeason(
     val overview: String?,
     val releaseDate: LocalDate?,
     val ratings: List<ExternalRating>,
-    val posterImageUrl: String?,
+    val image: ExternalImage?,
 )

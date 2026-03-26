@@ -9,7 +9,9 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.module.kotlin.readValue
+import java.nio.file.Path
 import java.time.LocalTime
+import kotlin.io.path.absolutePathString
 import kotlin.time.Duration.Companion.seconds
 
 @Service
@@ -19,7 +21,7 @@ class FfProbeService(
     @Value($$"${ffprobe.path}") val ffProbePath: String,
 ) {
 
-    fun probeFile(filePath: String): MediaInfo? {
+    fun probeFile(filePath: Path): MediaInfo? {
         val command = buildFfProbeCommand(filePath)
         val result = processRunner.run(command)
 
@@ -153,10 +155,10 @@ class FfProbeService(
         }
     }
 
-    fun buildFfProbeCommand(filePath: String): List<String> = listOf(
+    fun buildFfProbeCommand(filePath: Path): List<String> = listOf(
         // TODO probe size, analyze duration configs
         ffProbePath,
-        "-i", filePath,
+        "-i", filePath.absolutePathString(),
         "-threads", Runtime.getRuntime().availableProcessors().toString(),
         "-v", "warning",
         "-print_format", "json",

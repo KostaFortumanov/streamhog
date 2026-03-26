@@ -1,40 +1,47 @@
 package me.fortumanov.streamhog.tmdb.service
 
 import me.fortumanov.streamhog.commons.util.loggerFor
+import me.fortumanov.streamhog.library.domain.EpisodePersonType
 import me.fortumanov.streamhog.library.domain.ExternalIdType
 import me.fortumanov.streamhog.library.domain.ExternalRatingType
 import me.fortumanov.streamhog.library.domain.ImageType
 import me.fortumanov.streamhog.library.domain.external.*
 import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
-import me.fortumanov.streamhog.tmdb.domain.*
+import me.fortumanov.streamhog.tmdb.domain.TmdbCast
+import me.fortumanov.streamhog.tmdb.domain.TmdbCredits
+import me.fortumanov.streamhog.tmdb.domain.TmdbIds
+import me.fortumanov.streamhog.tmdb.domain.TmdbImages
 import me.fortumanov.streamhog.tmdb.repository.TmdbApi
+import org.springframework.core.annotation.Order
 import org.springframework.stereotype.Service
 
 @Service
+// TODO config ordering
+@Order(0)
 class TmdbMetadataProvider(private val tmdbApi: TmdbApi) : VideoMetadataProvider {
 
     private val logger = loggerFor<TmdbMetadataProvider>()
 
-    override fun identifyMovie(title: String, year: String?, providerId: String?): ExternalMovie? {
-        val movieDetails = providerId?.let {
+    override fun identifyMovie(title: String, year: String?, externalIds: ExternalIds): ExternalMovie? {
+        val tmdbId = externalIds[ExternalIdType.TMDB]
+        val movieDetails = tmdbId?.let {
             tmdbApi.findMovieByTmdbId(it)
-        } ?: tmdbApi.searchMovie(title, year)?.results?.firstOrNull()?.id?.let {
+        } ?: searchMovie(title, year)?.id?.let {
             tmdbApi.findMovieByTmdbId(it.toString())
         }
 
         return if (movieDetails != null) {
-            val productionCountry = movieDetails.productionCountries.firstOrNull()
             ExternalMovie(
                 title = movieDetails.title,
                 originalTitle = movieDetails.originalTitle,
-                parentalRating = releaseDateCertification(movieDetails.releaseDates.results, productionCountry),
+                parentalRating = movieDetails.releaseDates.results.find { it.iso31661 == "US" }
+                    ?.releaseDates?.firstNotNullOfOrNull { it.certification.ifBlank { null } },
                 releaseDate = movieDetails.releaseDate,
                 runtime = movieDetails.runtime.toString(),
                 genres = movieDetails.genres.map { it.name },
-                externalPeople = parsePeople(movieDetails.credits),
+                people = parsePeople(movieDetails.credits),
                 overview = movieDetails.overview,
                 language = movieDetails.originalLanguage,
-                country = productionCountry?.name,
                 ratings = ratings(movieDetails.voteAverage),
                 externalIds = parseExternalIds(movieDetails),
                 images = parseImages(movieDetails.images),
@@ -42,36 +49,35 @@ class TmdbMetadataProvider(private val tmdbApi: TmdbApi) : VideoMetadataProvider
             )
         } else {
             logger.warn(
-                "Failed identifying tmdb movie with title [{}] year [{}] and providerId [{}]",
+                "Failed identifying tmdb movie with title [{}] year [{}] and tmdbId [{}]",
                 title,
                 year,
-                providerId,
+                tmdbId,
             )
             null
         }
     }
 
-    override fun identifyTvShow(title: String, year: String?, providerId: String?): ExternalTvShow? {
-        val tvShowDetails = providerId?.let {
+    override fun identifyTvShow(title: String, year: String?, externalIds: ExternalIds): ExternalTvShow? {
+        val tmdbId = externalIds[ExternalIdType.TMDB]
+        val tvShowDetails = tmdbId?.let {
             tmdbApi.findTvShowByTmdbId(it)
-        } ?: tmdbApi.searchTvShow(title, year)?.results?.firstOrNull()?.id?.let {
+        } ?: searchTvShow(title, year)?.id?.let {
             tmdbApi.findTvShowByTmdbId(it.toString())
         }
 
         return if (tvShowDetails != null) {
-            val productionCountry = tvShowDetails.productionCountries.firstOrNull()
             // TODO status ongoing, ended, etc...
             ExternalTvShow(
                 title = tvShowDetails.name,
                 originalTitle = tvShowDetails.originalName,
-                parentalRating = contentRating(tvShowDetails.contentRatings.results, productionCountry),
+                parentalRating = tvShowDetails.contentRatings.results.find { it.iso31661 == "US" }?.rating,
                 releaseDate = tvShowDetails.firstAirDate,
                 runtime = tvShowDetails.episodeRunTime.firstOrNull()?.toString(),
                 genres = tvShowDetails.genres.map { it.name },
-                externalPeople = parsePeople(tvShowDetails.credits),
+                people = parsePeople(tvShowDetails.credits),
                 overview = tvShowDetails.overview,
                 language = tvShowDetails.originalLanguage,
-                country = productionCountry?.name,
                 ratings = ratings(tvShowDetails.voteAverage),
                 images = parseImages(tvShowDetails.images),
                 keywords = tvShowDetails.keywords.results.map { it.name },
@@ -79,55 +85,102 @@ class TmdbMetadataProvider(private val tmdbApi: TmdbApi) : VideoMetadataProvider
             )
         } else {
             logger.warn(
-                "Failed identifying tmdb tv show with title [{}] year [{}] and providerId [{}]",
+                "Failed identifying tmdb tv show with title [{}] year [{}] and tmdbId [{}]",
                 title,
                 year,
-                providerId,
+                tmdbId,
             )
             null
         }
     }
 
-    override fun findTvSeasonDetails(providerId: String, seasonNumber: Int): ExternalSeason? =
-        tmdbApi.findTvShowSeasonDetails(providerId, seasonNumber)?.let {
+    override fun findTvSeasonDetails(
+        externalIds: ExternalIds,
+        seasonNumber: Int,
+    ): ExternalSeason? = externalIds[ExternalIdType.TMDB]?.let { tmdbId ->
+        tmdbApi.findTvShowSeasonDetails(tmdbId, seasonNumber)?.let {
             ExternalSeason(
                 title = it.name,
                 overview = it.overview,
                 releaseDate = it.airDate,
                 ratings = ratings(it.voteAverage),
-                posterImageUrl = it.imageUrl,
+                image = it.imageUrl?.let { url -> ExternalImage(url = url, type = ImageType.POSTER) },
             )
         }
+    }
 
-    override fun findTvEpisodeDetails(providerId: String, seasonNumber: Int, episodeNumber: Int): ExternalEpisode? =
-        tmdbApi.findTvEpisodeDetails(providerId, seasonNumber, episodeNumber)?.let {
+    override fun findTvEpisodeDetails(
+        externalIds: ExternalIds,
+        seasonNumber: Int,
+        episodeNumber: Int,
+    ): ExternalEpisode? = externalIds[ExternalIdType.TMDB]?.let { tmdbId ->
+        tmdbApi.findTvEpisodeDetails(tmdbId, seasonNumber, episodeNumber)?.let {
             ExternalEpisode(
                 title = it.name,
                 overview = it.overview,
                 releaseDate = it.airDate,
                 externalIds = parseExternalIds(it),
                 ratings = ratings(it.voteAverage),
-                imageUrl = it.imageUrl,
+                image = it.imageUrl?.let { url -> ExternalImage(url = url, type = ImageType.THUMBNAIL) },
                 people = parsePeople(it.credits),
             )
         }
-
-    private fun parsePeople(credits: TmdbCredits): List<ExternalPerson> {
-        val cast = credits.cast.map {
-            ExternalPerson(name = it.name, role = "Actor", imageUrl = it.url, character = it.character)
-        }
-        val crew = credits.crew.map {
-            ExternalPerson(name = it.name, role = it.job, imageUrl = it.url)
-        }
-
-        return cast + crew
     }
 
+    override fun findPersonDetails(
+        externalIds: ExternalIds,
+    ): ExternalPersonDetails? = externalIds[ExternalIdType.TMDB]?.let { tmdbId ->
+        tmdbApi.findPersonDetails(tmdbId)?.let {
+            ExternalPersonDetails(
+                name = it.name,
+                overview = it.biography,
+                birthday = it.birthday,
+                deathday = it.deathday,
+                imageUrl = it.url,
+                birthplace = it.placeOfBirth,
+                externalIds = parseExternalIds(it),
+            )
+        }
+    }
+
+    private fun parsePeople(credits: TmdbCredits): List<ExternalPerson> {
+        val cast = parseCast(credits.cast, EpisodePersonType.MAIN_CAST)
+        val guestStars = parseCast(credits.guestStars, EpisodePersonType.GUEST_STAR)
+        val crew = credits.crew
+            .filter { it.job in listOf("Director", "Writer", "Producer") }
+            .mapNotNull {
+                it.name?.let { name ->
+                    ExternalPerson(
+                        name = name,
+                        role = it.job,
+                        externalImage = it.url?.let { url -> ExternalImage(url = url, type = ImageType.POSTER) },
+                        externalIds = it.id,
+                    )
+                }
+            }.take(15)
+
+        return (cast + guestStars + crew).distinctBy { it.name to (it.character ?: it.role) }
+    }
+
+    private fun parseCast(cast: List<TmdbCast>, episodePersonType: EpisodePersonType): List<ExternalPerson> =
+        cast.mapNotNull {
+            it.name?.let { name ->
+                ExternalPerson(
+                    name = name,
+                    role = "Actor",
+                    externalImage = it.url?.let { url -> ExternalImage(url = url, type = ImageType.POSTER) },
+                    character = it.character,
+                    externalIds = it.id,
+                    episodePersonType = episodePersonType,
+                )
+            }
+        }.take(15)
+
     private fun parseImages(tmdbImages: TmdbImages): List<ExternalImage> {
-        val poster = tmdbImages.posters.firstOrNull()
+        val poster = tmdbImages.posters.firstOrNull { it.iso31661 != null } ?: tmdbImages.posters.firstOrNull()
         val backdrop = tmdbImages.backdrops.firstOrNull { it.iso31661 == null } ?: tmdbImages.backdrops.firstOrNull()
         val thumbnail = tmdbImages.backdrops.firstOrNull { it.iso31661 != null } ?: tmdbImages.backdrops.firstOrNull()
-        val logo = tmdbImages.logos.firstOrNull()
+        val logo = tmdbImages.logos.firstOrNull { it.iso31661 != null } ?: tmdbImages.logos.firstOrNull()
 
         return listOfNotNull(
             poster?.let { ExternalImage(url = it.url, type = ImageType.POSTER) },
@@ -137,32 +190,10 @@ class TmdbMetadataProvider(private val tmdbApi: TmdbApi) : VideoMetadataProvider
         )
     }
 
-    private fun releaseDateCertification(
-        releaseDates: List<TmdbReleaseDates>,
-        productionCountry: TmdbProductionCountry?,
-    ): String? {
-        val iso31661 = productionCountry?.iso31661
-        val countryReleaseDate = releaseDates.find { it.iso31661 == "US" }
-            ?: releaseDates.find { it.iso31661 == iso31661 }
-
-        return countryReleaseDate?.releaseDates?.firstNotNullOfOrNull { it.certification }
-    }
-
-    private fun contentRating(
-        contentRating: List<TmdbContentRating>,
-        productionCountry: TmdbProductionCountry?,
-    ): String? {
-        val iso31661 = productionCountry?.iso31661
-        val countryContentRating = contentRating.find { it.iso31661 == "US" }
-            ?: contentRating.find { it.iso31661 == iso31661 }
-
-        return countryContentRating?.rating
-    }
-
-    private fun parseExternalIds(ids: TmdbIds): List<ExternalId> = listOfNotNull(
-        ExternalId(ids.id.toString(), ExternalIdType.TMDB),
-        ids.imdbId?.let { ExternalId(it, ExternalIdType.IMDB) },
-    )
+    private fun parseExternalIds(ids: TmdbIds): ExternalIds = listOfNotNull(
+        ExternalIdType.TMDB to ids.id.toString(),
+        ids.imdbId?.let { ExternalIdType.IMDB to it },
+    ).toMap()
 
     private fun ratings(voteAverage: Double) = listOf(
         ExternalRating(
@@ -170,4 +201,12 @@ class TmdbMetadataProvider(private val tmdbApi: TmdbApi) : VideoMetadataProvider
             ratingType = ExternalRatingType.COMMUNITY
         )
     )
+
+    private fun searchMovie(query: String, year: String?) = year?.let {
+        tmdbApi.searchMovie(query, year)?.results?.firstOrNull()
+    } ?: tmdbApi.searchMovie(query)?.results?.firstOrNull()
+
+    private fun searchTvShow(query: String, year: String?) = year?.let {
+        tmdbApi.searchTvShow(query, year)?.results?.firstOrNull()
+    } ?: tmdbApi.searchTvShow(query)?.results?.firstOrNull()
 }

@@ -35,7 +35,7 @@ data class TmdbTvEpisodeDetails(
     @JsonProperty("vote_count")
     val voteCount: Int,
 
-    val runtime: Int,
+    val runtime: Int?,
 
     @JsonProperty("production_code")
     val productionCode: String?,
@@ -50,13 +50,13 @@ data class TmdbTvEpisodeDetails(
 
     @JsonProperty("external_ids")
     val externalIds: TmdbExternalIds? = null,
+
+    @JsonProperty("credits")
+    val credits: TmdbCredits = TmdbCredits(cast = listOf(), crew = listOf()),
 ) : TmdbIds {
 
     override val imdbId: String?
         get() = externalIds?.imdbId
-
-    val credits: TmdbCredits
-        get() = TmdbCredits(guestStars, crew)
 
     val imageUrl: String?
         get() = stillPath?.let { "${TmdbUrls.BASE_IMAGE_URL}$it" }

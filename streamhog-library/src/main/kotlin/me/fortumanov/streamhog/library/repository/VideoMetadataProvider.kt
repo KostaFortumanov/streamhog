@@ -1,17 +1,16 @@
 package me.fortumanov.streamhog.library.repository
 
-import me.fortumanov.streamhog.library.domain.external.ExternalEpisode
-import me.fortumanov.streamhog.library.domain.external.ExternalMovie
-import me.fortumanov.streamhog.library.domain.external.ExternalSeason
-import me.fortumanov.streamhog.library.domain.external.ExternalTvShow
+import me.fortumanov.streamhog.library.domain.external.*
 
 interface VideoMetadataProvider {
 
-    fun identifyMovie(title: String, year: String?, providerId: String?): ExternalMovie?
+    fun identifyMovie(title: String, year: String?, externalIds: ExternalIds): ExternalMovie?
 
-    fun identifyTvShow(title: String, year: String?, providerId: String?): ExternalTvShow?
+    fun identifyTvShow(title: String, year: String?, externalIds: ExternalIds): ExternalTvShow?
 
-    fun findTvSeasonDetails(providerId: String, seasonNumber: Int): ExternalSeason?
+    fun findTvSeasonDetails(externalIds: ExternalIds, seasonNumber: Int): ExternalSeason?
 
-    fun findTvEpisodeDetails(providerId: String, seasonNumber: Int, episodeNumber: Int): ExternalEpisode?
+    fun findTvEpisodeDetails(externalIds: ExternalIds, seasonNumber: Int, episodeNumber: Int): ExternalEpisode?
+
+    fun findPersonDetails(externalIds: ExternalIds): ExternalPersonDetails?
 }

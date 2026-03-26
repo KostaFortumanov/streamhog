@@ -13,6 +13,7 @@ data class TvShowExternalRating(
     val rating: String,
 
     @Column(name = "type")
+    @Enumerated(EnumType.STRING)
     val type: ExternalRatingType,
 
     @ManyToOne

@@ -2,6 +2,7 @@ package me.fortumanov.streamhog.library.domain
 
 import jakarta.persistence.*
 import me.fortumanov.streamhog.library.converter.ExternalIdsConverter
+import me.fortumanov.streamhog.library.domain.external.ExternalIds
 import java.time.LocalDate
 
 @Entity
@@ -24,8 +25,8 @@ data class Episode(
     val releaseDate: LocalDate?,
 
     @OneToOne
-    @JoinColumn(name = "image_id")
-    val image: Image?,
+    @JoinColumn(name = "media_item_id")
+    val mediaItem: MediaItem,
 
     @ManyToOne
     @JoinColumn(name = "season_id")
@@ -34,5 +35,9 @@ data class Episode(
     @Lob
     @Column(name = "external_ids")
     @Convert(converter = ExternalIdsConverter::class)
-    val externalIds: Map<ExternalIdType, String>,
+    val externalIds: ExternalIds,
+
+    @OneToOne
+    @JoinColumn(name = "image_id")
+    val image: Image? = null,
 )
