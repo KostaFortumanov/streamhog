@@ -27,7 +27,7 @@ class SecurityConfig(
         .csrf { csrf -> csrf.disable() }
         .sessionManagement { session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
         .authorizeHttpRequests { http ->
-            http.requestMatchers("/api/login", "/api/logout").permitAll()
+            http.requestMatchers("/api/login", "/api/logout", "/api-docs").permitAll()
                 .requestMatchers("/api/admin/**").hasAuthority(UserRole.ADMIN.name)
                 .anyRequest().authenticated()
         }

@@ -1,5 +1,6 @@
 package me.fortumanov.streamhog.api
 
+import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.servlet.http.HttpServletRequest
 import me.fortumanov.streamhog.commons.util.authToken
 import me.fortumanov.streamhog.commons.util.userAgent
@@ -16,9 +17,10 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
+@Tag(name = "auth")
 @RestController
 @RequestMapping("/api")
-class LoginController(
+class AuthController(
     val userService: StreamhogUserService,
     val sessionService: SessionService,
     val authenticationManager: AuthenticationManager,

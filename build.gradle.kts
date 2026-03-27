@@ -29,6 +29,7 @@ subprojects {
         implementation(libs.spring.boot.starter.webmvc)
         implementation(libs.kotlin.reflect)
         implementation(libs.jackson.module.kotlin)
+        implementation(libs.jackson2.module.kotlin)
 
         testImplementation(libs.spring.boot.starter.test)
         testImplementation(libs.kotest.runner.junit5)
