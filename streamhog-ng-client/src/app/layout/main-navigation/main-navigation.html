@@ -1,0 +1,13 @@
+<streamhog-nav-bar (toggleSidebar)="toggleMobileSidebar()"/>
+
+<div class="container">
+  <streamhog-side-bar type="SIDE" [class.open]="sidebarOpen()" [isOpen]="sidebarOpen()"
+                      (toggle)="toggleSidebar()"/>
+
+  <div class="side-bar-overlay" [class.open]="sidebarMobileOpen()" (click)="toggleMobileSidebar()"></div>
+  <streamhog-side-bar type="OVERLAY" [class.open]="sidebarMobileOpen()" [isOpen]="sidebarMobileOpen()"
+                      (toggle)="toggleMobileSidebar()"/>
+  <main>
+    <router-outlet/>
+  </main>
+</div>

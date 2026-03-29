@@ -1,13 +1,15 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withPreloading } from '@angular/router';
 
 import { routes } from './app.routes';
 import { provideStreamHogApiClient } from '../api';
+import { quicklinkProviders, QuicklinkStrategy } from 'ngx-quicklink';
 
 export const appConfig: ApplicationConfig = {
     providers: [
         provideBrowserGlobalErrorListeners(),
-        provideRouter(routes),
+        quicklinkProviders,
+        provideRouter(routes, withPreloading(QuicklinkStrategy)),
         provideStreamHogApiClient({
             basePath: '',
             interceptors: [

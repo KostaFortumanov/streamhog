@@ -1,0 +1,11 @@
+.container {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--spacing-2);
+}
+
+@media screen and (min-width: 900px) {
+  .mobile-menu {
+    display: none;
+  }
+}

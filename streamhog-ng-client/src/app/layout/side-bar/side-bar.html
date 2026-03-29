@@ -1,0 +1,58 @@
+<div class="nav-container" [class.open]="isOpen()">
+  <nav>
+    <div class="logo">
+      <img ngSrc="logo.svg" width="32" height="32" priority alt="logo">
+      <h2>StreamHog</h2>
+    </div>
+    <ul>
+      <li>
+        <a class="nav-item" [routerLink]="['']" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"
+           (click)="toggleIfOverlay()">
+          <svg lucideHome></svg>
+          <span class="nav-item-text">Home</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" [routerLink]="['library', 'tv-shows']" routerLinkActive="active"
+           (click)="toggleIfOverlay()">
+          <svg lucideTv></svg>
+          <span class="nav-item-text">Tv Shows</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" [routerLink]="['library', 'movies']" routerLinkActive="active" (click)="toggleIfOverlay()">
+          <svg lucideClapperboard></svg>
+          <span class="nav-item-text">Movies</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <nav class="bottom-nav">
+    <ul>
+      <li>
+        <a class="nav-item" [routerLink]="['settings', 'tv-shows']" routerLinkActive="active"
+           (click)="toggleIfOverlay()">
+          <svg lucideSettings></svg>
+          <span class="nav-item-text">Settings</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" href="https://github.com/KostaFortumanov/streamhog" target="_blank">
+          <img ngSrc="GitHub_Invertocat_White_Clearspace.png" width="24" height="24" alt="github-logo">
+          <span class="nav-item-text">0.0.1-SNAPSHOT</span>
+        </a>
+      </li>
+      <li>
+        <button class="nav-item" (click)="toggle.emit()">
+          @if (isOpen()) {
+            <svg lucideArrowLeftToLine></svg>
+          } @else {
+            <svg lucideArrowRightToLine></svg>
+          }
+          <span class="nav-item-text">Collapse Sidebar</span>
+        </button>
+      </li>
+    </ul>
+  </nav>
+</div>
