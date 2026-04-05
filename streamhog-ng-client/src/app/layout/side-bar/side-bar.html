@@ -7,22 +7,29 @@
     <ul>
       <li>
         <a class="nav-item" [routerLink]="['']" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"
-           (click)="toggleIfOverlay()">
+           (click)="closeMobile.emit()">
           <svg lucideHome></svg>
           <span class="nav-item-text">Home</span>
         </a>
       </li>
       <li>
         <a class="nav-item" [routerLink]="['library', 'tv-shows']" routerLinkActive="active"
-           (click)="toggleIfOverlay()">
+           (click)="closeMobile.emit()">
           <svg lucideTv></svg>
           <span class="nav-item-text">Tv Shows</span>
         </a>
       </li>
       <li>
-        <a class="nav-item" [routerLink]="['library', 'movies']" routerLinkActive="active" (click)="toggleIfOverlay()">
+        <a class="nav-item" [routerLink]="['library', 'movies']" routerLinkActive="active" (click)="closeMobile.emit()">
           <svg lucideClapperboard></svg>
           <span class="nav-item-text">Movies</span>
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" [routerLink]="['library', 'animation']" routerLinkActive="active"
+           (click)="closeMobile.emit()">
+          <svg lucideTvMinimal></svg>
+          <span class="nav-item-text">Animation</span>
         </a>
       </li>
     </ul>
@@ -32,7 +39,7 @@
     <ul>
       <li>
         <a class="nav-item" [routerLink]="['settings', 'tv-shows']" routerLinkActive="active"
-           (click)="toggleIfOverlay()">
+           (click)="closeMobile.emit()">
           <svg lucideSettings></svg>
           <span class="nav-item-text">Settings</span>
         </a>
@@ -44,7 +51,7 @@
         </a>
       </li>
       <li>
-        <button class="nav-item" (click)="toggle.emit()">
+        <button class="nav-item collapse" (click)="toggle.emit()">
           @if (isOpen()) {
             <svg lucideArrowLeftToLine></svg>
           } @else {

@@ -1,29 +1,58 @@
-<section class="hero">
-  <div class="carousel">
-    <div class="hero-overlay"></div>
-    <img src="https://image.tmdb.org/t/p/original/vlmiJOeDMbiyaJCAjFPtlkDcOEv.jpg" class="active"/>
-    <!--    <img src="https://image.tmdb.org/t/p/original/1FMnXfgPFJFWhPrCZBgXwHbwmye.jpg"/>-->
-    <img src="https://image.tmdb.org/t/p/original/8Tfys3mDZVp4tNoH2ktm06a0Tau.jpg">
-    <img src="https://image.tmdb.org/t/p/original/qsVW888AvaRiQqhYj8hI2DtYNor.jpg">
-    <img src="https://image.tmdb.org/t/p/original/9Z2uDYXqJrlmePznQQJhL6d92Rq.jpg">
-    <img src="https://image.tmdb.org/t/p/original/iQFcwSGbZXMkeyKrxbPnwnRo5fl.jpg">
-    <img src="https://image.tmdb.org/t/p/original/sdZSjtGUTSN8B3al5o0f2WoQfQQ.jpg">
-  </div>
-</section>
+<streamhog-home-carousel [items]="items()"/>
 
-<section class="content">
-  <h1>Libraries</h1>
+<streamhog-horizontal-scroller header="Libraries">
+  @for (item of libraries; track item.id) {
+    <streamhog-item-card [image]="item.image" [overlayText]="item.name" [mainLink]="item.link"/>
+  }
+</streamhog-horizontal-scroller>
 
-  <div style="display: flex; gap: 1rem">
-    <div class="library">
-      <img src="https://image.tmdb.org/t/p/original/qsVW888AvaRiQqhYj8hI2DtYNor.jpg">
-      <h2 class="centered">Tv Shows</h2>
-    </div>
+<streamhog-horizontal-scroller header="Continue Watching">
+  @for (item of continueWatching; track item.id) {
+    <streamhog-item-card [image]="item.image"
+                         [watched]="$first"
+                         [progress]="item.progress"
+                         [text]="item.name"
+                         [subText]="item.text"
+                         [mainLink]="'tv_show'"
+                         [subLink]="item.sublink"
+                         [showPlayButton]="true"/>
+  }
+</streamhog-horizontal-scroller>
 
-    <div class="library" (click)="console.log('123123')">
-      <img src="https://image.tmdb.org/t/p/original/9Z2uDYXqJrlmePznQQJhL6d92Rq.jpg">
-      <h2 class="centered">Movies</h2>
-    </div>
-  </div>
 
-</section>
+<streamhog-horizontal-scroller header="Next Up">
+  @for (item of nextUp; track item.id) {
+    <streamhog-item-card [image]="item.image"
+                         [text]="item.name"
+                         [subText]="item.text"
+                         [showPlayButton]="true"
+                         [mainLink]="'tv_show'"
+                         [subLink]="item.sublink"/>
+  }
+</streamhog-horizontal-scroller>
+
+<streamhog-horizontal-scroller header="Recently Added In Tv Shows">
+  @for (item of recentlyAdded; track item.id) {
+    <streamhog-item-card [image]="item.image"
+                         [text]="item.name"
+                         [subText]="item.text"
+                         [showPlayButton]="true"
+                         [mainLink]="'tv_show'"
+                         [subLink]="item.sublink"
+                         [numItems]="item.numItems"
+                         imageType="POSTER"/>
+  }
+</streamhog-horizontal-scroller>
+
+<streamhog-horizontal-scroller header="Recently Added In Movies">
+  @for (item of recentlyAddedMovies; track item.id) {
+    <streamhog-item-card [image]="item.image"
+                         [text]="item.name"
+                         [subText]="item.text"
+                         [showPlayButton]="true"
+                         [mainLink]="'tv_show'"
+                         [subLink]="item.sublink"
+                         imageType="POSTER"/>
+  }
+</streamhog-horizontal-scroller>
+

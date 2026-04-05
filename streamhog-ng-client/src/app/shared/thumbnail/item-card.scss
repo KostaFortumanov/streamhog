@@ -1,0 +1,147 @@
+.wrapper.thumbnail {
+  width: 300px;
+}
+
+.thumbnail .image-button {
+  aspect-ratio: 16 / 9;
+}
+
+.wrapper.poster {
+  width: 160px;
+}
+
+.poster .image-button {
+  aspect-ratio: 2 / 3;
+}
+
+.wrapper {
+  .text a {
+    display: block;
+    text-decoration: none;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-wrap: nowrap;
+    font-size: 0.8rem;
+  }
+
+  .text a:link:hover {
+    text-decoration: underline;
+    color: var(--text-subtext);
+  }
+}
+
+.image-button {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+
+  img, .watch-state {
+    transition: filter 180ms ease;
+  }
+
+  .centered {
+    color: var(--text-primary);
+    text-shadow: var(--bg-primary) 2px 0;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .watch-state {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    top: var(--spacing-2);
+    right: var(--spacing-1);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: var(--primary);
+    font-size: 0.8rem;
+    color: var(--text-on-accent);
+
+    svg {
+      color: var(--text-on-accent);
+    }
+  }
+
+  .btn-icon {
+    opacity: 0;
+  }
+
+  .play-button {
+    background-color: var(--bg-tertiary);
+    padding: var(--spacing-3);
+  }
+
+  .play-button:hover {
+    background-color: var(--primary);
+
+    svg {
+      fill: var(--secondary);
+      color: var(--text-on-accent);
+    }
+  }
+
+  .play-button:focus {
+    opacity: 1;
+  }
+
+  .actions {
+    position: absolute;
+    bottom: var(--spacing-2);
+    right: var(--spacing-1);
+    display: flex;
+    gap: var(--spacing-1);
+  }
+
+  .progress {
+    --progress: 0%;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--no-progress);
+  }
+
+  .progress::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    height: 100%;
+    width: var(--progress);
+    background: var(--primary);
+  }
+}
+
+.image-button:focus-visible {
+  outline: 1px solid var(--secondary);
+}
+
+.image-button:hover,
+.image-button:focus-within {
+  cursor: pointer;
+
+  img, .watch-state {
+    filter: brightness(60%);
+  }
+
+  .btn-icon {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 900px) {
+  .wrapper .thumbnail {
+    width: min(70vw, 240px);
+  }
+
+  .wrapper.poster {
+    width: min(70vw, 130px);
+  }
+}

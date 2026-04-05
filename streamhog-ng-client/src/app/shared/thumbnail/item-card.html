@@ -1,0 +1,39 @@
+<div class="wrapper" [class]="imageType() | lowercase">
+  <a class="image-button" [routerLink]="subLink() || mainLink()">
+    <img [ngSrc]="image()" fill [alt]="overlayText()">
+    @if (watched() || numItems() > 0) {
+      <div class="watch-state">
+        @if (watched()) {
+          <svg lucideCheck></svg>
+        } @else {
+          {{ numItemsText() }}
+        }
+      </div>
+    }
+    @if (overlayText()) {
+      <h3 class="centered">{{ overlayText() }}</h3>
+    }
+    @if (showPlayButton()) {
+      <a routerLink="library/movies" class="centered play-button btn btn-icon">
+        <svg lucidePlay></svg>
+      </a>
+    }
+
+    <div class="actions">
+      <button class="btn btn-icon">
+        <svg lucideCheck></svg>
+      </button>
+      <button class="btn btn-icon">
+        <svg lucideEllipsisVertical></svg>
+      </button>
+    </div>
+
+    @if (progress() > 0) {
+      <div class="progress" [style.--progress.%]="progress()"></div>
+    }
+  </a>
+  <div class="text">
+    <a [routerLink]="mainLink()">{{ text() }}</a>
+    <a [routerLink]="subLink()">{{ subText() }}</a>
+  </div>
+</div>

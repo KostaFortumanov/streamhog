@@ -31,22 +31,14 @@ li {
   margin-bottom: var(--spacing-3);
 }
 
-@media screen and (min-width: 900px) {
-  .logo {
-    display: none;
-  }
-}
-
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-
+  gap: var(--spacing-2);
   width: 100%;
   padding: var(--spacing-2);
   border: 0;
   border-radius: 0.5rem;
-
   background-color: var(--bg-secondary);
   color: inherit;
   text-decoration: none;
@@ -74,4 +66,16 @@ li {
 .nav-item.active {
   background-color: hsla(from var(--primary) h s l / 0.25);
   color: var(--primary);
+}
+
+@media screen and (min-width: 900px) {
+  .logo {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 900px) {
+  .collapse {
+    display: none;
+  }
 }

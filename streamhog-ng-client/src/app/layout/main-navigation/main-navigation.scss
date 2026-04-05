@@ -11,45 +11,56 @@
   padding: 0 var(--spacing-2) var(--spacing-2) 0;
 }
 
-streamhog-side-bar[type=SIDE] {
+streamhog-side-bar {
   background-color: var(--bg-secondary);
   width: 56px;
   flex-shrink: 0;
 }
 
-streamhog-side-bar[type=SIDE].open {
+streamhog-side-bar.open {
   width: 200px;
 }
 
-streamhog-side-bar[type=OVERLAY] {
-  display: none;
-  background-color: var(--bg-secondary);
-  height: calc(100%);
-  width: 0;
-  position: fixed;
-  z-index: 600;
-  top: 0;
-  left: 0;
-  border-radius: 0 1rem 1rem 0;
-  overflow-x: hidden;
-  transition: width 0.25s;
-}
-
-streamhog-side-bar[type=OVERLAY].open {
-  width: 320px;
+@keyframes collapseMobile {
+  0% {
+    width: 0;
+    visibility: collapse;
+  }
+  1% {
+    visibility: visible;
+  }
+  100% {
+    width: min(320px, 80%);
+  }
 }
 
 @media screen and (max-width: 900px) {
   .container {
     padding: 0 0 var(--spacing-2) 0;
+    overflow: visible;
   }
 
-  streamhog-side-bar[type=SIDE] {
-    display: none;
+  streamhog-side-bar {
+    background-color: var(--bg-secondary);
+    height: calc(100%);
+    width: 0;
+    position: fixed;
+    z-index: 600;
+    top: 0;
+    left: 0;
+    border-radius: 0 1rem 1rem 0;
+    overflow-x: hidden;
+    transition: width 0.25s;
   }
 
-  streamhog-side-bar[type=OVERLAY] {
-    display: block;
+  streamhog-side-bar.open {
+    width: 0;
+  }
+
+  streamhog-side-bar.mobile-open {
+    visibility: visible;
+    width: min(320px, 80%);
+    animation: collapseMobile 0.25s;
   }
 
   .side-bar-overlay {
@@ -63,7 +74,7 @@ streamhog-side-bar[type=OVERLAY].open {
     z-index: 599;
   }
 
-  .side-bar-overlay.open {
+  .side-bar-overlay.mobile-open {
     display: block;
   }
 }

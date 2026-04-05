@@ -1,0 +1,49 @@
+<div class="carousel">
+  @for (item of items(); track item.title) {
+    @if ($index == activeIndex()) {
+      <div class="slide">
+        <div class="backdrop" animate.enter="fadeIn">
+          <img [ngSrc]="item.backdrop" fill alt="backdrop" priority>
+        </div>
+
+        <div class="content">
+          <div animate.enter="slideIn">
+            @if (item.logo) {
+              <img [src]="item.logo" alt="logo">
+            }
+            <h2>{{ item.title }}</h2>
+            <div class="details">
+              <p>{{ item.year }}</p>
+              <p class="rating">
+                {{ item.rating }}
+                <svg lucideStar></svg>
+              </p>
+              <p>{{ item.duration }}</p>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary">
+              <svg lucidePlay></svg>
+              Play
+            </button>
+            <button class="btn btn-secondary">
+              View
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  }
+
+  <div class="progress">
+    @for (item of items(); track item.title) {
+      <button class="progress-item"
+              [class.active]="activeIndex() == $index"
+              [class.filled]="activeIndex() > $index"
+              [style.--progress-duration.ms]="duration()"
+              (click)="setActiveSlide($index)">
+      </button>
+    }
+  </div>
+</div>

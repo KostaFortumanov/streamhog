@@ -1,12 +1,12 @@
 <streamhog-nav-bar (toggleSidebar)="toggleMobileSidebar()"/>
 
 <div class="container">
-  <streamhog-side-bar type="SIDE" [class.open]="sidebarOpen()" [isOpen]="sidebarOpen()"
-                      (toggle)="toggleSidebar()"/>
-
-  <div class="side-bar-overlay" [class.open]="sidebarMobileOpen()" (click)="toggleMobileSidebar()"></div>
-  <streamhog-side-bar type="OVERLAY" [class.open]="sidebarMobileOpen()" [isOpen]="sidebarMobileOpen()"
-                      (toggle)="toggleMobileSidebar()"/>
+  <div class="side-bar-overlay" [class.mobile-open]="sidebarMobileOpen()" (click)="toggleMobileSidebar()"></div>
+  <streamhog-side-bar [class.open]="sidebarOpen()"
+                      [class.mobile-open]="sidebarMobileOpen()"
+                      [isOpen]="sidebarOpen() || sidebarMobileOpen()"
+                      (toggle)="toggleSidebar()"
+                      (closeMobile)="sidebarMobileOpen.set(false)"/>
   <main>
     <router-outlet/>
   </main>

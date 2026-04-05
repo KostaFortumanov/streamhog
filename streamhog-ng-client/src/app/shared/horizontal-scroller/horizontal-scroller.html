@@ -1,0 +1,17 @@
+<div class="title">
+  <h2>{{ header() }}</h2>
+  @if (hasScroll()) {
+    <div class="actions">
+      <button class="btn btn-icon" (click)="scroll('left')" [disabled]="!canScrollLeft()">
+        <svg lucideArrowLeft></svg>
+      </button>
+      <button class="btn btn-icon" (click)="scroll('right')" [disabled]="!canScrollRight()">
+        <svg lucideArrowRight></svg>
+      </button>
+    </div>
+  }
+</div>
+
+<div #scroller class="scroller" (scrollend)="updateScrollState()">
+  <ng-content/>
+</div>

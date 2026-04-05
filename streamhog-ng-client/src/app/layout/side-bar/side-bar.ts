@@ -6,6 +6,7 @@ import {
     LucideHouse,
     LucideSettings,
     LucideTv,
+    LucideTvMinimal,
 } from '@lucide/angular';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgOptimizedImage } from '@angular/common';
@@ -24,6 +25,7 @@ import { QuicklinkDirective } from 'ngx-quicklink';
         LucideArrowLeftToLine,
         NgOptimizedImage,
         LucideArrowRightToLine,
+        LucideTvMinimal,
     ],
     templateUrl: './side-bar.html',
     styleUrl: './side-bar.scss',
@@ -31,13 +33,7 @@ import { QuicklinkDirective } from 'ngx-quicklink';
 })
 export class SideBar {
     isOpen = input<boolean>(true);
-    type = input<'SIDE' | 'OVERLAY'>();
 
     toggle = output();
-
-    toggleIfOverlay() {
-        if (this.type() === 'OVERLAY') {
-            this.toggle.emit();
-        }
-    }
+    closeMobile = output();
 }
