@@ -1,6 +1,7 @@
 package me.fortumanov.streamhog.library.service
 
 import jakarta.transaction.Transactional
+import me.fortumanov.streamhog.commons.util.toLocalDateTime
 import me.fortumanov.streamhog.library.domain.*
 import me.fortumanov.streamhog.library.domain.ffprobe.MediaChapter
 import me.fortumanov.streamhog.library.domain.ffprobe.MediaStream
@@ -8,7 +9,10 @@ import me.fortumanov.streamhog.library.repository.MediaItemChapterRepository
 import me.fortumanov.streamhog.library.repository.MediaItemRepository
 import me.fortumanov.streamhog.library.repository.MediaItemStreamRepository
 import org.springframework.stereotype.Service
+import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.BasicFileAttributes
+import java.time.LocalDateTime
 import kotlin.io.path.absolutePathString
 
 @Service
@@ -25,6 +29,7 @@ class MediaItemService(
             null
         } else {
             ffProbeService.probeFile(path)?.let { mediaInfo ->
+                val fileAttributes = Files.readAttributes(path, BasicFileAttributes::class.java)
                 repository.save(
                     MediaItem(
                         id = 0L,
@@ -39,6 +44,9 @@ class MediaItemService(
                         },
                         mediaType = MediaType.VIDEO,
                         library = library,
+                        dateCreated = fileAttributes.creationTime().toLocalDateTime(),
+                        dateLastModified = fileAttributes.lastModifiedTime().toLocalDateTime(),
+                        dateAdded = LocalDateTime.now(),
                     )
                 ).also { mediaItem ->
                     mediaItemStreamRepository.saveAll(

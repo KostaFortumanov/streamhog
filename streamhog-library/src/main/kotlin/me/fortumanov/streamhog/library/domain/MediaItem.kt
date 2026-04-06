@@ -1,6 +1,7 @@
 package me.fortumanov.streamhog.library.domain
 
 import jakarta.persistence.*
+import java.time.LocalDateTime
 
 @Entity
 @Table(name = "media_items")
@@ -35,4 +36,13 @@ data class MediaItem(
     @ManyToOne
     @JoinColumn(name = "library_id")
     val library: Library,
+
+    @Column(name = "date_created")
+    val dateCreated: LocalDateTime,
+
+    @Column(name = "date_last_modified")
+    val dateLastModified: LocalDateTime,
+
+    @Column(name = "date_added")
+    val dateAdded: LocalDateTime,
 )

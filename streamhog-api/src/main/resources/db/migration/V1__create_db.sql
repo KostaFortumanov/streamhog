@@ -9,15 +9,18 @@ create table libraries
 
 create table media_items
 (
-    id            bigint auto_increment primary key,
-    path          text   not null,
-    container     text   not null,
-    duration_ms   bigint not null,
-    size_bytes    bigint not null,
-    total_bitrate bigint not null,
-    type          text   not null,
-    media_type    text   not null,
-    library_id    bigint not null references libraries (id),
+    id                 bigint auto_increment primary key,
+    path               text                        not null,
+    container          text                        not null,
+    duration_ms        bigint                      not null,
+    size_bytes         bigint                      not null,
+    total_bitrate      bigint                      not null,
+    type               text                        not null,
+    media_type         text                        not null,
+    library_id         bigint                      not null references libraries (id),
+    date_created       timestamp without time zone not null default current_timestamp,
+    date_last_modified timestamp without time zone not null default current_timestamp,
+    date_added         timestamp without time zone not null default current_timestamp,
     unique (library_id, path)
 );
 

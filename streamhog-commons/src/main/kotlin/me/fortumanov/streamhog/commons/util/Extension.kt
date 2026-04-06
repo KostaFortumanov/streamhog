@@ -3,6 +3,9 @@ package me.fortumanov.streamhog.commons.util
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.http.HttpHeaders
 import org.springframework.web.util.UriBuilder
+import java.nio.file.attribute.FileTime
+import java.time.LocalDateTime
+import java.time.ZoneId
 
 fun HttpServletRequest.authToken(): String? = getHeader(HttpHeaders.AUTHORIZATION)?.removePrefix("Bearer ")
 
@@ -21,3 +24,5 @@ fun Boolean.alsoIfFalse(block: () -> Unit): Boolean {
 
     return this
 }
+
+fun FileTime.toLocalDateTime(): LocalDateTime = LocalDateTime.ofInstant(this.toInstant(), ZoneId.systemDefault())
