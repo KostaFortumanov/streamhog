@@ -5,7 +5,7 @@
   background-color: var(--bg-secondary);
 }
 
-@media screen and (min-width: 900px) {
+@media (min-width: 900px) {
   .mobile-menu {
     display: none;
   }

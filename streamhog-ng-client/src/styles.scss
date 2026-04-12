@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz@0,14..32;1,14..32&display=swap');
 
 :root {
+  color-scheme: dark;
   --bg-primary: #1e1e2e;
   --bg-secondary: #313244;
   --bg-tertiary: #45475a;
@@ -74,12 +75,13 @@ svg {
 }
 
 .btn {
-  padding: 0.5rem 1rem;
+  padding: var(--spacing-2) var(--spacing-3);
   border: 1px solid transparent;
   border-radius: 999px;
   cursor: pointer;
   font-weight: 600;
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: var(--spacing-1);
   color: var(--text-on-accent);
@@ -126,4 +128,17 @@ svg {
   padding: var(--spacing-1);
   background-color: var(--bg-tertiary);
   transform: translateY(0);
+}
+
+.form-control {
+  width: 100%;
+  border: 2px solid var(--border-color);
+  border-radius: 1rem;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  padding: var(--spacing-2) var(--spacing-3);
+}
+
+.form-control:focus {
+  outline: 1px solid var(--secondary);
 }

@@ -12,7 +12,7 @@ import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { BASE_PATH_STREAMHOGAPI, CLIENT_CONTEXT_TOKEN_STREAMHOGAPI } from "../tokens";
 import { HttpParamsBuilder } from "../utils/http-params-builder";
-import { RequestOptions, LoginRequest, TokenResponse } from "../models";
+import { RequestOptions, LoginRequest, TokenResponse, AuthenticationResponse } from "../models";
 
 @Injectable({ providedIn: "root" })
 export class AuthService {
@@ -49,9 +49,9 @@ export class AuthService {
         return this.httpClient.post(url, null, requestOptions);
     }
 
-    login(loginRequest: LoginRequest, observe?: 'body', options?: RequestOptions<'blob'>): Observable<TokenResponse>;
-    login(loginRequest: LoginRequest, observe?: 'response', options?: RequestOptions<'blob'>): Observable<HttpResponse<TokenResponse>>;
-    login(loginRequest: LoginRequest, observe?: 'events', options?: RequestOptions<'blob'>): Observable<HttpEvent<TokenResponse>>;
+    login(loginRequest: LoginRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<TokenResponse>;
+    login(loginRequest: LoginRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<TokenResponse>>;
+    login(loginRequest: LoginRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<TokenResponse>>;
     login(loginRequest: LoginRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/login`;
 
@@ -69,12 +69,35 @@ export class AuthService {
         const requestOptions: any = {
             observe: observe as any,
             headers,
-            responseType: 'blob' as 'blob',
             reportProgress: options?.reportProgress,
             withCredentials: options?.withCredentials,
             context: this.createContextWithClientId(options?.context)
         };
 
         return this.httpClient.post(url, loginRequest, requestOptions);
+    }
+
+    authenticated(observe?: 'body', options?: RequestOptions<'json'>): Observable<AuthenticationResponse>;
+    authenticated(observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<AuthenticationResponse>>;
+    authenticated(observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<AuthenticationResponse>>;
+    authenticated(observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/api/authenticated`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+
+        const requestOptions: any = {
+            observe: observe as any,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        };
+
+        return this.httpClient.get(url, requestOptions);
     }
 }

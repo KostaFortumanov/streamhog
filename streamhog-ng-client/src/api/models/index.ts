@@ -43,6 +43,9 @@ export interface MediaItem {
     type: 'MOVIE' | 'EPISODE';
     mediaType: 'VIDEO';
     library: Library;
+    dateCreated: string;
+    dateLastModified: string;
+    dateAdded: string;
 }
 
 export interface Movie {
@@ -175,6 +178,12 @@ export interface MediaStream {
     hearingImpaired: boolean;
     language?: string;
     title?: string;
+}
+
+export interface AuthenticationResponse {
+    id: number;
+    username: string;
+    role: 'ADMIN' | 'USER';
 }
 
 /** Request Options for Angular HttpClient requests */

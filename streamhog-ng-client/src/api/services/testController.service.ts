@@ -25,9 +25,9 @@ export class TestControllerService {
         return context.set(this.clientContextToken, 'StreamHogApi');
     }
 
-    test(observe?: 'body', options?: RequestOptions<'blob'>): Observable<Array<Movie>>;
-    test(observe?: 'response', options?: RequestOptions<'blob'>): Observable<HttpResponse<Array<Movie>>>;
-    test(observe?: 'events', options?: RequestOptions<'blob'>): Observable<HttpEvent<Array<Movie>>>;
+    test(observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<Movie>>;
+    test(observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<Movie>>>;
+    test(observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<Movie>>>;
     test(observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/test`;
 
@@ -41,7 +41,6 @@ export class TestControllerService {
         const requestOptions: any = {
             observe: observe as any,
             headers,
-            responseType: 'blob' as 'blob',
             reportProgress: options?.reportProgress,
             withCredentials: options?.withCredentials,
             context: this.createContextWithClientId(options?.context)
@@ -50,9 +49,9 @@ export class TestControllerService {
         return this.httpClient.get(url, requestOptions);
     }
 
-    seasonDetails(season: number, providerId: string, provider?: string, observe?: 'body', options?: RequestOptions<'blob'>): Observable<ExternalSeason>;
-    seasonDetails(season: number, providerId: string, provider?: string, observe?: 'response', options?: RequestOptions<'blob'>): Observable<HttpResponse<ExternalSeason>>;
-    seasonDetails(season: number, providerId: string, provider?: string, observe?: 'events', options?: RequestOptions<'blob'>): Observable<HttpEvent<ExternalSeason>>;
+    seasonDetails(season: number, providerId: string, provider?: string, observe?: 'body', options?: RequestOptions<'json'>): Observable<ExternalSeason>;
+    seasonDetails(season: number, providerId: string, provider?: string, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<ExternalSeason>>;
+    seasonDetails(season: number, providerId: string, provider?: string, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<ExternalSeason>>;
     seasonDetails(season: number, providerId: string, provider?: string, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/season/${season}`;
 
@@ -75,7 +74,6 @@ export class TestControllerService {
             observe: observe as any,
             headers,
             params,
-            responseType: 'blob' as 'blob',
             reportProgress: options?.reportProgress,
             withCredentials: options?.withCredentials,
             context: this.createContextWithClientId(options?.context)
@@ -84,9 +82,9 @@ export class TestControllerService {
         return this.httpClient.get(url, requestOptions);
     }
 
-    episodeDetails(season: number, episode: number, providerId: string, provider?: string, observe?: 'body', options?: RequestOptions<'blob'>): Observable<ExternalEpisode>;
-    episodeDetails(season: number, episode: number, providerId: string, provider?: string, observe?: 'response', options?: RequestOptions<'blob'>): Observable<HttpResponse<ExternalEpisode>>;
-    episodeDetails(season: number, episode: number, providerId: string, provider?: string, observe?: 'events', options?: RequestOptions<'blob'>): Observable<HttpEvent<ExternalEpisode>>;
+    episodeDetails(season: number, episode: number, providerId: string, provider?: string, observe?: 'body', options?: RequestOptions<'json'>): Observable<ExternalEpisode>;
+    episodeDetails(season: number, episode: number, providerId: string, provider?: string, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<ExternalEpisode>>;
+    episodeDetails(season: number, episode: number, providerId: string, provider?: string, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<ExternalEpisode>>;
     episodeDetails(season: number, episode: number, providerId: string, provider?: string, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/season/${season}/episode/${episode}`;
 
@@ -109,7 +107,6 @@ export class TestControllerService {
             observe: observe as any,
             headers,
             params,
-            responseType: 'blob' as 'blob',
             reportProgress: options?.reportProgress,
             withCredentials: options?.withCredentials,
             context: this.createContextWithClientId(options?.context)
@@ -118,9 +115,9 @@ export class TestControllerService {
         return this.httpClient.get(url, requestOptions);
     }
 
-    searchTv(query: string, year?: string, providerId?: string, provider?: string, observe?: 'body', options?: RequestOptions<'blob'>): Observable<ExternalTvShow>;
-    searchTv(query: string, year?: string, providerId?: string, provider?: string, observe?: 'response', options?: RequestOptions<'blob'>): Observable<HttpResponse<ExternalTvShow>>;
-    searchTv(query: string, year?: string, providerId?: string, provider?: string, observe?: 'events', options?: RequestOptions<'blob'>): Observable<HttpEvent<ExternalTvShow>>;
+    searchTv(query: string, year?: string, providerId?: string, provider?: string, observe?: 'body', options?: RequestOptions<'json'>): Observable<ExternalTvShow>;
+    searchTv(query: string, year?: string, providerId?: string, provider?: string, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<ExternalTvShow>>;
+    searchTv(query: string, year?: string, providerId?: string, provider?: string, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<ExternalTvShow>>;
     searchTv(query: string, year?: string, providerId?: string, provider?: string, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/search/tv`;
 
@@ -149,7 +146,6 @@ export class TestControllerService {
             observe: observe as any,
             headers,
             params,
-            responseType: 'blob' as 'blob',
             reportProgress: options?.reportProgress,
             withCredentials: options?.withCredentials,
             context: this.createContextWithClientId(options?.context)
@@ -158,9 +154,9 @@ export class TestControllerService {
         return this.httpClient.get(url, requestOptions);
     }
 
-    searchMovie(query: string, year?: string, providerId?: string, provider?: string, observe?: 'body', options?: RequestOptions<'blob'>): Observable<ExternalMovie>;
-    searchMovie(query: string, year?: string, providerId?: string, provider?: string, observe?: 'response', options?: RequestOptions<'blob'>): Observable<HttpResponse<ExternalMovie>>;
-    searchMovie(query: string, year?: string, providerId?: string, provider?: string, observe?: 'events', options?: RequestOptions<'blob'>): Observable<HttpEvent<ExternalMovie>>;
+    searchMovie(query: string, year?: string, providerId?: string, provider?: string, observe?: 'body', options?: RequestOptions<'json'>): Observable<ExternalMovie>;
+    searchMovie(query: string, year?: string, providerId?: string, provider?: string, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<ExternalMovie>>;
+    searchMovie(query: string, year?: string, providerId?: string, provider?: string, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<ExternalMovie>>;
     searchMovie(query: string, year?: string, providerId?: string, provider?: string, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/search/movie`;
 
@@ -189,7 +185,6 @@ export class TestControllerService {
             observe: observe as any,
             headers,
             params,
-            responseType: 'blob' as 'blob',
             reportProgress: options?.reportProgress,
             withCredentials: options?.withCredentials,
             context: this.createContextWithClientId(options?.context)
@@ -222,9 +217,9 @@ export class TestControllerService {
         return this.httpClient.get(url, requestOptions);
     }
 
-    probeTest(filePath: string, observe?: 'body', options?: RequestOptions<'blob'>): Observable<MediaInfo>;
-    probeTest(filePath: string, observe?: 'response', options?: RequestOptions<'blob'>): Observable<HttpResponse<MediaInfo>>;
-    probeTest(filePath: string, observe?: 'events', options?: RequestOptions<'blob'>): Observable<HttpEvent<MediaInfo>>;
+    probeTest(filePath: string, observe?: 'body', options?: RequestOptions<'json'>): Observable<MediaInfo>;
+    probeTest(filePath: string, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<MediaInfo>>;
+    probeTest(filePath: string, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<MediaInfo>>;
     probeTest(filePath: string, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/probe`;
 
@@ -244,7 +239,6 @@ export class TestControllerService {
             observe: observe as any,
             headers,
             params,
-            responseType: 'blob' as 'blob',
             reportProgress: options?.reportProgress,
             withCredentials: options?.withCredentials,
             context: this.createContextWithClientId(options?.context)
@@ -253,9 +247,9 @@ export class TestControllerService {
         return this.httpClient.get(url, requestOptions);
     }
 
-    adminTest(observe?: 'body', options?: RequestOptions<'blob'>): Observable<string>;
-    adminTest(observe?: 'response', options?: RequestOptions<'blob'>): Observable<HttpResponse<string>>;
-    adminTest(observe?: 'events', options?: RequestOptions<'blob'>): Observable<HttpEvent<string>>;
+    adminTest(observe?: 'body', options?: RequestOptions<'text'>): Observable<string>;
+    adminTest(observe?: 'response', options?: RequestOptions<'text'>): Observable<HttpResponse<string>>;
+    adminTest(observe?: 'events', options?: RequestOptions<'text'>): Observable<HttpEvent<string>>;
     adminTest(observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/admin`;
 
@@ -269,7 +263,7 @@ export class TestControllerService {
         const requestOptions: any = {
             observe: observe as any,
             headers,
-            responseType: 'blob' as 'blob',
+            responseType: 'text' as 'text',
             reportProgress: options?.reportProgress,
             withCredentials: options?.withCredentials,
             context: this.createContextWithClientId(options?.context)

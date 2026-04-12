@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest
 import me.fortumanov.streamhog.commons.util.authToken
 import me.fortumanov.streamhog.commons.util.userAgent
 import me.fortumanov.streamhog.requests.LoginRequest
+import me.fortumanov.streamhog.responses.AuthenticationResponse
 import me.fortumanov.streamhog.responses.TokenResponse
 import me.fortumanov.streamhog.security.service.SessionService
 import me.fortumanov.streamhog.security.service.StreamhogUserService
@@ -12,10 +13,7 @@ import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContextHolder
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 
 @Tag(name = "auth")
 @RestController
@@ -25,6 +23,17 @@ class AuthController(
     val sessionService: SessionService,
     val authenticationManager: AuthenticationManager,
 ) {
+
+    @GetMapping("/authenticated")
+    fun authenticated(authentication: Authentication): AuthenticationResponse {
+        val user = userService.findByUsername(authentication.name)
+            ?: throw IllegalStateException("No authentication")
+        return AuthenticationResponse(
+            id = user.id,
+            username = user.username,
+            role = user.role,
+        )
+    }
 
     @PostMapping("/login")
     fun login(@RequestBody loginRequest: LoginRequest, request: HttpServletRequest): TokenResponse =

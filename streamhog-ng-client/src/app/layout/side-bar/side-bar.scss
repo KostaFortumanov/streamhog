@@ -68,13 +68,13 @@ li {
   color: var(--primary);
 }
 
-@media screen and (min-width: 900px) {
+@media (min-width: 900px) {
   .logo {
     display: none;
   }
 }
 
-@media screen and (max-width: 900px) {
+@media (max-width: 900px) {
   .collapse {
     display: none;
   }

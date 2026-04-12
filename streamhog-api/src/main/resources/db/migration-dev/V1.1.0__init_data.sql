@@ -1,5 +1,5 @@
 insert into USERS(username, password, role)
-values ('admin', '$2a$10$9xn3JQbWSlA8y1xprBhVCucxJdPI09NDQiuAJPIQzGHRCwgr1B7t2', 'ADMIN');
+values ('admin', '$2a$10$JZcDe6fPZuSFkVq0L7Ru1uHtNz/PvCYxk3MAuEaYhQftBTTkJahfq', 'ADMIN');
 
 insert into SESSIONS (USER_ID, TOKEN, DEVICE_NAME, LAST_USED)
 values (1, '076cbcaff10186062cf9166805a6e991361c4549744464a14a35d4e4065bf4c3', 'DEV', now());
