@@ -1,0 +1,31 @@
+<div class="container">
+  <div class="alerts">
+    @for (toast of toastService.toasts(); track toast.id) {
+      <div class="alert" [class]="toast.type" animate.enter="toast-in" animate.leave="toast-out">
+        <div class="alert-header">
+          <div class="alert-title">
+            @switch (toast.type) {
+              @case ('success') {
+                <svg lucideCircleCheck></svg>
+              }
+              @case ('error') {
+                <svg lucideCircleX></svg>
+              }
+              @case ('warning') {
+                <svg lucideCircleAlert></svg>
+              }
+            }
+            {{ toast.title }}
+          </div>
+          <button class="btn btn-icon" (click)="toastService.close(toast)">
+            <svg lucideX></svg>
+          </button>
+        </div>
+        <div class="alert-body">
+          {{ toast.message }}
+        </div>
+        <div class="progress" [style.--progress-percentage.%]="toast.progress | async"></div>
+      </div>
+    }
+  </div>
+</div>
