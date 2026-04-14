@@ -1,7 +1,9 @@
 package me.fortumanov.streamhog.api
 
 import io.swagger.v3.oas.annotations.tags.Tag
+import jakarta.servlet.http.Cookie
 import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
 import me.fortumanov.streamhog.commons.util.authToken
 import me.fortumanov.streamhog.commons.util.userAgent
 import me.fortumanov.streamhog.requests.LoginRequest
@@ -14,9 +16,10 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.web.bind.annotation.*
+import java.time.Duration
 
-@Tag(name = "auth")
 @RestController
+@Tag(name = "auth")
 @RequestMapping("/api")
 class AuthController(
     val userService: StreamhogUserService,
@@ -36,7 +39,11 @@ class AuthController(
     }
 
     @PostMapping("/login")
-    fun login(@RequestBody loginRequest: LoginRequest, request: HttpServletRequest): TokenResponse =
+    fun login(
+        @RequestBody loginRequest: LoginRequest,
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+    ): TokenResponse =
         with(loginRequest) {
             val authentication = authenticationManager.authenticate(
                 UsernamePasswordAuthenticationToken(username, password),
@@ -44,8 +51,17 @@ class AuthController(
             SecurityContextHolder.getContext().authentication = authentication
 
             val user = userService.findByUsername(authentication.name)!!
-            // TODO parse user agent
-            TokenResponse(sessionService.createSession(user, request.userAgent()))
+            val token = sessionService.createSession(user, request.userAgent())
+
+            response.addCookie(Cookie("AUTH_TOKEN", token).apply {
+                isHttpOnly = true
+                // TODO config for secure
+                secure = false
+                path = "/"
+                maxAge = Duration.ofDays(9999).seconds.toInt()
+            })
+
+            TokenResponse(token)
         }
 
     @PostMapping("/logout")

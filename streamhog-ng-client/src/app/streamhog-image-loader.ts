@@ -1,0 +1,12 @@
+import { ImageLoader, ImageLoaderConfig } from '@angular/common';
+
+export const streamHogImageLoader: ImageLoader = (config: ImageLoaderConfig): string => {
+    let queryParams = [];
+    if (config.width) {
+        queryParams.push(`width=${config.width}`);
+    }
+    if (config.height) {
+        queryParams.push(`height=${config.height}`);
+    }
+    return `${config.src}?${queryParams.join('&')}`;
+};

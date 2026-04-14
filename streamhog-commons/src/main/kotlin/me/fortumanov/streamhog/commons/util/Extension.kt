@@ -7,7 +7,9 @@ import java.nio.file.attribute.FileTime
 import java.time.LocalDateTime
 import java.time.ZoneId
 
-fun HttpServletRequest.authToken(): String? = getHeader(HttpHeaders.AUTHORIZATION)?.removePrefix("Bearer ")
+fun HttpServletRequest.authToken(): String? =
+    cookies?.firstOrNull { it.name == "AUTH_TOKEN" }?.value
+        ?: getHeader(HttpHeaders.AUTHORIZATION)?.removePrefix("Bearer ")
 
 fun HttpServletRequest.userAgent(): String? = getHeader(HttpHeaders.USER_AGENT)
 

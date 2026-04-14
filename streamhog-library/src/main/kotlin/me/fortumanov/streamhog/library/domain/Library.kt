@@ -20,6 +20,13 @@ data class Library(
     @Column(name = "paths", columnDefinition = "text array")
     val paths: List<String>,
 
+    @OneToOne
+    @JoinColumn(name = "image_id")
+    val image: Image?,
+
+    @Column(name = "date_last_refreshed")
+    val dateLastRefreshed: LocalDateTime?,
+
     @Column(name = "date_created")
     val dateCreated: LocalDateTime = LocalDateTime.now(),
 )

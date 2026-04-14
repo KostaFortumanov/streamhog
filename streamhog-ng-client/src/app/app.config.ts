@@ -6,7 +6,8 @@ import { provideStreamHogApiClient } from '../api';
 import { quicklinkProviders, QuicklinkStrategy } from 'ngx-quicklink';
 import { provideServiceWorker } from '@angular/service-worker';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { authTokenInterceptor } from './interceptor/auth-token-interceptor';
+import { IMAGE_LOADER } from '@angular/common';
+import { streamHogImageLoader } from './streamhog-image-loader';
 
 export const appConfig: ApplicationConfig = {
     providers: [
@@ -14,7 +15,6 @@ export const appConfig: ApplicationConfig = {
         quicklinkProviders,
         provideRouter(routes, withPreloading(QuicklinkStrategy)),
         provideHttpClient(withInterceptors([
-            authTokenInterceptor,
             // TODO error interceptor
         ])),
         provideStreamHogApiClient({ basePath: '' }),
@@ -22,5 +22,9 @@ export const appConfig: ApplicationConfig = {
             enabled: !isDevMode(),
             registrationStrategy: 'registerWhenStable:30000',
         }),
+        {
+            provide: IMAGE_LOADER,
+            useValue: streamHogImageLoader,
+        },
     ],
 };

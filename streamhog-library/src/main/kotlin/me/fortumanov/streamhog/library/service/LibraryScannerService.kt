@@ -5,7 +5,6 @@ import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.library.domain.FileExtensions
 import me.fortumanov.streamhog.library.domain.Library
 import me.fortumanov.streamhog.library.domain.LibraryType
-import me.fortumanov.streamhog.library.repository.LibraryRepository
 import org.springframework.stereotype.Service
 import java.nio.file.Files
 import java.nio.file.Path
@@ -15,7 +14,7 @@ import kotlin.io.path.isRegularFile
 
 @Service
 class LibraryScannerService(
-    private val libraryRepository: LibraryRepository,
+    private val libraryService: LibraryService,
     private val movieScanService: MovieScanService,
     private val tvShowScanService: TvShowScanService,
 ) {
@@ -23,7 +22,7 @@ class LibraryScannerService(
     val logger = loggerFor<LibraryScannerService>()
 
     fun scanAllLibraries() {
-        libraryRepository.findAll().forEach(::scanLibrary)
+        libraryService.findAllLibraries().forEach(::scanLibrary)
     }
 
     fun scanLibrary(library: Library) {
@@ -40,6 +39,8 @@ class LibraryScannerService(
                 }
             }
         }
+
+        libraryService.updateThumbnailAndDateRefreshed(library)
     }
 
     private fun scanTvShow(tvShowPath: Path, episodePaths: List<Path>, library: Library) {

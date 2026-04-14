@@ -78,13 +78,13 @@ export class Home {
         {
             id: 1,
             name: 'TV Shows',
-            image: 'https://image.tmdb.org/t/p/original/qsVW888AvaRiQqhYj8hI2DtYNor.jpg',
+            image: '/api/image/library/2',
             link: 'library/tv-shows',
         },
         {
             id: 2,
             name: 'Movies',
-            image: 'https://image.tmdb.org/t/p/original/9Z2uDYXqJrlmePznQQJhL6d92Rq.jpg',
+            image: '/api/image/library/1',
             link: 'library/movies',
         },
         {

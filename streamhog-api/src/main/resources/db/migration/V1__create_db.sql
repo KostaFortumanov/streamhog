@@ -1,10 +1,21 @@
+create table images
+(
+    id     bigint auto_increment primary key,
+    path   text    not null,
+    type   text    not null,
+    width  integer not null,
+    height integer not null
+);
+
 create table libraries
 (
-    id           bigint auto_increment primary key,
-    title        text                        not null unique,
-    type         text                        not null,
-    paths        text array                  not null default array [],
-    date_created timestamp without time zone not null default current_timestamp
+    id                  bigint auto_increment primary key,
+    title               text                        not null unique,
+    type                text                        not null,
+    paths               text array                  not null default array [],
+    date_created        timestamp without time zone not null default current_timestamp,
+    image_id            bigint references images (id),
+    date_last_refreshed timestamp without time zone
 );
 
 create table media_items
@@ -65,15 +76,6 @@ create table media_item_chapters
     media_item_id bigint not null references media_items (id),
     title         text   not null,
     start_ms      bigint not null
-);
-
-create table images
-(
-    id     bigint auto_increment primary key,
-    path   text    not null,
-    type   text    not null,
-    width  integer not null,
-    height integer not null
 );
 
 create table movies
@@ -264,4 +266,17 @@ create table sessions
     device_name  text                        not null,
     date_created timestamp without time zone not null default current_timestamp,
     last_used    timestamp without time zone
+);
+
+create table watch_history
+(
+    id                       bigint auto_increment primary key,
+    media_item_id            bigint                      not null references media_items (id),
+    user_id                  bigint                      not null references users (id),
+    playback_position_millis bigint                      not null,
+    watched                  boolean                     not null default false,
+    last_played              timestamp without time zone not null default current_timestamp,
+    play_count               integer                     not null default 0,
+    audio_index              integer,
+    subtitle_index           integer
 );

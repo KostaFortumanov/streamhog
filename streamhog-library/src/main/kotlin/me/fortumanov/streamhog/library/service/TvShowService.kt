@@ -4,6 +4,7 @@ import me.fortumanov.streamhog.library.domain.*
 import me.fortumanov.streamhog.library.repository.EpisodeRepository
 import me.fortumanov.streamhog.library.repository.SeasonRepository
 import me.fortumanov.streamhog.library.repository.TvShowRepository
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import java.nio.file.Path
 import kotlin.io.path.absolutePathString
@@ -14,6 +15,12 @@ class TvShowService(
     private val seasonRepository: SeasonRepository,
     private val episodeRepository: EpisodeRepository,
 ) {
+
+    fun findTvShowById(id: Long): TvShow? = repository.findByIdOrNull(id)
+
+    fun findSeasonById(id: Long): Season? = seasonRepository.findByIdOrNull(id)
+
+    fun findEpisodeById(id: Long): Episode? = episodeRepository.findByIdOrNull(id)
 
     fun findTvShowByPath(path: Path): TvShow? = repository.findByPath(path.absolutePathString())
 

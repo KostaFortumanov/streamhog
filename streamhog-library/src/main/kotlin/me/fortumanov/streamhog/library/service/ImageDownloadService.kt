@@ -101,7 +101,7 @@ class ImageDownloadService(
             it.width to it.height
         } ?: (0 to 0)
     } catch (e: Exception) {
-        logger.warn("Could not read dimensions of $path: ${e.message}")
+        logger.warn("Failed reading dimensions of image [{}] with error [{}]", path, e.message, e)
         0 to 0
     }
 

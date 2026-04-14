@@ -9,7 +9,6 @@ import kotlin.io.encoding.Base64
 class TokenService {
 
     private val secureRandom = SecureRandom()
-    private val messageDigest: MessageDigest = MessageDigest.getInstance("SHA-256")
 
     fun generateToken(): String {
         val bytes = ByteArray(20)
@@ -20,7 +19,7 @@ class TokenService {
     }
 
     fun hashSHA256(input: String): String =
-        messageDigest.digest(input.toByteArray()).joinToString("") {
-            "%02x".format(it)
+        MessageDigest.getInstance("SHA-256").digest(input.toByteArray()).joinToString("") {
+            "%02x".format(it, Charsets.UTF_8)
         }
 }
