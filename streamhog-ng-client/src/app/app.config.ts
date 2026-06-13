@@ -5,7 +5,7 @@ import { routes } from './app.routes';
 import { provideStreamHogApiClient } from '../api';
 import { quicklinkProviders, QuicklinkStrategy } from 'ngx-quicklink';
 import { provideServiceWorker } from '@angular/service-worker';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { IMAGE_LOADER } from '@angular/common';
 import { streamHogImageLoader } from './streamhog-image-loader';
 
@@ -14,7 +14,7 @@ export const appConfig: ApplicationConfig = {
         provideBrowserGlobalErrorListeners(),
         quicklinkProviders,
         provideRouter(routes, withPreloading(QuicklinkStrategy)),
-        provideHttpClient(withInterceptors([
+        provideHttpClient(withXhr(), withInterceptors([
             // TODO error interceptor
         ])),
         provideStreamHogApiClient({ basePath: '' }),

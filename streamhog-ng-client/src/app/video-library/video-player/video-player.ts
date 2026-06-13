@@ -88,7 +88,7 @@ export class VideoPlayerComponent implements OnInit, OnDestroy {
             }
         }
 
-        return null;
+        return '';
     });
 
     ngOnInit() {
@@ -144,11 +144,11 @@ export class VideoPlayerComponent implements OnInit, OnDestroy {
         this.videoElement().nativeElement.play().then();
         this.duration.set(this.videoElement().nativeElement.duration);
 
-        const mediaInfo = this.mediaInfo();
-        if (mediaInfo && 'mediaSession' in navigator) {
+        if ('mediaSession' in navigator) {
+            const backdropUrl = this.mediaInfo()?.backdropUrl;
             navigator.mediaSession.metadata = new MediaMetadata({
-                title: mediaInfo.title,
-                artwork: mediaInfo.backdropUrl ? [{ src: mediaInfo.backdropUrl }] : [],
+                title: this.title(),
+                artwork: backdropUrl ? [{ src: backdropUrl }] : [],
             });
         }
     }

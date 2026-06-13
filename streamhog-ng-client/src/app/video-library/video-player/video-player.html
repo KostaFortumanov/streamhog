@@ -18,6 +18,7 @@
            [src]="videoSrc()"
            [poster]="mediaInfo.backdropUrl"
            (playing)="this.playing.set(true)"
+           (pause)="this.playing.set(false)"
            (loadedmetadata)="onLoadedMetadata()"
            (error)="onLoadError()"
            (timeupdate)="onTimeUpdate()"
