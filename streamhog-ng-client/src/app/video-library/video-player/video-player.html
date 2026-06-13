@@ -1,0 +1,90 @@
+@if (loading()) {
+  <streamhog-loading/>
+}
+<div class="player">
+  <div class="bar top-bar controls" [class.visible]="showControls()">
+    <button class="btn btn-icon" title="Back" (click)="onBack()">
+      <svg lucideArrowLeft></svg>
+    </button>
+    <p>{{ title() }}</p>
+  </div>
+
+  @if (mediaInfo(); as mediaInfo) {
+    <video #video
+           class="video"
+           autoplay
+           playsinline
+           muted
+           [src]="videoSrc()"
+           [poster]="mediaInfo.backdropUrl"
+           (playing)="this.playing.set(true)"
+           (loadedmetadata)="onLoadedMetadata()"
+           (error)="onLoadError()"
+           (timeupdate)="onTimeUpdate()"
+           (pointerdown)="onVideoPointerDown($event)">
+    </video>
+  }
+
+  <div class="bar bottom-bar" [class.visible]="showControls()">
+    <div class="d-flex justify-content-between">
+      <span>{{ formattedCurrentTime() }} / {{ formatTime(this.duration()) }}</span>
+      <span>Ends at {{ endsAt() }}</span>
+    </div>
+
+    <streamhog-range-input [value]="this.currentTime()"
+                           [max]="this.duration()"
+                           [hoverFormat]="formatTime"
+                           (change)="onSeek($event)"/>
+
+    <div class="d-flex justify-content-between">
+      <div class="controls">
+        @if (mediaInfo()?.previousMediaItemId; as previousMediaItemId) {
+          <button class="btn btn-icon" [routerLink]="['/video', previousMediaItemId]" [replaceUrl]="true">
+            <svg lucideSkipBack></svg>
+          </button>
+        }
+        <button class="btn btn-icon mobile-hidden" (click)="seek(-10)">
+          <svg lucideRewind></svg>
+        </button>
+        <button class="btn btn-icon" (click)="togglePlay()">
+          @if (playing()) {
+            <svg lucidePause></svg>
+          } @else {
+            <svg lucidePlay></svg>
+          }
+        </button>
+        <button class="btn btn-icon mobile-hidden" (click)="seek(30)">
+          <svg lucideFastForward></svg>
+        </button>
+        @if (mediaInfo()?.nextMediaItemId; as nextMediaItemId) {
+          <button class="btn btn-icon" [routerLink]="['/video', nextMediaItemId]" [replaceUrl]="true">
+            <svg lucideSkipForward></svg>
+          </button>
+        }
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-icon" (click)="subtitles()">
+          <svg lucideClosedCaption></svg>
+        </button>
+        <button class="btn btn-icon mobile-hidden" (click)="toggleMute()">
+          @if (muted()) {
+            <svg lucideVolumeOff></svg>
+          } @else {
+            <svg lucideVolume2></svg>
+          }
+        </button>
+        <div class="volume-range mobile-hidden">
+          <streamhog-range-input [value]="volume()"
+                                 (change)="onVolumeChange($event)"/>
+        </div>
+        <button class="btn btn-icon" (click)="togglePiP()">
+          <svg lucidePictureInPicture></svg>
+        </button>
+        <button class="btn btn-icon" (click)="toggleFullscreen()">
+          <svg lucideFullscreen></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

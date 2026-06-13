@@ -1,0 +1,18 @@
+<div class="range-input"
+     (pointerdown)="onPointerDown($event)"
+     (pointermove)="onPointerMove($event)"
+     (pointerup)="onPointerUp()"
+     (pointerleave)="onPointerLeave()">
+
+  <div class="track" #track>
+    <div class="progress" [style.width.%]="progressPercent()"></div>
+    <div class="thumb" [style.left.%]="progressPercent()"></div>
+  </div>
+
+  @if (hoverPercent() != null) {
+    <div class="bubble"
+         [style.left.%]="hoverPercent()">
+      {{ hoverAmount() }}
+    </div>
+  }
+</div>

@@ -21,6 +21,40 @@ export interface TokenResponse {
     token: string;
 }
 
+export interface ChapterResponse {
+    title: string;
+    startMillis: number;
+}
+
+export interface StreamResponse {
+    index: number;
+    title?: string;
+    language?: string;
+    default: boolean;
+    forced: boolean;
+    hearingImpaired: boolean;
+    type: 'VIDEO' | 'AUDIO' | 'SUBTITLE';
+}
+
+export interface VideoMediaItemInfoResponse {
+    id: number;
+    type: 'MOVIE' | 'EPISODE';
+    durationMillis: number;
+    title?: string;
+    overview?: string;
+    movieId?: number;
+    tvShowId?: number;
+    tvShowTitle?: string;
+    seasonNumber?: number;
+    episodeNumber?: number;
+    previousMediaItemId?: number;
+    nextMediaItemId?: number;
+    audioStreams: Array<StreamResponse>;
+    subtitleStreams: Array<StreamResponse>;
+    chapters: Array<ChapterResponse>;
+    backdropUrl?: string;
+}
+
 export interface Image {
     id: number;
     path: string;

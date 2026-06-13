@@ -5,9 +5,8 @@ import me.fortumanov.streamhog.commons.util.toLocalDateTime
 import me.fortumanov.streamhog.library.domain.*
 import me.fortumanov.streamhog.library.domain.ffprobe.MediaChapter
 import me.fortumanov.streamhog.library.domain.ffprobe.MediaStream
-import me.fortumanov.streamhog.library.repository.MediaItemChapterRepository
-import me.fortumanov.streamhog.library.repository.MediaItemRepository
-import me.fortumanov.streamhog.library.repository.MediaItemStreamRepository
+import me.fortumanov.streamhog.library.repository.*
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import java.nio.file.Files
 import java.nio.file.Path
@@ -18,10 +17,41 @@ import kotlin.io.path.absolutePathString
 @Service
 class MediaItemService(
     private val repository: MediaItemRepository,
+    private val videoMediaItemInfoViewRepository: VideoMediaItemInfoViewRepository,
     private val mediaItemStreamRepository: MediaItemStreamRepository,
     private val mediaItemChapterRepository: MediaItemChapterRepository,
+    private val episodeRepository: EpisodeRepository,
     private val ffProbeService: FfProbeService,
+    private val imageUrlService: ImageUrlService,
 ) {
+
+    fun findVideoMediaItemInfo(mediaItemId: Long): VideoMediaItemInfoResponse? =
+        videoMediaItemInfoViewRepository.findByIdOrNull(mediaItemId)?.let { info ->
+            val streams = mediaItemStreamRepository.findByMediaItemId(mediaItemId)
+            val chapters = mediaItemChapterRepository.findByMediaItemId(mediaItemId)
+            val backdropUrl = mediaItemBackdropUrl(info)
+
+            VideoMediaItemInfoResponse(
+                id = info.id,
+                type = info.type,
+                durationMillis = info.durationMillis,
+                title = info.title,
+                overview = info.overview,
+                movieId = info.movieId,
+                tvShowId = info.tvShowId,
+                tvShowTitle = info.tvShowTitle,
+                seasonNumber = info.seasonNumber,
+                episodeNumber = info.episodeNumber,
+                previousMediaItemId = info.withEpisodeIds(episodeRepository::findPrevEpisodeMediaItemId),
+                nextMediaItemId = info.withEpisodeIds(episodeRepository::findNextEpisodeMediaItemId),
+                chapters = chapters,
+                subtitleStreams = streams.filter { it.type == MediaStreamType.SUBTITLE },
+                audioStreams = streams.filter { it.type == MediaStreamType.AUDIO },
+                backdropUrl = backdropUrl,
+            )
+        }
+
+    fun findMediaItemPathById(mediaItemId: Long): String? = repository.findPathById(mediaItemId)
 
     @Transactional
     fun scanAndSaveMediaItem(path: Path, library: Library): MediaItem? =
@@ -103,5 +133,17 @@ class MediaItemService(
             startMillis = startMillis,
             mediaItem = mediaItem,
         )
+    }
+
+    private fun mediaItemBackdropUrl(info: VideoMediaItemInfoView): String? = info.backdropId?.let { backdropId ->
+        when (info.type) {
+            MediaItemType.MOVIE -> info.movieId?.let {
+                imageUrlService.movieImageUrl(it, backdropId)
+            }
+
+            MediaItemType.EPISODE -> info.tvShowId?.let {
+                imageUrlService.tvShowImageUrl(it, backdropId)
+            }
+        }
     }
 }

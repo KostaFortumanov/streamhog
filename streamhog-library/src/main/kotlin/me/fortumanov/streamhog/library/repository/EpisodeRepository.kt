@@ -15,4 +15,20 @@ interface EpisodeRepository : JpaRepository<Episode, Long> {
     @Transactional
     @Query("update Episode e set e.image = :image where e.id = :id")
     fun updateImage(id: Long, image: Image?): Int
+
+    @Query("""select e.mediaItem.id 
+        from Episode e
+        where e.season.tvShow.id = :tvShowId and (e.season.number, e.number) > (:season, :episode)
+        order by e.season.number, e.number
+        limit 1
+        """)
+    fun findNextEpisodeMediaItemId(tvShowId: Long, season: Int, episode: Int): Long?
+
+    @Query("""select e.mediaItem.id 
+        from Episode e
+        where e.season.tvShow.id = :tvShowId and (e.season.number, e.number) < (:season, :episode)
+        order by e.season.number desc, e.number desc
+        limit 1
+        """)
+    fun findPrevEpisodeMediaItemId(tvShowId: Long, season: Int, episode: Int): Long?
 }

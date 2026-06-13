@@ -142,3 +142,11 @@ svg {
 .form-control:focus {
   outline: 1px solid var(--secondary);
 }
+
+.d-flex {
+  display: flex;
+}
+
+.justify-content-between {
+  justify-content: space-between;
+}

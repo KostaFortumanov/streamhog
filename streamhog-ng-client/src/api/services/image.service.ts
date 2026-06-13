@@ -60,38 +60,7 @@ export class ImageService {
     getTvSeasonImage(seasonId: number, request: ImageSizeRequest, observe?: 'response', options?: RequestOptions<'blob'>): Observable<HttpResponse<Blob>>;
     getTvSeasonImage(seasonId: number, request: ImageSizeRequest, observe?: 'events', options?: RequestOptions<'blob'>): Observable<HttpEvent<Blob>>;
     getTvSeasonImage(seasonId: number, request: ImageSizeRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
-        const url = `${this.basePath}/api/image/tv/${seasonId}`;
-
-        let params = new HttpParams();
-        if (request != null) {
-            params = HttpParamsBuilder.addToHttpParams(params, request, 'request');
-        }
-
-        let headers: HttpHeaders;
-        if (options?.headers instanceof HttpHeaders) {
-            headers = options.headers;
-        } else {
-            headers = new HttpHeaders(options?.headers);
-        }
-
-        const requestOptions: any = {
-            observe: observe as any,
-            headers,
-            params,
-            responseType: 'blob' as 'blob',
-            reportProgress: options?.reportProgress,
-            withCredentials: options?.withCredentials,
-            context: this.createContextWithClientId(options?.context)
-        };
-
-        return this.httpClient.get(url, requestOptions);
-    }
-
-    getTvEpisodeImage(episodeId: number, request: ImageSizeRequest, observe?: 'body', options?: RequestOptions<'blob'>): Observable<Blob>;
-    getTvEpisodeImage(episodeId: number, request: ImageSizeRequest, observe?: 'response', options?: RequestOptions<'blob'>): Observable<HttpResponse<Blob>>;
-    getTvEpisodeImage(episodeId: number, request: ImageSizeRequest, observe?: 'events', options?: RequestOptions<'blob'>): Observable<HttpEvent<Blob>>;
-    getTvEpisodeImage(episodeId: number, request: ImageSizeRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
-        const url = `${this.basePath}/api/image/tv/${episodeId}`;
+        const url = `${this.basePath}/api/image/season/${seasonId}`;
 
         let params = new HttpParams();
         if (request != null) {
@@ -185,6 +154,37 @@ export class ImageService {
     getLibraryImage(libraryId: number, request: ImageSizeRequest, observe?: 'events', options?: RequestOptions<'blob'>): Observable<HttpEvent<Blob>>;
     getLibraryImage(libraryId: number, request: ImageSizeRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/image/library/${libraryId}`;
+
+        let params = new HttpParams();
+        if (request != null) {
+            params = HttpParamsBuilder.addToHttpParams(params, request, 'request');
+        }
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+
+        const requestOptions: any = {
+            observe: observe as any,
+            headers,
+            params,
+            responseType: 'blob' as 'blob',
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        };
+
+        return this.httpClient.get(url, requestOptions);
+    }
+
+    getTvEpisodeImage(episodeId: number, request: ImageSizeRequest, observe?: 'body', options?: RequestOptions<'blob'>): Observable<Blob>;
+    getTvEpisodeImage(episodeId: number, request: ImageSizeRequest, observe?: 'response', options?: RequestOptions<'blob'>): Observable<HttpResponse<Blob>>;
+    getTvEpisodeImage(episodeId: number, request: ImageSizeRequest, observe?: 'events', options?: RequestOptions<'blob'>): Observable<HttpEvent<Blob>>;
+    getTvEpisodeImage(episodeId: number, request: ImageSizeRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/api/image/episode/${episodeId}`;
 
         let params = new HttpParams();
         if (request != null) {

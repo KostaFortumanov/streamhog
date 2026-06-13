@@ -95,7 +95,7 @@ class ImageController(
         return imageResponse(image, request)
     }
 
-    @GetMapping("/tv/{seasonId}")
+    @GetMapping("/season/{seasonId}")
     fun getTvSeasonImage(@PathVariable seasonId: Long, @Valid request: ImageSizeRequest): ResponseEntity<Resource> {
         val season = tvShowService.findSeasonById(seasonId)
             ?: throw NotFoundException("Season with id $seasonId not found")
@@ -106,7 +106,7 @@ class ImageController(
         return imageResponse(image, request)
     }
 
-    @GetMapping("/tv/{episodeId}")
+    @GetMapping("/episode/{episodeId}")
     fun getTvEpisodeImage(@PathVariable episodeId: Long, @Valid request: ImageSizeRequest): ResponseEntity<Resource> {
         val episode = tvShowService.findEpisodeById(episodeId)
             ?: throw NotFoundException("Episode with id $episodeId not found")

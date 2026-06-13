@@ -1,8 +1,26 @@
 package me.fortumanov.streamhog.library.repository
 
 import me.fortumanov.streamhog.library.domain.MediaItemStream
+import me.fortumanov.streamhog.library.domain.StreamResponse
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 
 @Repository
-interface MediaItemStreamRepository : JpaRepository<MediaItemStream, Long>
+interface MediaItemStreamRepository : JpaRepository<MediaItemStream, Long> {
+
+    @Query(
+        """select new me.fortumanov.streamhog.library.domain.StreamResponse(
+            mis.index,
+            mis.title,
+            mis.language,
+            mis.default,
+            mis.forced,
+            mis.hearingImpaired,
+            mis.type
+        ) from MediaItemStream mis
+            where mis.mediaItem.id = :mediaItemId
+            order by mis.index"""
+    )
+    fun findByMediaItemId(mediaItemId: Long): List<StreamResponse>
+}

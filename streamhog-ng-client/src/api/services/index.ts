@@ -10,3 +10,4 @@
 export { AuthService } from "./auth.service";
 export { ImageService } from "./image.service";
 export { TestControllerService } from "./testController.service";
+export { VideoService } from "./video.service";

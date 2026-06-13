@@ -1,0 +1,311 @@
+import {
+    Component,
+    computed,
+    ElementRef,
+    HostListener,
+    inject,
+    OnDestroy,
+    OnInit,
+    signal,
+    viewChild,
+} from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { concatMap, map, tap } from 'rxjs';
+import { ToastService } from '../../layout/toasts/toast.service';
+import { VideoMediaItemInfoResponse, VideoService } from '../../../api';
+import {
+    LucideArrowLeft,
+    LucideClosedCaption,
+    LucideFastForward,
+    LucideFullscreen,
+    LucidePause,
+    LucidePictureInPicture,
+    LucidePlay,
+    LucideRewind,
+    LucideSkipBack,
+    LucideSkipForward,
+    LucideVolume2,
+    LucideVolumeOff,
+} from '@lucide/angular';
+import { Loading } from '../../shared/loading/loading';
+import { RangeInput } from '../components/range-input/range-input';
+import { format } from 'date-fns';
+
+@Component({
+    selector: 'video-player',
+    templateUrl: './video-player.html',
+    styleUrl: './video-player.scss',
+    imports: [
+        LucideArrowLeft,
+        Loading,
+        RangeInput,
+        LucideSkipBack,
+        LucideRewind,
+        LucidePause,
+        LucideFastForward,
+        LucideSkipForward,
+        LucideClosedCaption,
+        LucideVolume2,
+        LucidePictureInPicture,
+        LucideFullscreen,
+        LucideVolumeOff,
+        LucidePlay,
+        RouterLink,
+    ],
+})
+export class VideoPlayerComponent implements OnInit, OnDestroy {
+    route = inject(ActivatedRoute);
+    toastService = inject(ToastService);
+    videoService = inject(VideoService);
+
+    videoElement = viewChild.required<ElementRef<HTMLVideoElement>>('video');
+
+    mediaInfo = signal<VideoMediaItemInfoResponse | undefined>(undefined);
+    loading = signal<boolean>(false);
+    playing = signal(false);
+    duration = signal(0);
+    currentTime = signal(0);
+    muted = signal(false);
+    volume = signal(100);
+    showControls = signal(false);
+
+    formattedCurrentTime = computed(() => this.formatTime(this.currentTime()));
+    endsAt = computed(() => {
+        const remaining = this.duration() - this.currentTime();
+        return format(new Date(Date.now() + remaining * 1000), 'p');
+    });
+    videoSrc = computed(() => {
+        const mediaItemId = this.mediaInfo()?.id;
+        return mediaItemId ? `/api/video/${mediaItemId}/stream` : undefined;
+    });
+    title = computed(() => {
+        const mediaInfo = this.mediaInfo();
+        if (mediaInfo !== undefined) {
+            if (mediaInfo.type == 'EPISODE') {
+                return `${mediaInfo.tvShowTitle} - S${mediaInfo.seasonNumber?.toString().padStart(2, '0')}E${mediaInfo.episodeNumber?.toString().padStart(2, '0')} - ${mediaInfo.title}`;
+            } else {
+                return mediaInfo.title;
+            }
+        }
+
+        return null;
+    });
+
+    ngOnInit() {
+        this.route.params.pipe(
+            tap(() => this.loading.set(true)),
+            map(params => +params['id']),
+            concatMap(id => this.videoService.getMediaItemInfo(id)),
+        ).subscribe({
+            next: info => this.mediaInfo.set(info),
+            error: () => this.onLoadError(),
+        });
+    }
+
+    togglePlay() {
+        const video = this.videoElement().nativeElement;
+        if (video.paused) {
+            video.play().then();
+            this.playing.set(true);
+        } else {
+            video.pause();
+            this.playing.set(false);
+            this.showControls.set(true);
+        }
+    }
+
+    onSeek(seconds: number) {
+        this.currentTime.set(seconds);
+        this.videoElement().nativeElement.currentTime = seconds;
+    }
+
+    seek(amount: number) {
+        this.videoElement().nativeElement.currentTime += amount;
+    }
+
+    toggleMute() {
+        this.videoElement().nativeElement.volume = this.muted() ? this.volume() / 100 : 0;
+        this.muted.update(it => !it);
+    }
+
+    onVolumeChange(value: number) {
+        const clampedValue = Math.max(0, Math.min(value, 100));
+
+        this.volume.set(clampedValue);
+        this.videoElement().nativeElement.volume = clampedValue / 100;
+    }
+
+    onTimeUpdate() {
+        this.currentTime.set(this.videoElement().nativeElement.currentTime);
+    }
+
+    onLoadedMetadata() {
+        this.loading.set(false);
+        this.videoElement().nativeElement.play().then();
+        this.duration.set(this.videoElement().nativeElement.duration);
+
+        const mediaInfo = this.mediaInfo();
+        if (mediaInfo && 'mediaSession' in navigator) {
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: mediaInfo.title,
+                artwork: mediaInfo.backdropUrl ? [{ src: mediaInfo.backdropUrl }] : [],
+            });
+        }
+    }
+
+    onLoadError() {
+        this.loading.set(false);
+        this.toastService.error('Playback error');
+    }
+
+    async togglePiP() {
+        const video = this.videoElement().nativeElement;
+        try {
+            if (document.pictureInPictureElement) {
+                await document.exitPictureInPicture();
+            } else {
+                await video.requestPictureInPicture();
+            }
+        } catch {
+        }
+    }
+
+    formatTime(seconds: number) {
+        const hour = Math.floor(seconds / 3600);
+        const minute = Math.floor((seconds % 3600) / 60);
+        const second = Math.floor(seconds % 60);
+
+        const minutesAndSeconds =
+            `${minute.toString().padStart(2, '0')}:${second.toString().padStart(2, '0')}`;
+
+        if (hour > 0) {
+            return `${hour.toString().padStart(2, '0')}:${minutesAndSeconds}`;
+        } else {
+            return minutesAndSeconds;
+        }
+    }
+
+    onBack() {
+        // TODO
+    }
+
+    subtitles() {
+        // TODO
+    }
+
+    private clickTimeout: any = null;
+    private lastTapTime = 0;
+
+    onVideoPointerDown(event: PointerEvent) {
+        if (this.clickTimeout) {
+            clearTimeout(this.clickTimeout);
+            this.clickTimeout = null;
+        }
+
+        const now = Date.now();
+        const isDoubleTap = now - this.lastTapTime < 250;
+        this.lastTapTime = now;
+
+        if (isDoubleTap) {
+            this.toggleFullscreen();
+        } else {
+            if (event.pointerType === 'touch' && !this.showControls()) {
+                this.onShowControls();
+            } else {
+                this.clickTimeout = setTimeout(() => {
+                    this.togglePlay();
+                    this.clickTimeout = null;
+                }, 250);
+            }
+        }
+    }
+
+    @HostListener('window:keydown.space', ['$event'])
+    @HostListener('window:keydown.k', ['$event'])
+    keyboardPlay(event: Event): void {
+        event.preventDefault();
+        this.onShowControls();
+        this.togglePlay();
+    }
+
+    @HostListener('window:keydown.arrowleft', ['$event'])
+    @HostListener('window:keydown.j', ['$event'])
+    keyboardSeekBack(event: Event): void {
+        event.preventDefault();
+        this.onShowControls();
+        this.seek(-10);
+    }
+
+    @HostListener('window:keydown.arrowright', ['$event'])
+    @HostListener('window:keydown.l', ['$event'])
+    keyboardSeekForward(event: Event): void {
+        event.preventDefault();
+        this.onShowControls();
+        this.seek(30);
+    }
+
+    @HostListener('window:keydown.f')
+    toggleFullscreen() {
+        const container = this.videoElement().nativeElement.closest('.player') as HTMLElement;
+
+        if (!document.fullscreenElement) {
+            container.requestFullscreen().then(() => {
+                if ('screen' in window && 'orientation' in screen && screen.orientation.type != 'landscape-primary') {
+                    try {
+                        (screen.orientation as any)?.lock('landscape');
+                    } catch (e) {
+                    }
+                }
+            });
+        } else {
+            document.exitFullscreen().then(() => {
+                if ('screen' in window && 'orientation' in screen) {
+                    try {
+                        (screen.orientation as any).unlock();
+                    } catch (e) {
+                    }
+                }
+            });
+        }
+    }
+
+    @HostListener('window:keydown.arrowup', ['$event'])
+    keyboardVolumeUp(event: Event): void {
+        event.preventDefault();
+        this.onVolumeChange(this.volume() + 5);
+    }
+
+    @HostListener('window:keydown.arrowdown', ['$event'])
+    keyboardVolumeDown(event: Event): void {
+        event.preventDefault();
+        this.onVolumeChange(this.volume() - 5);
+    }
+
+    @HostListener('wheel', ['$event'])
+    volumeMouseWheel(event: WheelEvent) {
+        event.preventDefault();
+        if (event.deltaY > 0) {
+            this.onVolumeChange(this.volume() - 5);
+        } else if (event.deltaY < 0) {
+            this.onVolumeChange(this.volume() + 5);
+        }
+    }
+
+    private hideTimeout?: any;
+
+    @HostListener('window:mousemove')
+    @HostListener('window:touchmove')
+    onShowControls() {
+        this.showControls.set(true);
+        clearTimeout(this.hideTimeout);
+
+        this.hideTimeout = setTimeout(() => {
+            this.showControls.set(false);
+        }, 2000);
+    }
+
+    ngOnDestroy() {
+        clearTimeout(this.hideTimeout);
+        clearTimeout(this.clickTimeout);
+    }
+}

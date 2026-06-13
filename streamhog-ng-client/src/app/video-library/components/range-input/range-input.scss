@@ -1,0 +1,52 @@
+.range-input {
+  position: relative;
+  width: 100%;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.track {
+  position: absolute;
+  width: calc(100% - 1px);
+  height: 4px;
+  border-radius: 999px;
+  background: hsla(from var(--overlay-0) h s l / 0.6);
+}
+
+.progress {
+  position: absolute;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.thumb {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  background: var(--primary);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: transform 0.2s ease;
+}
+
+.range-input:hover .thumb {
+  transform: translate(-50%, -50%) scale(1.3);
+}
+
+.bubble {
+  position: absolute;
+  bottom: 18px;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  font-size: 12px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  pointer-events: none;
+  white-space: nowrap;
+}

@@ -1,0 +1,20 @@
+package me.fortumanov.streamhog.library.domain
+
+data class VideoMediaItemInfoResponse(
+    val id: Long,
+    val type: MediaItemType,
+    val durationMillis: Long,
+    val title: String?,
+    val overview: String?,
+    val movieId: Long?,
+    val tvShowId: Long?,
+    val tvShowTitle: String?,
+    val seasonNumber: Int?,
+    val episodeNumber: Int?,
+    val previousMediaItemId: Long?,
+    val nextMediaItemId: Long?,
+    val audioStreams: List<StreamResponse>,
+    val subtitleStreams: List<StreamResponse>,
+    val chapters: List<ChapterResponse>,
+    val backdropUrl: String?,
+)

@@ -12,8 +12,11 @@ export const routes: Routes = [{
         loadComponent: () => import('./home/home').then(m => m.Home),
     }, {
         path: 'library/:slug',
-        loadComponent: () => import('./library/library').then(m => m.Library),
+        loadComponent: () => import('./video-library/pages/library/library').then(m => m.Library),
     }],
+}, {
+    path: 'video/:id',
+    loadComponent: () => import('./video-library/video-player/video-player').then(m => m.VideoPlayerComponent),
 }, {
     path: 'login',
     canActivate: [notAuthenticatedGuard],

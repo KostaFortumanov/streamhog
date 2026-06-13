@@ -101,7 +101,7 @@ export class Home {
             progress: 0,
             name: 'Daredevil',
             text: 'S01E03 - The Hollow of His Hand',
-            sublink: 'episode',
+            sublink: 'video/1490',
             image: 'https://image.tmdb.org/t/p/original/3hmYkDPhwbQHXrSfIwF4fqPPkox.jpg',
         },
         {

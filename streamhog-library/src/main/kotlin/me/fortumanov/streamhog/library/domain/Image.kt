@@ -21,4 +21,7 @@ data class Image(
 
     @Column(name = "height")
     val height: Int,
-)
+) {
+
+    fun tag(): String = hashCode().toUInt().toString(36)
+}

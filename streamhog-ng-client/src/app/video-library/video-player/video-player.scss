@@ -1,0 +1,53 @@
+.player {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background-color: #000;
+  font-variant-numeric: tabular-nums;
+
+  .video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .volume-range {
+    width: 100px;
+  }
+
+  .bar {
+    position: absolute;
+    padding: var(--spacing-2);
+    z-index: 2;
+    left: 0;
+    right: 0;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .bar.visible {
+    opacity: 1;
+  }
+
+  .bar.top-bar {
+    top: 0;
+  }
+
+  .bar.bottom-bar {
+    bottom: 0;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+  }
+}
+
+@media (max-width: 550px) {
+  .mobile-hidden {
+    display: none;
+  }
+}
