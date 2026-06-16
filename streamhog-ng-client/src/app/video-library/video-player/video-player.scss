@@ -5,6 +5,10 @@
   background-color: #000;
   font-variant-numeric: tabular-nums;
 
+  &.controls-hidden {
+    cursor: none;
+  }
+
   .video {
     position: absolute;
     top: 0;

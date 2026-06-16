@@ -6,6 +6,7 @@ import me.fortumanov.streamhog.library.domain.*
 import me.fortumanov.streamhog.library.domain.ffprobe.MediaChapter
 import me.fortumanov.streamhog.library.domain.ffprobe.MediaStream
 import me.fortumanov.streamhog.library.repository.*
+import me.fortumanov.streamhog.security.domain.StreamhogUser
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import java.nio.file.Files
@@ -21,15 +22,17 @@ class MediaItemService(
     private val mediaItemStreamRepository: MediaItemStreamRepository,
     private val mediaItemChapterRepository: MediaItemChapterRepository,
     private val episodeRepository: EpisodeRepository,
+    private val watchHistoryRepository: WatchHistoryRepository,
     private val ffProbeService: FfProbeService,
     private val imageUrlService: ImageUrlService,
 ) {
 
-    fun findVideoMediaItemInfo(mediaItemId: Long): VideoMediaItemInfoResponse? =
+    fun findVideoMediaItemInfo(mediaItemId: Long, user: StreamhogUser): VideoMediaItemInfoResponse? =
         videoMediaItemInfoViewRepository.findByIdOrNull(mediaItemId)?.let { info ->
             val streams = mediaItemStreamRepository.findByMediaItemId(mediaItemId)
             val chapters = mediaItemChapterRepository.findByMediaItemId(mediaItemId)
             val backdropUrl = mediaItemBackdropUrl(info)
+            val watchHistory = watchHistoryRepository.findByMediaItemIdAndUserId(mediaItemId, user.id)
 
             VideoMediaItemInfoResponse(
                 id = info.id,
@@ -48,8 +51,15 @@ class MediaItemService(
                 subtitleStreams = streams.filter { it.type == MediaStreamType.SUBTITLE },
                 audioStreams = streams.filter { it.type == MediaStreamType.AUDIO },
                 backdropUrl = backdropUrl,
+                playbackPositionMillis = if (watchHistory?.continueWatching == true) {
+                    watchHistory.playbackPositionMillis
+                } else {
+                    0
+                },
             )
         }
+
+    fun findMediaItemById(mediaItemId: Long): MediaItem? = repository.findByIdOrNull(mediaItemId)
 
     fun findMediaItemPathById(mediaItemId: Long): String? = repository.findPathById(mediaItemId)
 

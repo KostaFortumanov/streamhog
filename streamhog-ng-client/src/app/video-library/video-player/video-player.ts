@@ -9,7 +9,8 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Location } from '@angular/common';
 import { concatMap, map, tap } from 'rxjs';
 import { ToastService } from '../../layout/toasts/toast.service';
 import { VideoMediaItemInfoResponse, VideoService } from '../../../api';
@@ -55,13 +56,15 @@ import { format } from 'date-fns';
 })
 export class VideoPlayerComponent implements OnInit, OnDestroy {
     route = inject(ActivatedRoute);
+    router = inject(Router);
+    location = inject(Location);
     toastService = inject(ToastService);
     videoService = inject(VideoService);
 
     videoElement = viewChild.required<ElementRef<HTMLVideoElement>>('video');
 
     mediaInfo = signal<VideoMediaItemInfoResponse | undefined>(undefined);
-    loading = signal<boolean>(false);
+    loading = signal(false);
     playing = signal(false);
     duration = signal(0);
     currentTime = signal(0);
@@ -90,6 +93,10 @@ export class VideoPlayerComponent implements OnInit, OnDestroy {
 
         return '';
     });
+
+    // TODO config
+    private readonly reportIntervalSeconds = 10;
+    private lastReportedSeconds = 0;
 
     ngOnInit() {
         this.route.params.pipe(
@@ -120,29 +127,57 @@ export class VideoPlayerComponent implements OnInit, OnDestroy {
     }
 
     seek(amount: number) {
-        this.videoElement().nativeElement.currentTime += amount;
-    }
-
-    toggleMute() {
-        this.videoElement().nativeElement.volume = this.muted() ? this.volume() / 100 : 0;
-        this.muted.update(it => !it);
+        this.currentTime.set(this.videoElement().nativeElement.currentTime + amount);
+        this.videoElement().nativeElement.currentTime = this.currentTime();
     }
 
     onVolumeChange(value: number) {
-        const clampedValue = Math.max(0, Math.min(value, 100));
+        this.volume.set(value);
+        this.videoElement().nativeElement.volume = this.volume() / 100;
+    }
 
-        this.volume.set(clampedValue);
-        this.videoElement().nativeElement.volume = clampedValue / 100;
+    changeVolume(amount: number) {
+        this.volume.update(it => Math.max(0, Math.min(it + amount, 100)));
+        this.videoElement().nativeElement.volume = this.volume() / 100;
     }
 
     onTimeUpdate() {
         this.currentTime.set(this.videoElement().nativeElement.currentTime);
+        if (Math.abs(this.currentTime() - this.lastReportedSeconds) >= this.reportIntervalSeconds) {
+            this.reportProgress();
+        }
+    }
+
+    onPause() {
+        this.playing.set(false);
+        this.reportProgress();
+    }
+
+    onEnded() {
+        this.reportProgress();
+        const nextMediaItemId = this.mediaInfo()?.nextMediaItemId;
+        if (nextMediaItemId) {
+            this.router.navigate(['/video', nextMediaItemId], { replaceUrl: true }).then();
+        } else {
+            this.location.back();
+        }
     }
 
     onLoadedMetadata() {
         this.loading.set(false);
-        this.videoElement().nativeElement.play().then();
-        this.duration.set(this.videoElement().nativeElement.duration);
+        const video = this.videoElement().nativeElement;
+        this.duration.set(video.duration);
+
+        const mediaInfo = this.mediaInfo();
+        if (mediaInfo && mediaInfo.playbackPositionMillis > 0) {
+            video.currentTime = mediaInfo.playbackPositionMillis / 1000;
+        } else {
+            video.currentTime = 0;
+        }
+        this.currentTime.set(video.currentTime);
+        this.lastReportedSeconds = video.currentTime;
+
+        video.play().then();
 
         if ('mediaSession' in navigator) {
             const backdropUrl = this.mediaInfo()?.backdropUrl;
@@ -187,6 +222,7 @@ export class VideoPlayerComponent implements OnInit, OnDestroy {
 
     onBack() {
         // TODO
+        this.location.back();
     }
 
     subtitles() {
@@ -269,25 +305,31 @@ export class VideoPlayerComponent implements OnInit, OnDestroy {
         }
     }
 
+    @HostListener('window:keydown.m')
+    toggleMute() {
+        this.videoElement().nativeElement.volume = this.muted() ? this.volume() / 100 : 0;
+        this.muted.update(it => !it);
+    }
+
     @HostListener('window:keydown.arrowup', ['$event'])
     keyboardVolumeUp(event: Event): void {
         event.preventDefault();
-        this.onVolumeChange(this.volume() + 5);
+        this.changeVolume(5);
     }
 
     @HostListener('window:keydown.arrowdown', ['$event'])
     keyboardVolumeDown(event: Event): void {
         event.preventDefault();
-        this.onVolumeChange(this.volume() - 5);
+        this.changeVolume(-5);
     }
 
     @HostListener('wheel', ['$event'])
     volumeMouseWheel(event: WheelEvent) {
         event.preventDefault();
         if (event.deltaY > 0) {
-            this.onVolumeChange(this.volume() - 5);
+            this.changeVolume(-5);
         } else if (event.deltaY < 0) {
-            this.onVolumeChange(this.volume() + 5);
+            this.changeVolume(5);
         }
     }
 
@@ -300,12 +342,39 @@ export class VideoPlayerComponent implements OnInit, OnDestroy {
         clearTimeout(this.hideTimeout);
 
         this.hideTimeout = setTimeout(() => {
+            console.log('in timeout');
             this.showControls.set(false);
         }, 2000);
     }
 
     ngOnDestroy() {
+        this.reportProgress();
         clearTimeout(this.hideTimeout);
         clearTimeout(this.clickTimeout);
+
+        const video = this.videoElement().nativeElement;
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+
+        navigator.mediaSession.metadata = null;
+        navigator.mediaSession.playbackState = 'none';
+
+        if (document.pictureInPictureElement) {
+            document.exitPictureInPicture().then();
+        }
+    }
+
+    private reportProgress() {
+        const mediaItemId = this.mediaInfo()?.id;
+        const positionSeconds = this.currentTime();
+        if (mediaItemId === undefined || positionSeconds == this.lastReportedSeconds) {
+            return;
+        }
+
+        this.lastReportedSeconds = positionSeconds;
+        this.videoService.reportProgress(mediaItemId, {
+            playbackPositionMillis: Math.floor(positionSeconds * 1000),
+        }).subscribe();
     }
 }

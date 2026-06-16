@@ -25,8 +25,8 @@ data class WatchHistory(
     @Column(name = "watched")
     val watched: Boolean,
 
-    @Column(name = "last_played")
-    val lastPlayed: LocalDateTime,
+    @Column(name = "continue_watching")
+    val continueWatching: Boolean,
 
     @Column(name = "play_count")
     val playCount: Int,
@@ -36,4 +36,7 @@ data class WatchHistory(
 
     @Column(name = "subtitle_index")
     val subtitleIndex: Int?,
+
+    @Column(name = "last_played")
+    val lastPlayed: LocalDateTime = LocalDateTime.now(),
 )

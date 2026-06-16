@@ -1,0 +1,67 @@
+package me.fortumanov.streamhog.library.service
+
+import jakarta.transaction.Transactional
+import me.fortumanov.streamhog.library.domain.MediaItem
+import me.fortumanov.streamhog.library.domain.WatchHistory
+import me.fortumanov.streamhog.library.repository.WatchHistoryRepository
+import me.fortumanov.streamhog.security.domain.StreamhogUser
+import org.springframework.stereotype.Service
+
+@Service
+class WatchHistoryService(private val watchHistoryRepository: WatchHistoryRepository) {
+
+    @Transactional
+    fun reportProgress(mediaItem: MediaItem, user: StreamhogUser, playbackPositionMillis: Long) {
+        val existing = watchHistoryRepository.findByMediaItemIdAndUserId(mediaItem.id, user.id)
+        val fullyWatched = isFullyWatched(mediaItem.durationMillis, playbackPositionMillis)
+        val watched = existing?.watched == true || fullyWatched
+        val continueWatching = includeInContinueWatching(mediaItem.durationMillis, playbackPositionMillis)
+        val shouldIncrementPlayCount = fullyWatched && (existing?.watched != true || existing.continueWatching)
+
+        if (existing != null) {
+            watchHistoryRepository.updateProgress(
+                id = existing.id,
+                playbackPositionMillis = playbackPositionMillis,
+                watched = watched,
+                continueWatching = continueWatching,
+                playCount = existing.playCount + if (shouldIncrementPlayCount) 1 else 0,
+            )
+        } else {
+            watchHistoryRepository.save(
+                WatchHistory(
+                    id = 0L,
+                    mediaItem = mediaItem,
+                    user = user,
+                    playbackPositionMillis = playbackPositionMillis,
+                    watched = watched,
+                    continueWatching = continueWatching,
+                    playCount = if (shouldIncrementPlayCount) 1 else 0,
+                    audioIndex = null,
+                    subtitleIndex = null,
+                )
+            )
+        }
+    }
+
+    private fun isFullyWatched(durationMillis: Long, positionMillis: Long): Boolean =
+        if (durationMillis <= SHORT_VIDEO_THRESHOLD_MILLIS) {
+            positionMillis >= MIN_WATCHED_MILLIS
+        } else {
+            positionMillis >= durationMillis - (durationMillis * WATCH_THRESHOLD_FRACTION)
+        }
+
+    private fun includeInContinueWatching(durationMillis: Long, positionMillis: Long): Boolean =
+        if (durationMillis <= SHORT_VIDEO_THRESHOLD_MILLIS) {
+            false
+        } else {
+            val buffer = (durationMillis * WATCH_THRESHOLD_FRACTION).toLong()
+            positionMillis >= buffer && positionMillis < durationMillis - buffer
+        }
+
+    // TODO configs
+    companion object {
+        private const val SHORT_VIDEO_THRESHOLD_MILLIS = 300_000L
+        private const val MIN_WATCHED_MILLIS = 30_000L
+        private const val WATCH_THRESHOLD_FRACTION = 0.05
+    }
+}

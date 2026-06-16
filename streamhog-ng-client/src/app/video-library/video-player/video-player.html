@@ -1,7 +1,7 @@
 @if (loading()) {
   <streamhog-loading/>
 }
-<div class="player">
+<div class="player" [class.controls-hidden]="!showControls()">
   <div class="bar top-bar controls" [class.visible]="showControls()">
     <button class="btn btn-icon" title="Back" (click)="onBack()">
       <svg lucideArrowLeft></svg>
@@ -12,13 +12,13 @@
   @if (mediaInfo(); as mediaInfo) {
     <video #video
            class="video"
-           autoplay
            playsinline
            muted
            [src]="videoSrc()"
            [poster]="mediaInfo.backdropUrl"
            (playing)="this.playing.set(true)"
-           (pause)="this.playing.set(false)"
+           (pause)="onPause()"
+           (ended)="onEnded()"
            (loadedmetadata)="onLoadedMetadata()"
            (error)="onLoadError()"
            (timeupdate)="onTimeUpdate()"

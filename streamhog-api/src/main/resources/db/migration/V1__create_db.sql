@@ -275,8 +275,10 @@ create table watch_history
     user_id                  bigint                      not null references users (id),
     playback_position_millis bigint                      not null,
     watched                  boolean                     not null default false,
+    continue_watching        boolean                     not null default false,
     last_played              timestamp without time zone not null default current_timestamp,
     play_count               integer                     not null default 0,
     audio_index              integer,
-    subtitle_index           integer
+    subtitle_index           integer,
+    unique (media_item_id, user_id)
 );

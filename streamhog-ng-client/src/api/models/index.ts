@@ -12,6 +12,10 @@ export interface ErrorMessageResponse {
     message: string;
 }
 
+export interface WatchProgressRequest {
+    playbackPositionMillis: number;
+}
+
 export interface LoginRequest {
     username: string;
     password: string;
@@ -53,6 +57,7 @@ export interface VideoMediaItemInfoResponse {
     subtitleStreams: Array<StreamResponse>;
     chapters: Array<ChapterResponse>;
     backdropUrl?: string;
+    playbackPositionMillis: number;
 }
 
 export interface Image {

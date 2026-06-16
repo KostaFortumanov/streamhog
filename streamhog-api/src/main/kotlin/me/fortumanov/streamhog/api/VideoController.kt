@@ -4,14 +4,16 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import me.fortumanov.streamhog.errors.NotFoundException
 import me.fortumanov.streamhog.library.domain.VideoMediaItemInfoResponse
 import me.fortumanov.streamhog.library.service.MediaItemService
+import me.fortumanov.streamhog.library.service.WatchHistoryService
+import me.fortumanov.streamhog.requests.WatchProgressRequest
+import me.fortumanov.streamhog.security.service.StreamhogUserService
 import org.springframework.core.io.FileSystemResource
+import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.MediaTypeFactory
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.security.core.Authentication
+import org.springframework.web.bind.annotation.*
 import java.io.File
 import kotlin.jvm.optionals.getOrElse
 
@@ -20,13 +22,29 @@ import kotlin.jvm.optionals.getOrElse
 @RequestMapping("/api/video")
 class VideoController(
     val mediaItemService: MediaItemService,
+    val watchHistoryService: WatchHistoryService,
+    val userService: StreamhogUserService,
 ) {
 
     @GetMapping("/{mediaItemId}")
     fun getMediaItemInfo(
         @PathVariable mediaItemId: Long,
-    ): VideoMediaItemInfoResponse = mediaItemService.findVideoMediaItemInfo(mediaItemId)
-        ?: throw NotFoundException("Video with id [$mediaItemId] not found")
+        authentication: Authentication,
+    ): VideoMediaItemInfoResponse =
+        mediaItemService.findVideoMediaItemInfo(mediaItemId, currentUser(authentication))
+            ?: throw NotFoundException("Video with id [$mediaItemId] not found")
+
+    @PostMapping("/{mediaItemId}/progress")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun reportProgress(
+        @PathVariable mediaItemId: Long,
+        @RequestBody request: WatchProgressRequest,
+        authentication: Authentication,
+    ): Unit = watchHistoryService.reportProgress(
+        mediaItem = findMediaItem(mediaItemId),
+        user = currentUser(authentication),
+        playbackPositionMillis = request.playbackPositionMillis,
+    )
 
     @GetMapping("/{mediaItemId}/stream")
     fun getVideo(@PathVariable mediaItemId: Long): ResponseEntity<FileSystemResource> {
@@ -41,4 +59,12 @@ class VideoController(
                     .getOrElse { MediaType.APPLICATION_OCTET_STREAM }
             ).body(file)
     }
+
+    private fun findMediaItem(id: Long) =
+        mediaItemService.findMediaItemById(id)
+            ?: throw NotFoundException("Media with id [$id] not found")
+
+    private fun currentUser(authentication: Authentication) =
+        userService.findByUsername(authentication.name)
+            ?: throw IllegalStateException("No authenticated user")
 }
