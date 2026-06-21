@@ -1,7 +1,7 @@
 package me.fortumanov.streamhog.library.repository
 
-import me.fortumanov.streamhog.library.domain.ChapterResponse
 import me.fortumanov.streamhog.library.domain.MediaItemChapter
+import me.fortumanov.streamhog.library.domain.api.ChapterResponse
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository
 interface MediaItemChapterRepository : JpaRepository<MediaItemChapter, Long> {
 
     @Query(
-        """select new me.fortumanov.streamhog.library.domain.ChapterResponse(
+        """select new me.fortumanov.streamhog.library.domain.api.ChapterResponse(
             mic.title,
             mic.startMillis
         ) from MediaItemChapter mic

@@ -3,11 +3,14 @@ import { NgOptimizedImage } from '@angular/common';
 import { LucidePlay, LucideStar } from '@lucide/angular';
 import { interval, startWith, Subject, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { LibraryItemResponse } from '../../../../api';
 
 @Component({
     selector: 'streamhog-home-carousel',
     imports: [
         NgOptimizedImage,
+        RouterLink,
         LucideStar,
         LucidePlay,
     ],
@@ -19,7 +22,7 @@ export class HomeCarousel implements OnInit {
     destroyRef = inject(DestroyRef);
     autoplay$ = new Subject<void>();
 
-    items = input<CarouselItem[]>([]);
+    items = input<LibraryItemResponse[]>([]);
 
     activeIndex = signal(0);
     duration = signal(5000);
@@ -40,15 +43,4 @@ export class HomeCarousel implements OnInit {
             this.autoplay$.next();
         }
     }
-}
-
-// TODO replace with some response
-export interface CarouselItem {
-    id: number;
-    backdrop: string;
-    title: string;
-    duration: string;
-    year: string | null;
-    logo: string | null;
-    rating: string | null;
 }

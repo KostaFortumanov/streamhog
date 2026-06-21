@@ -2,7 +2,8 @@ package me.fortumanov.streamhog.api
 
 import io.swagger.v3.oas.annotations.tags.Tag
 import me.fortumanov.streamhog.errors.NotFoundException
-import me.fortumanov.streamhog.library.domain.VideoMediaItemInfoResponse
+import me.fortumanov.streamhog.library.domain.api.MediaCardItemResponse
+import me.fortumanov.streamhog.library.domain.api.VideoMediaItemInfoResponse
 import me.fortumanov.streamhog.library.service.MediaItemService
 import me.fortumanov.streamhog.library.service.WatchHistoryService
 import me.fortumanov.streamhog.requests.WatchProgressRequest
@@ -34,18 +35,6 @@ class VideoController(
         mediaItemService.findVideoMediaItemInfo(mediaItemId, currentUser(authentication))
             ?: throw NotFoundException("Video with id [$mediaItemId] not found")
 
-    @PostMapping("/{mediaItemId}/progress")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun reportProgress(
-        @PathVariable mediaItemId: Long,
-        @RequestBody request: WatchProgressRequest,
-        authentication: Authentication,
-    ): Unit = watchHistoryService.reportProgress(
-        mediaItem = findMediaItem(mediaItemId),
-        user = currentUser(authentication),
-        playbackPositionMillis = request.playbackPositionMillis,
-    )
-
     @GetMapping("/{mediaItemId}/stream")
     fun getVideo(@PathVariable mediaItemId: Long): ResponseEntity<FileSystemResource> {
         val mediaItemPath = mediaItemService.findMediaItemPathById(mediaItemId)
@@ -59,6 +48,26 @@ class VideoController(
                     .getOrElse { MediaType.APPLICATION_OCTET_STREAM }
             ).body(file)
     }
+
+    @GetMapping("/continue_watching")
+    fun findContinueWatching(authentication: Authentication): List<MediaCardItemResponse> =
+        watchHistoryService.findContinueWatching(currentUser(authentication))
+
+    @GetMapping("/next_up")
+    fun findNextUp(authentication: Authentication): List<MediaCardItemResponse> =
+        watchHistoryService.findNextUp(currentUser(authentication))
+
+    @PostMapping("/{mediaItemId}/watch_progress")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun updateWatchProgress(
+        @PathVariable mediaItemId: Long,
+        @RequestBody request: WatchProgressRequest,
+        authentication: Authentication,
+    ): Unit = watchHistoryService.updateWatchProgress(
+        mediaItem = findMediaItem(mediaItemId),
+        user = currentUser(authentication),
+        playbackPositionMillis = request.playbackPositionMillis,
+    )
 
     private fun findMediaItem(id: Long) =
         mediaItemService.findMediaItemById(id)

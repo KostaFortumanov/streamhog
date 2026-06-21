@@ -1,8 +1,8 @@
 package me.fortumanov.streamhog.library.service
 
 import me.fortumanov.streamhog.library.domain.Image
+import me.fortumanov.streamhog.library.domain.Library
 import me.fortumanov.streamhog.library.repository.ImageRepository
-import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 
 @Service
@@ -18,6 +18,15 @@ class ImageUrlService(private val imageRepository: ImageRepository) {
         return "/api/image/tv/${tvShowId}/${image.type.name.lowercase()}?tag=${image.tag()}"
     }
 
-    private fun findImage(imageId: Long): Image = imageRepository.findByIdOrNull(imageId)
+    fun episodeImageUrl(episodeId: Long, imageId: Long): String {
+        val image = findImage(imageId)
+        return "/api/image/episode/${episodeId}?tag=${image.tag()}"
+    }
+
+    fun libraryImageUrl(library: Library): String? = library.image?.let {
+        "/api/image/library/${library.id}?tag=${it.tag()}"
+    }
+
+    private fun findImage(imageId: Long): Image = imageRepository.findCachedById(imageId)
         ?: throw RuntimeException("Image with id $imageId not found")
 }

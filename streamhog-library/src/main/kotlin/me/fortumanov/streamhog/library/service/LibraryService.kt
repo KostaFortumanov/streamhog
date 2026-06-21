@@ -1,24 +1,44 @@
 package me.fortumanov.streamhog.library.service
 
+import me.fortumanov.streamhog.commons.util.formatDuration
 import me.fortumanov.streamhog.library.domain.Image
 import me.fortumanov.streamhog.library.domain.Library
+import me.fortumanov.streamhog.library.domain.LibraryItemView
 import me.fortumanov.streamhog.library.domain.LibraryType
+import me.fortumanov.streamhog.library.domain.api.LibraryItemResponse
+import me.fortumanov.streamhog.library.domain.api.RecentlyAddedSectionResponse
 import me.fortumanov.streamhog.library.repository.LibraryRepository
+import me.fortumanov.streamhog.security.domain.StreamhogUser
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
 
 @Service
 class LibraryService(
     private val repository: LibraryRepository,
+    private val imageUrlService: ImageUrlService,
 ) {
 
     fun findAllLibraries(): List<Library> = repository.findAll()
 
     fun findLibraryById(id: Long): Library? = repository.findByIdOrNull(id)
+
+    fun findFeaturedItems(user: StreamhogUser): List<LibraryItemResponse> =
+        repository.findFeaturedItems(user.id).map(::mapToLibraryItemResponse)
+
+    fun findRecentlyAdded(user: StreamhogUser): List<RecentlyAddedSectionResponse> =
+        repository.findAll().map { library ->
+            RecentlyAddedSectionResponse(
+                libraryId = library.id,
+                libraryTitle = library.title,
+                libraryType = library.type,
+                items = repository.findRecentlyAdded(library.id, user.id).map(::mapToLibraryItemResponse)
+            )
+        }
 
     @Transactional
     fun updateThumbnailAndDateRefreshed(library: Library) {
@@ -59,5 +79,32 @@ class LibraryService(
         } else {
             null
         }
+    }
+
+    private fun mapToLibraryItemResponse(item: LibraryItemView): LibraryItemResponse = with(item) {
+        fun imageUrl(imageId: Long?): String? = imageId?.let {
+            when (libraryType) {
+                LibraryType.MOVIES -> imageUrlService.movieImageUrl(id, it)
+                LibraryType.TV_SHOWS -> imageUrlService.tvShowImageUrl(id, it)
+            }
+        }
+
+        LibraryItemResponse(
+            id = id,
+            title = title,
+            libraryType = libraryType,
+            year = releaseDate?.year?.toString().orEmpty(),
+            posterUrl = imageUrl(posterImageId),
+            backdropUrl = imageUrl(backdropImageId),
+            logoUrl = imageUrl(logoImageId),
+            playMediaItemId = playMediaItemId,
+            remainingItems = remainingItems,
+            progressPercentage = if (durationMillis > 0 && positionMillis > 0) {
+                (positionMillis * 100 / durationMillis).toInt().coerceIn(0..100)
+            } else 0,
+            watched = watched,
+            communityRating = communityRating,
+            formattedDuration = formatDuration(durationMillis.milliseconds),
+        )
     }
 }

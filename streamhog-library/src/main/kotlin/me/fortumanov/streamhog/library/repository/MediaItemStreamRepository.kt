@@ -1,7 +1,7 @@
 package me.fortumanov.streamhog.library.repository
 
 import me.fortumanov.streamhog.library.domain.MediaItemStream
-import me.fortumanov.streamhog.library.domain.StreamResponse
+import me.fortumanov.streamhog.library.domain.api.StreamResponse
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository
 interface MediaItemStreamRepository : JpaRepository<MediaItemStream, Long> {
 
     @Query(
-        """select new me.fortumanov.streamhog.library.domain.StreamResponse(
+        """select new me.fortumanov.streamhog.library.domain.api.StreamResponse(
             mis.index,
             mis.title,
             mis.language,

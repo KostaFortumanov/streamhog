@@ -60,6 +60,17 @@ export interface VideoMediaItemInfoResponse {
     playbackPositionMillis: number;
 }
 
+export interface MediaCardItemResponse {
+    mediaItemId: number;
+    type: 'MOVIE' | 'EPISODE';
+    title: string;
+    subtitle: string;
+    progressPercentage: number;
+    watched: boolean;
+    imageUrl?: string;
+    tvShowId?: number;
+}
+
 export interface Image {
     id: number;
     path: string;
@@ -71,7 +82,9 @@ export interface Image {
 export interface Library {
     id: number;
     title: string;
+    slug: string;
     type: 'MOVIES' | 'TV_SHOWS';
+    sort: number;
     paths: Array<string>;
     image?: Image;
     dateLastRefreshed?: string;
@@ -223,6 +236,37 @@ export interface MediaStream {
     hearingImpaired: boolean;
     language?: string;
     title?: string;
+}
+
+export interface LibraryResponse {
+    id: number;
+    title: string;
+    slug: string;
+    type: 'MOVIES' | 'TV_SHOWS';
+    imageUrl?: string;
+}
+
+export interface LibraryItemResponse {
+    id: number;
+    title: string;
+    libraryType: 'MOVIES' | 'TV_SHOWS';
+    year?: string;
+    posterUrl?: string;
+    backdropUrl?: string;
+    logoUrl?: string;
+    playMediaItemId?: number;
+    remainingItems?: number;
+    formattedDuration: string;
+    progressPercentage: number;
+    watched: boolean;
+    communityRating?: string;
+}
+
+export interface RecentlyAddedSectionResponse {
+    libraryId: number;
+    libraryTitle: string;
+    libraryType: 'MOVIES' | 'TV_SHOWS';
+    items: Array<LibraryItemResponse>;
 }
 
 export interface ImageSizeRequest {

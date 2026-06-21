@@ -1,9 +1,9 @@
-insert into USERS(username, password, role)
+insert into users(username, password, role)
 values ('admin', '$2a$10$JZcDe6fPZuSFkVq0L7Ru1uHtNz/PvCYxk3MAuEaYhQftBTTkJahfq', 'ADMIN');
 
-insert into SESSIONS (USER_ID, TOKEN, DEVICE_NAME, LAST_USED)
+insert into sessions (user_id, token, device_name, last_used)
 values (1, '076cbcaff10186062cf9166805a6e991361c4549744464a14a35d4e4065bf4c3', 'DEV', now());
 
-insert into LIBRARIES (TITLE, TYPE, PATHS, DATE_CREATED)
-values ('Movies', 'MOVIES', array ['/media/windows/Movies'], now()),
-       ('Tv Shows', 'TV_SHOWS', array ['/media/windows/Series'], now());
+insert into libraries (title, type, slug, sort, paths, date_created)
+values ('Tv Shows', 'TV_SHOWS', 'tv_shows', 0, array ['/media/windows/Series'], now()),
+    ('Movies', 'MOVIES', 'movies', 1, array ['/media/windows/Movies'], now());

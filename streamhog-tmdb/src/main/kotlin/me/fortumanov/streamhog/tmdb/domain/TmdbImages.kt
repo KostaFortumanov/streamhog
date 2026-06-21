@@ -5,9 +5,10 @@ import com.fasterxml.jackson.annotation.JsonProperty
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class TmdbImages(
-    val backdrops: List<TmdbImage>,
-    val logos: List<TmdbImage>,
-    val posters: List<TmdbImage>,
+    val backdrops: List<TmdbImage> = emptyList(),
+    val logos: List<TmdbImage> = emptyList(),
+    val posters: List<TmdbImage> = emptyList(),
+    val stills: List<TmdbImage> = emptyList(),
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)

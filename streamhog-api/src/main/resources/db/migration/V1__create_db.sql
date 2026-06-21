@@ -11,7 +11,9 @@ create table libraries
 (
     id                  bigint auto_increment primary key,
     title               text                        not null unique,
+    slug                text                        not null unique,
     type                text                        not null,
+    sort                integer                     not null default 0,
     paths               text array                  not null default array [],
     date_created        timestamp without time zone not null default current_timestamp,
     image_id            bigint references images (id),

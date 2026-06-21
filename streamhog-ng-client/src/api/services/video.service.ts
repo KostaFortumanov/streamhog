@@ -12,7 +12,7 @@ import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { BASE_PATH_STREAMHOGAPI, CLIENT_CONTEXT_TOKEN_STREAMHOGAPI } from "../tokens";
 import { HttpParamsBuilder } from "../utils/http-params-builder";
-import { WatchProgressRequest, RequestOptions, VideoMediaItemInfoResponse } from "../models";
+import { WatchProgressRequest, RequestOptions, VideoMediaItemInfoResponse, MediaCardItemResponse } from "../models";
 
 @Injectable({ providedIn: "root" })
 export class VideoService {
@@ -25,11 +25,11 @@ export class VideoService {
         return context.set(this.clientContextToken, 'StreamHogApi');
     }
 
-    reportProgress(mediaItemId: number, watchProgressRequest: WatchProgressRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
-    reportProgress(mediaItemId: number, watchProgressRequest: WatchProgressRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
-    reportProgress(mediaItemId: number, watchProgressRequest: WatchProgressRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
-    reportProgress(mediaItemId: number, watchProgressRequest: WatchProgressRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
-        const url = `${this.basePath}/api/video/${mediaItemId}/progress`;
+    updateWatchProgress(mediaItemId: number, watchProgressRequest: WatchProgressRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
+    updateWatchProgress(mediaItemId: number, watchProgressRequest: WatchProgressRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
+    updateWatchProgress(mediaItemId: number, watchProgressRequest: WatchProgressRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
+    updateWatchProgress(mediaItemId: number, watchProgressRequest: WatchProgressRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/api/video/${mediaItemId}/watch_progress`;
 
         let headers: HttpHeaders;
         if (options?.headers instanceof HttpHeaders) {
@@ -94,6 +94,54 @@ export class VideoService {
             observe: observe as any,
             headers,
             responseType: 'blob' as 'blob',
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        };
+
+        return this.httpClient.get(url, requestOptions);
+    }
+
+    findNextUp(observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<MediaCardItemResponse>>;
+    findNextUp(observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<MediaCardItemResponse>>>;
+    findNextUp(observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<MediaCardItemResponse>>>;
+    findNextUp(observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/api/video/next_up`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+
+        const requestOptions: any = {
+            observe: observe as any,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        };
+
+        return this.httpClient.get(url, requestOptions);
+    }
+
+    findContinueWatching(observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<MediaCardItemResponse>>;
+    findContinueWatching(observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<MediaCardItemResponse>>>;
+    findContinueWatching(observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<MediaCardItemResponse>>>;
+    findContinueWatching(observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/api/video/continue_watching`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+
+        const requestOptions: any = {
+            observe: observe as any,
+            headers,
             reportProgress: options?.reportProgress,
             withCredentials: options?.withCredentials,
             context: this.createContextWithClientId(options?.context)

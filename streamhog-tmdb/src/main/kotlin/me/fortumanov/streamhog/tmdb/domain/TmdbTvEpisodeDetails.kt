@@ -51,6 +51,8 @@ data class TmdbTvEpisodeDetails(
     @JsonProperty("external_ids")
     val externalIds: TmdbExternalIds? = null,
 
+    val images: TmdbImages = TmdbImages(),
+
     @JsonProperty("credits")
     val credits: TmdbCredits = TmdbCredits(cast = listOf(), crew = listOf()),
 ) : TmdbIds {

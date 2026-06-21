@@ -18,18 +18,23 @@ import { LucideCheck, LucideEllipsisVertical, LucidePlay } from '@lucide/angular
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ItemCard {
-    image = input.required<string>();
-    mainLink = input.required<string>();
+    image = input<string | undefined | null>(null);
     imageType = input<'THUMBNAIL' | 'POSTER'>('THUMBNAIL');
     overlayText = input<string | null>();
     text = input<string | null>(null);
     subText = input<string | null>(null);
-    subLink = input<string | null>(null);
+    priority = input<boolean>(false);
+
+    imageLink = input<string | null | undefined>(null);
+    titleLink = input<string | null>(null);
+    subTitleLink = input<string | null>(null);
+    playLink = input<string | null>(null);
 
     progress = input<number>(0);
-    showPlayButton = input(false);
     watched = input(false);
     numItems = input(0);
 
     numItemsText = computed(() => this.numItems() > 99 ? '99+' : this.numItems());
+
+    protected readonly placeholder = 'placeholder.svg';
 }

@@ -1,4 +1,6 @@
-package me.fortumanov.streamhog.library.domain
+package me.fortumanov.streamhog.library.domain.api
+
+import me.fortumanov.streamhog.library.domain.MediaItemType
 
 data class VideoMediaItemInfoResponse(
     val id: Long,

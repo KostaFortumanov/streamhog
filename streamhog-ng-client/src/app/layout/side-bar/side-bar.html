@@ -12,26 +12,19 @@
           <span class="nav-item-text">Home</span>
         </a>
       </li>
-      <li>
-        <a class="nav-item" [routerLink]="['library', 'tv-shows']" routerLinkActive="active"
-           (click)="closeMobile.emit()">
-          <svg lucideTv></svg>
-          <span class="nav-item-text">Tv Shows</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-item" [routerLink]="['library', 'movies']" routerLinkActive="active" (click)="closeMobile.emit()">
-          <svg lucideClapperboard></svg>
-          <span class="nav-item-text">Movies</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-item" [routerLink]="['library', 'animation']" routerLinkActive="active"
-           (click)="closeMobile.emit()">
-          <svg lucideTvMinimal></svg>
-          <span class="nav-item-text">Animation</span>
-        </a>
-      </li>
+      @for (library of libraries(); track library.id) {
+        <li>
+          <a class="nav-item" [routerLink]="['library', library.slug]" routerLinkActive="active"
+             (click)="closeMobile.emit()">
+            @if (library.type == 'TV_SHOWS') {
+              <svg lucideTv></svg>
+            } @else {
+              <svg lucideClapperboard></svg>
+            }
+            <span class="nav-item-text">{{ library.title }}</span>
+          </a>
+        </li>
+      }
     </ul>
   </nav>
 

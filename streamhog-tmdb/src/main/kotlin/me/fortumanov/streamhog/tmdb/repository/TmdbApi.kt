@@ -75,7 +75,7 @@ class TmdbApi(
     fun findTvEpisodeDetails(tmdbId: String, seasonNumber: Int, episodeNumber: Int): TmdbTvEpisodeDetails? =
         runCatching {
             api.get()
-                .uri("/tv/$tmdbId/season/$seasonNumber/episode/$episodeNumber?append_to_response=external_ids,credits")
+                .uri("/tv/$tmdbId/season/$seasonNumber/episode/$episodeNumber?append_to_response=external_ids,credits,images&include_image_language=en-US,null")
                 .retrieve()
                 .body<TmdbTvEpisodeDetails>()
         }.getOrElse {

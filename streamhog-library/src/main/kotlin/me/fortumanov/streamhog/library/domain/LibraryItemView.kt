@@ -1,0 +1,61 @@
+package me.fortumanov.streamhog.library.domain
+
+import jakarta.persistence.*
+import org.hibernate.annotations.Immutable
+import java.time.LocalDate
+import java.time.LocalDateTime
+
+@Entity
+@Immutable
+@Table(name = "v_library_item")
+data class LibraryItemView(
+    @Id
+    @Column(name = "id")
+    val id: Long,
+
+    @Column(name = "user_id")
+    val userId: Long,
+
+    @Column(name = "library_type")
+    @Enumerated(EnumType.STRING)
+    val libraryType: LibraryType,
+
+    @Column(name = "library_id")
+    val libraryId: Long,
+
+    @Column(name = "title")
+    val title: String,
+
+    @Column(name = "release_date")
+    val releaseDate: LocalDate?,
+
+    @Column(name = "poster_image_id")
+    val posterImageId: Long?,
+
+    @Column(name = "backdrop_image_id")
+    val backdropImageId: Long?,
+
+    @Column(name = "logo_image_id")
+    val logoImageId: Long?,
+
+    @Column(name = "play_media_item_id")
+    val playMediaItemId: Long,
+
+    @Column(name = "date_added")
+    val dateAdded: LocalDateTime,
+
+    @Column(name = "duration_ms")
+    val durationMillis: Long,
+
+    @Column(name = "position_millis")
+    val positionMillis: Long,
+
+    @Column(name = "watched")
+    val watched: Boolean,
+
+    @Column(name = "remaining_items")
+    val remainingItems: Long?,
+
+    @Column(name = "community_rating")
+    val communityRating: String?,
+)

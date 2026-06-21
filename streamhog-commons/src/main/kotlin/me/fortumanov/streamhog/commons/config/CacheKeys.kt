@@ -4,4 +4,5 @@ object CacheKeys {
 
     const val SESSION_BY_TOKEN = "SESSION_BY_TOKEN"
     const val USER_BY_USERNAME = "USER_BY_USERNAME"
+    const val IMAGE_BY_ID = "IMAGE_BY_ID"
 }

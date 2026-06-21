@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import {
     LucideArrowLeftToLine,
     LucideArrowRightToLine,
@@ -6,11 +6,12 @@ import {
     LucideHouse,
     LucideSettings,
     LucideTv,
-    LucideTvMinimal,
 } from '@lucide/angular';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgOptimizedImage } from '@angular/common';
 import { QuicklinkDirective } from 'ngx-quicklink';
+import { LibraryService } from '../../../api';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
     selector: 'streamhog-side-bar',
@@ -25,15 +26,18 @@ import { QuicklinkDirective } from 'ngx-quicklink';
         LucideArrowLeftToLine,
         NgOptimizedImage,
         LucideArrowRightToLine,
-        LucideTvMinimal,
     ],
     templateUrl: './side-bar.html',
     styleUrl: './side-bar.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SideBar {
+    libraryService = inject(LibraryService);
+
     isOpen = input<boolean>(true);
 
     toggle = output();
     closeMobile = output();
+
+    libraries = toSignal(this.libraryService.findAll(), { initialValue: [] });
 }

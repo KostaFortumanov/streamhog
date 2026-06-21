@@ -48,6 +48,7 @@
   inset: 0 0 0 auto;
 
   img {
+    background-color: var(--bg-tertiary);
     object-fit: cover;
     mask-image: linear-gradient(to right, transparent 5%, black 30%),
     linear-gradient(to top, transparent 2%, rgba(0, 0, 0, 0.5) 6%, black 8%);

@@ -1,58 +1,69 @@
-<streamhog-home-carousel [items]="items()"/>
+@if (featured().length) {
+  <streamhog-home-carousel [items]="featured()"/>
+}
 
-<streamhog-horizontal-scroller header="Libraries">
-  @for (item of libraries; track item.id) {
-    <streamhog-item-card [image]="item.image" [overlayText]="item.name" [mainLink]="item.link"/>
-  }
-</streamhog-horizontal-scroller>
+@if (libraries().length) {
+  <streamhog-horizontal-scroller header="Libraries">
+    @for (library of libraries(); track library.id) {
+      <streamhog-item-card [image]="library.imageUrl"
+                           [overlayText]="library.title"
+                           [imageLink]="`library/${library.slug}`"
+                           [priority]="true"/>
+    }
+  </streamhog-horizontal-scroller>
+}
 
-<streamhog-horizontal-scroller header="Continue Watching">
-  @for (item of continueWatching; track item.id) {
-    <streamhog-item-card [image]="item.image"
-                         [watched]="$first"
-                         [progress]="item.progress"
-                         [text]="item.name"
-                         [subText]="item.text"
-                         [mainLink]="'tv_show'"
-                         [subLink]="item.sublink"
-                         [showPlayButton]="true"/>
-  }
-</streamhog-horizontal-scroller>
+@if (continueWatching().length) {
+  <streamhog-horizontal-scroller header="Continue Watching">
+    @for (item of continueWatching(); track item.mediaItemId) {
+      <streamhog-item-card [image]="item.imageUrl"
+                           [watched]="item.watched"
+                           [progress]="item.progressPercentage"
+                           [text]="item.title"
+                           [subText]="item.subtitle ?? null"
+                           [imageLink]="'/media/' + item.mediaItemId"
+                           [titleLink]="item.tvShowId != null ? ('/tv_show/' + item.tvShowId) : ('/media/' + item.mediaItemId)"
+                           [subTitleLink]="item.tvShowId != null ? ('/media/' + item.mediaItemId) : null"
+                           [playLink]="'/video/' + item.mediaItemId"/>
+    }
+  </streamhog-horizontal-scroller>
+}
 
+@if (nextUp().length) {
+  <streamhog-horizontal-scroller header="Next Up">
+    @for (item of nextUp(); track item.mediaItemId) {
+      <streamhog-item-card [image]="item.imageUrl"
+                           [text]="item.title"
+                           [subText]="item.subtitle ?? null"
+                           [imageLink]="'/media/' + item.mediaItemId"
+                           [titleLink]="item.tvShowId != null ? ('/tv_show/' + item.tvShowId) : ('/media/' + item.mediaItemId)"
+                           [subTitleLink]="item.tvShowId != null ? ('/media/' + item.mediaItemId) : null"
+                           [playLink]="'/video/' + item.mediaItemId"/>
+    }
+  </streamhog-horizontal-scroller>
+}
 
-<streamhog-horizontal-scroller header="Next Up">
-  @for (item of nextUp; track item.id) {
-    <streamhog-item-card [image]="item.image"
-                         [text]="item.name"
-                         [subText]="item.text"
-                         [showPlayButton]="true"
-                         [mainLink]="'tv_show'"
-                         [subLink]="item.sublink"/>
-  }
-</streamhog-horizontal-scroller>
-
-<streamhog-horizontal-scroller header="Recently Added In Tv Shows">
-  @for (item of recentlyAdded; track item.id) {
-    <streamhog-item-card [image]="item.image"
-                         [text]="item.name"
-                         [subText]="item.text"
-                         [showPlayButton]="true"
-                         [mainLink]="'tv_show'"
-                         [subLink]="item.sublink"
-                         [numItems]="item.numItems"
-                         imageType="POSTER"/>
-  }
-</streamhog-horizontal-scroller>
-
-<streamhog-horizontal-scroller header="Recently Added In Movies">
-  @for (item of recentlyAddedMovies; track item.id) {
-    <streamhog-item-card [image]="item.image"
-                         [text]="item.name"
-                         [subText]="item.text"
-                         [showPlayButton]="true"
-                         [mainLink]="'tv_show'"
-                         [subLink]="item.sublink"
-                         imageType="POSTER"/>
-  }
-</streamhog-horizontal-scroller>
-
+@for (section of recentlyAddedSections(); track section.libraryId) {
+  <streamhog-horizontal-scroller [header]="'Recently Added In ' + section.libraryTitle">
+    @for (item of section.items; track item.id) {
+      @if (section.libraryType === 'TV_SHOWS') {
+        <streamhog-item-card [image]="item.posterUrl"
+                             [text]="item.title"
+                             [subText]="item.year ?? null"
+                             [numItems]="item.remainingItems || 0"
+                             [imageLink]="'/tv_show/' + item.id"
+                             [titleLink]="'/tv_show/' + item.id"
+                             [playLink]="item.playMediaItemId != null ? ('/video/' + item.playMediaItemId) : null"
+                             imageType="POSTER"/>
+      } @else {
+        <streamhog-item-card [image]="item.posterUrl"
+                             [text]="item.title"
+                             [subText]="item.year ?? null"
+                             [imageLink]="item.playMediaItemId != null ? ('/media/' + item.playMediaItemId) : null"
+                             [titleLink]="item.playMediaItemId != null ? ('/media/' + item.playMediaItemId) : null"
+                             [playLink]="item.playMediaItemId != null ? ('/video/' + item.playMediaItemId) : null"
+                             imageType="POSTER"/>
+      }
+    }
+  </streamhog-horizontal-scroller>
+}

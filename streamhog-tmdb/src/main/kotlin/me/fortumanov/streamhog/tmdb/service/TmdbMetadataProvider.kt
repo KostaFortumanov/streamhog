@@ -115,13 +115,15 @@ class TmdbMetadataProvider(private val tmdbApi: TmdbApi) : VideoMetadataProvider
         episodeNumber: Int,
     ): ExternalEpisode? = externalIds[ExternalIdType.TMDB]?.let { tmdbId ->
         tmdbApi.findTvEpisodeDetails(tmdbId, seasonNumber, episodeNumber)?.let {
+            val images = parseImages(it.images)
             ExternalEpisode(
                 title = it.name,
                 overview = it.overview,
                 releaseDate = it.airDate,
                 externalIds = parseExternalIds(it),
                 ratings = ratings(it.voteAverage),
-                image = it.imageUrl?.let { url -> ExternalImage(url = url, type = ImageType.THUMBNAIL) },
+                image = images.find { image -> image.type == ImageType.THUMBNAIL }
+                    ?: it.imageUrl?.let { url -> ExternalImage(url = url, type = ImageType.THUMBNAIL) },
                 people = parsePeople(it.credits),
             )
         }
@@ -181,12 +183,14 @@ class TmdbMetadataProvider(private val tmdbApi: TmdbApi) : VideoMetadataProvider
         val backdrop = tmdbImages.backdrops.firstOrNull { it.iso31661 == null } ?: tmdbImages.backdrops.firstOrNull()
         val thumbnail = tmdbImages.backdrops.firstOrNull { it.iso31661 != null } ?: tmdbImages.backdrops.firstOrNull()
         val logo = tmdbImages.logos.firstOrNull { it.iso31661 != null } ?: tmdbImages.logos.firstOrNull()
+        val still = tmdbImages.stills.firstOrNull { it.iso31661 != null } ?: tmdbImages.stills.firstOrNull()
 
         return listOfNotNull(
             poster?.let { ExternalImage(url = it.url, type = ImageType.POSTER) },
             backdrop?.let { ExternalImage(url = it.url, type = ImageType.BACKDROP) },
             thumbnail?.let { ExternalImage(url = it.url, type = ImageType.THUMBNAIL) },
             logo?.let { ExternalImage(url = it.url, type = ImageType.LOGO) },
+            still?.let { ExternalImage(url = it.url, type = ImageType.THUMBNAIL) },
         )
     }
 

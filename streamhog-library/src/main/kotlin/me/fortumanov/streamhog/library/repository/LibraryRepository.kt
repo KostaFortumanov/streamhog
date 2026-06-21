@@ -2,6 +2,7 @@ package me.fortumanov.streamhog.library.repository
 
 import me.fortumanov.streamhog.library.domain.Image
 import me.fortumanov.streamhog.library.domain.Library
+import me.fortumanov.streamhog.library.domain.LibraryItemView
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
@@ -11,6 +12,28 @@ import org.springframework.transaction.annotation.Transactional
 
 @Repository
 interface LibraryRepository : JpaRepository<Library, Long> {
+
+    @Query("select l from Library l left join fetch l.image order by l.sort")
+    override fun findAll(): List<Library>
+
+    @Query(
+        """select v from LibraryItemView v
+        where v.userId = :userId and v.libraryId = :libraryId
+        and not v.watched
+        order by v.dateAdded desc
+        limit 16
+    """
+    )
+    fun findRecentlyAdded(libraryId: Long, userId: Long): List<LibraryItemView>
+
+    @Query(
+        """select v from LibraryItemView v
+        where v.userId = :userId and not v.watched
+        order by v.dateAdded desc
+        limit 16
+    """
+    )
+    fun findFeaturedItems(userId: Long): List<LibraryItemView>
 
     @Modifying
     @Transactional

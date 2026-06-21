@@ -12,8 +12,8 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Location } from '@angular/common';
 import { concatMap, map, tap } from 'rxjs';
-import { ToastService } from '../../layout/toasts/toast.service';
-import { VideoMediaItemInfoResponse, VideoService } from '../../../api';
+import { ToastService } from '../../../layout/toasts/toast.service';
+import { VideoMediaItemInfoResponse, VideoService } from '../../../../api';
 import {
     LucideArrowLeft,
     LucideClosedCaption,
@@ -28,8 +28,8 @@ import {
     LucideVolume2,
     LucideVolumeOff,
 } from '@lucide/angular';
-import { Loading } from '../../shared/loading/loading';
-import { RangeInput } from '../components/range-input/range-input';
+import { Loading } from '../../../shared/loading/loading';
+import { RangeInput } from '../../components/range-input/range-input';
 import { format } from 'date-fns';
 
 @Component({
@@ -96,7 +96,7 @@ export class VideoPlayerComponent implements OnInit, OnDestroy {
 
     // TODO config
     private readonly reportIntervalSeconds = 10;
-    private lastReportedSeconds = 0;
+    private lastReportedSeconds: number | null = null;
 
     ngOnInit() {
         this.route.params.pipe(
@@ -143,23 +143,23 @@ export class VideoPlayerComponent implements OnInit, OnDestroy {
 
     onTimeUpdate() {
         this.currentTime.set(this.videoElement().nativeElement.currentTime);
-        if (Math.abs(this.currentTime() - this.lastReportedSeconds) >= this.reportIntervalSeconds) {
-            this.reportProgress();
+        if (Math.abs(this.currentTime() - (this.lastReportedSeconds ?? 0)) >= this.reportIntervalSeconds) {
+            this.updateWatchProgress();
         }
     }
 
     onPause() {
         this.playing.set(false);
-        this.reportProgress();
+        this.updateWatchProgress();
     }
 
     onEnded() {
-        this.reportProgress();
         const nextMediaItemId = this.mediaInfo()?.nextMediaItemId;
         if (nextMediaItemId) {
+            this.updateWatchProgress();
             this.router.navigate(['/video', nextMediaItemId], { replaceUrl: true }).then();
         } else {
-            this.location.back();
+            this.onBack();
         }
     }
 
@@ -175,6 +175,7 @@ export class VideoPlayerComponent implements OnInit, OnDestroy {
             video.currentTime = 0;
         }
         this.currentTime.set(video.currentTime);
+        this.updateWatchProgress();
         this.lastReportedSeconds = video.currentTime;
 
         video.play().then();
@@ -222,7 +223,7 @@ export class VideoPlayerComponent implements OnInit, OnDestroy {
 
     onBack() {
         // TODO
-        this.location.back();
+        this.router.navigate(['/']).then();
     }
 
     subtitles() {
@@ -342,13 +343,12 @@ export class VideoPlayerComponent implements OnInit, OnDestroy {
         clearTimeout(this.hideTimeout);
 
         this.hideTimeout = setTimeout(() => {
-            console.log('in timeout');
             this.showControls.set(false);
         }, 2000);
     }
 
     ngOnDestroy() {
-        this.reportProgress();
+        this.updateWatchProgress();
         clearTimeout(this.hideTimeout);
         clearTimeout(this.clickTimeout);
 
@@ -365,15 +365,15 @@ export class VideoPlayerComponent implements OnInit, OnDestroy {
         }
     }
 
-    private reportProgress() {
+    private updateWatchProgress() {
         const mediaItemId = this.mediaInfo()?.id;
         const positionSeconds = this.currentTime();
-        if (mediaItemId === undefined || positionSeconds == this.lastReportedSeconds) {
+        if (mediaItemId === undefined || positionSeconds === this.lastReportedSeconds) {
             return;
         }
 
         this.lastReportedSeconds = positionSeconds;
-        this.videoService.reportProgress(mediaItemId, {
+        this.videoService.updateWatchProgress(mediaItemId, {
             playbackPositionMillis: Math.floor(positionSeconds * 1000),
         }).subscribe();
     }

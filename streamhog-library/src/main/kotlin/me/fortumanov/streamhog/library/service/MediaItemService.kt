@@ -3,6 +3,7 @@ package me.fortumanov.streamhog.library.service
 import jakarta.transaction.Transactional
 import me.fortumanov.streamhog.commons.util.toLocalDateTime
 import me.fortumanov.streamhog.library.domain.*
+import me.fortumanov.streamhog.library.domain.api.VideoMediaItemInfoResponse
 import me.fortumanov.streamhog.library.domain.ffprobe.MediaChapter
 import me.fortumanov.streamhog.library.domain.ffprobe.MediaStream
 import me.fortumanov.streamhog.library.repository.*

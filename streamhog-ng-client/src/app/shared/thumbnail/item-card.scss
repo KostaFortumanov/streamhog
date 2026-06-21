@@ -4,6 +4,7 @@
 
 .thumbnail .image-button {
   aspect-ratio: 16 / 9;
+  background-color: var(--bg-tertiary);
 }
 
 .wrapper.poster {
@@ -36,6 +37,12 @@
   position: relative;
   overflow: hidden;
   border-radius: 8px;
+
+  .image-link {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
 
   img, .watch-state {
     transition: filter 180ms ease;
@@ -119,7 +126,7 @@
   }
 }
 
-.image-button:focus-visible {
+.image-link:focus-visible {
   outline: 1px solid var(--secondary);
 }
 

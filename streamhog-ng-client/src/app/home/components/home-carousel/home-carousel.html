@@ -3,33 +3,39 @@
     @if ($index == activeIndex()) {
       <div class="slide">
         <div class="backdrop" animate.enter="fadeIn">
-          <img [ngSrc]="item.backdrop" fill alt="backdrop" priority>
+          <img [ngSrc]="item.backdropUrl ?? 'placeholder.svg'" fill alt="backdrop" priority>
         </div>
 
         <div class="content">
           <div animate.enter="slideIn">
-            @if (item.logo) {
-              <img [src]="item.logo" alt="logo">
+            @if (item.logoUrl) {
+              <img [src]="item.logoUrl" alt="logo">
             }
             <h2>{{ item.title }}</h2>
             <div class="details">
-              <p>{{ item.year }}</p>
-              <p class="rating">
-                {{ item.rating }}
-                <svg lucideStar></svg>
-              </p>
-              <p>{{ item.duration }}</p>
+              @if (item.year) {
+                <p>{{ item.year }}</p>
+              }
+              @if (item.communityRating) {
+                <p class="rating">
+                  {{ item.communityRating }}
+                  <svg lucideStar></svg>
+                </p>
+              }
+              <p>{{ item.formattedDuration }}</p>
             </div>
           </div>
 
           <div class="actions">
-            <button class="btn btn-primary">
+            <a class="btn btn-primary"
+               [routerLink]="['/video', item.playMediaItemId]">
               <svg lucidePlay></svg>
               Play
-            </button>
-            <button class="btn btn-secondary">
+            </a>
+            <a class="btn btn-secondary"
+               [routerLink]="item.libraryType != 'TV_SHOWS' ? ['/tv_show', item.id] : ['/media', item.playMediaItemId]">
               View
-            </button>
+            </a>
           </div>
         </div>
       </div>

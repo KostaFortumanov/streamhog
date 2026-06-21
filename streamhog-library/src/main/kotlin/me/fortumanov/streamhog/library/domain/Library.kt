@@ -13,9 +13,15 @@ data class Library(
     @Column(name = "title")
     val title: String,
 
+    @Column(name = "slug")
+    val slug: String,
+
     @Column(name = "type")
     @Enumerated(EnumType.STRING)
     val type: LibraryType,
+
+    @Column(name = "sort")
+    val sort: Int,
 
     @Column(name = "paths", columnDefinition = "text array")
     val paths: List<String>,
