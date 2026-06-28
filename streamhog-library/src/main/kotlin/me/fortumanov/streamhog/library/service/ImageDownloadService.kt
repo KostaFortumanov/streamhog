@@ -1,14 +1,16 @@
 package me.fortumanov.streamhog.library.service
 
 import me.fortumanov.streamhog.commons.util.loggerFor
-import me.fortumanov.streamhog.library.domain.*
+import me.fortumanov.streamhog.library.domain.Image
 import me.fortumanov.streamhog.library.domain.external.ExternalImage
-import me.fortumanov.streamhog.library.domain.external.ExternalPerson
+import me.fortumanov.streamhog.library.event.*
 import me.fortumanov.streamhog.library.repository.ImageRepository
 import me.fortumanov.streamhog.library.repository.PersonRepository
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Service
+import org.springframework.transaction.event.TransactionPhase
+import org.springframework.transaction.event.TransactionalEventListener
 import java.net.URI
 import java.nio.file.Files
 import java.nio.file.Path
@@ -31,43 +33,48 @@ class ImageDownloadService(
     private val metadataPath = Path.of(metadataDirectory)
 
     @Async
-    fun downloadMovieImages(movie: Movie, externalImages: List<ExternalImage>?) {
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    fun onMovieSaved(event: MovieSavedEvent) {
         val path = metadataPath.resolve("movies")
-        externalImages?.mapNotNull { downloadImage(path, it) }?.let { images ->
-            movieService.updateMovieImages(movie, images)
+        event.externalImages?.mapNotNull { downloadImage(path, it) }?.let { images ->
+            movieService.updateMovieImages(event.movie, images)
         }
     }
 
     @Async
-    fun downloadTvShowImages(tvShow: TvShow, externalImages: List<ExternalImage>?) {
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    fun onTvShowSaved(event: TvShowSavedEvent) {
         val path = metadataPath.resolve("tv")
-        externalImages?.mapNotNull { downloadImage(path, it) }?.let { images ->
-            tvShowService.updateTvShowImages(tvShow, images)
+        event.externalImages?.mapNotNull { downloadImage(path, it) }?.let { images ->
+            tvShowService.updateTvShowImages(event.tvShow, images)
         }
     }
 
     @Async
-    fun downloadSeasonImage(season: Season, externalImage: ExternalImage?) {
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    fun onSeasonSaved(event: SeasonSavedEvent) {
         val path = metadataPath.resolve("tv")
-        externalImage?.let { downloadImage(path, it) }?.let {
-            tvShowService.updateSeasonImage(season, it)
+        event.externalImage?.let { downloadImage(path, it) }?.let {
+            tvShowService.updateSeasonImage(event.season, it)
         }
     }
 
     @Async
-    fun downloadEpisodeImage(episode: Episode, externalImage: ExternalImage?) {
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    fun onEpisodeSaved(event: EpisodeSavedEvent) {
         val path = metadataPath.resolve("tv")
-        externalImage?.let { downloadImage(path, it) }?.let {
-            tvShowService.updateEpisodeImage(episode, it)
+        event.externalImage?.let { downloadImage(path, it) }?.let {
+            tvShowService.updateEpisodeImage(event.episode, it)
         }
     }
 
     @Async
-    fun downloadPeopleImages(people: List<Person>, externalPeople: List<ExternalPerson>) {
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    fun onPeopleSaved(event: PeopleSavedEvent) {
         val path = metadataPath.resolve("people")
-        val externalByName = externalPeople.associateBy { it.name }
+        val externalByName = event.externalPeople.associateBy { it.name }
 
-        people.forEach { person ->
+        event.people.forEach { person ->
             externalByName[person.name]?.externalImage?.let {
                 downloadImage(path, it)
             }?.let {

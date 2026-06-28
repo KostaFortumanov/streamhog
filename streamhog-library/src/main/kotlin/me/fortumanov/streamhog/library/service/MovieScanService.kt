@@ -3,7 +3,9 @@ package me.fortumanov.streamhog.library.service
 import jakarta.transaction.Transactional
 import me.fortumanov.streamhog.library.domain.Library
 import me.fortumanov.streamhog.library.domain.Movie
+import me.fortumanov.streamhog.library.event.MovieSavedEvent
 import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import java.nio.file.Path
 
@@ -13,8 +15,8 @@ class MovieScanService(
     private val movieMetadataService: MovieMetadataService,
     private val videoMetadataProviders: List<VideoMetadataProvider>,
     private val filenameParser: FilenameParser,
-    private val imageDownloadService: ImageDownloadService,
     private val mediaItemService: MediaItemService,
+    private val eventPublisher: ApplicationEventPublisher,
 ) {
 
     @Transactional
@@ -40,7 +42,7 @@ class MovieScanService(
                     externalIds = externalMovie?.externalIds ?: emptyMap(),
                 )
             ).also {
-                imageDownloadService.downloadMovieImages(it, externalMovie?.images)
+                eventPublisher.publishEvent(MovieSavedEvent(it, externalMovie?.images))
                 movieMetadataService.importMovieRelatedItems(
                     movie = it,
                     externalGenres = externalMovie?.genres ?: emptyList(),

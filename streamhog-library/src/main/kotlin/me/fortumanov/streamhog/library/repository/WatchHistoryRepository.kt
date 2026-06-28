@@ -47,27 +47,35 @@ interface WatchHistoryRepository : JpaRepository<WatchHistory, Long> {
 
     @Query(
         """select new me.fortumanov.streamhog.library.domain.MediaItemWithWatchHistory(
-            nuv.mediaItemId,
-            nuv.type,
-            nuv.durationMillis,
+            mi.id,
+            mi.type,
+            mi.durationMillis,
             0,
             false,
             nuv.lastPlayed,
-            nuv.releaseDate,
+            e.releaseDate,
             null,
             null,
             null,
-            nuv.tvShowId,
-            nuv.tvShowTitle,
-            nuv.tvShowThumbnailId,
-            nuv.seasonNumber,
-            nuv.episodeId,
-            nuv.episodeNumber,
-            nuv.episodeThumbnailId,
-            nuv.episodeTitle
+            ts.id,
+            ts.title,
+            ts.thumbnail.id,
+            s.number,
+            e.id,
+            e.number,
+            e.image.id,
+            e.title
         ) from NextUpView nuv
-        where nuv.userId = :userId
-        order by nuv.lastPlayed desc"""
+            join MediaItem mi on mi.id = nuv.mediaItemId
+            join Episode e on e.mediaItem.id = mi.id
+            join e.season s
+            join s.tvShow ts
+            left join ts.thumbnail
+            left join e.image
+            left join WatchHistory wh on wh.mediaItem.id = nuv.mediaItemId and wh.user.id = :userId
+            where nuv.userId = :userId
+              and coalesce(wh.continueWatching, false) = false
+            order by nuv.lastPlayed desc"""
     )
     fun findNextUp(userId: Long): List<MediaItemWithWatchHistory>
 

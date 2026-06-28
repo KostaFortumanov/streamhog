@@ -187,7 +187,7 @@ create table tv_show_keywords
 create table people
 (
     id           bigint auto_increment primary key,
-    name         varchar_ignorecase not null,
+    name         varchar_ignorecase not null unique,
     overview     text,
     birthday     date,
     deathday     date,

@@ -5,10 +5,12 @@ import me.fortumanov.streamhog.library.domain.Keyword
 import me.fortumanov.streamhog.library.domain.Person
 import me.fortumanov.streamhog.library.domain.external.ExternalPerson
 import me.fortumanov.streamhog.library.domain.external.ExternalPersonDetails
+import me.fortumanov.streamhog.library.event.PeopleSavedEvent
 import me.fortumanov.streamhog.library.repository.GenreRepository
 import me.fortumanov.streamhog.library.repository.KeywordRepository
 import me.fortumanov.streamhog.library.repository.PersonRepository
 import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 
 @Service
@@ -17,7 +19,7 @@ class CommonExternalMetadataImportService(
     private val keywordRepository: KeywordRepository,
     private val personRepository: PersonRepository,
     private val videoMetadataProviders: List<VideoMetadataProvider>,
-    private val imageDownloadService: ImageDownloadService,
+    private val eventPublisher: ApplicationEventPublisher,
 ) {
 
     fun findOrCreateGenres(externalGenres: List<String>?): List<Genre> = externalGenres?.let { genres ->
@@ -64,7 +66,7 @@ class CommonExternalMetadataImportService(
                 )
             }
         ).also {
-            imageDownloadService.downloadPeopleImages(it, externalPeople)
+            eventPublisher.publishEvent(PeopleSavedEvent(it, externalPeople))
         }
 
         val peopleByName = (existing + newPeople).associateBy { it.name }

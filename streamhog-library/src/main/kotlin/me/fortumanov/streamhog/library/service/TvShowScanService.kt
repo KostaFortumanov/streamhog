@@ -1,7 +1,11 @@
 package me.fortumanov.streamhog.library.service
 
 import me.fortumanov.streamhog.library.domain.*
+import me.fortumanov.streamhog.library.event.EpisodeSavedEvent
+import me.fortumanov.streamhog.library.event.SeasonSavedEvent
+import me.fortumanov.streamhog.library.event.TvShowSavedEvent
 import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.nio.file.Path
@@ -14,8 +18,8 @@ class TvShowScanService(
     private val tvShowMetadataService: TvShowMetadataService,
     private val videoMetadataProviders: List<VideoMetadataProvider>,
     private val filenameParser: FilenameParser,
-    private val imageDownloadService: ImageDownloadService,
     private val mediaItemService: MediaItemService,
+    private val eventPublisher: ApplicationEventPublisher,
 ) {
 
     @Transactional
@@ -40,7 +44,7 @@ class TvShowScanService(
                 externalIds = externalTvShow?.externalIds ?: emptyMap()
             )
         ).also {
-            imageDownloadService.downloadTvShowImages(it, externalTvShow?.images)
+            eventPublisher.publishEvent(TvShowSavedEvent(it, externalTvShow?.images))
             tvShowMetadataService.importTvShowRelatedItems(
                 tvShow = it,
                 externalGenres = externalTvShow?.genres ?: emptyList(),
@@ -81,7 +85,7 @@ class TvShowScanService(
                     externalIds = externalEpisode?.externalIds ?: emptyMap(),
                 )
             ).also {
-                imageDownloadService.downloadEpisodeImage(it, externalEpisode?.image)
+                eventPublisher.publishEvent(EpisodeSavedEvent(it, externalEpisode?.image))
                 tvShowMetadataService.importEpisodeRelatedItems(
                     episode = it,
                     externalPeople = externalEpisode?.people ?: emptyList(),
@@ -107,6 +111,6 @@ class TvShowScanService(
                 releaseDate = externalSeason?.releaseDate,
                 tvShow = tvShow,
             )
-        ).also { imageDownloadService.downloadSeasonImage(it, externalSeason?.image) }
+        ).also { eventPublisher.publishEvent(SeasonSavedEvent(it, externalSeason?.image)) }
     }
 }

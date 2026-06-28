@@ -68,18 +68,10 @@ from (select u.id                                     as user_id,
                                and w.user_id = u.id
                                and w.watched = true)) as remaining_items,
           coalesce(
-                  (select e.media_item_id
-                   from episodes e
-                            join seasons s on e.season_id = s.id
-                   where s.tv_show_id = ts.id
-                     and e.media_item_id is not null
-                     and not exists (select 1
-                                     from watch_history w
-                                     where w.media_item_id = e.media_item_id
-                                       and w.user_id = u.id
-                                       and w.watched = true)
-                   order by s.number, e.number
-                       fetch first 1 row only),
+                  (select nu.media_item_id
+                   from v_next_up nu
+                   where nu.user_id = u.id
+                     and nu.tv_show_id = ts.id),
                   (select e.media_item_id
                    from episodes e
                             join seasons s on e.season_id = s.id
