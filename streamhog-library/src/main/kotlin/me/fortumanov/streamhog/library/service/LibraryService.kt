@@ -1,6 +1,7 @@
 package me.fortumanov.streamhog.library.service
 
 import me.fortumanov.streamhog.commons.util.formatDuration
+import me.fortumanov.streamhog.commons.util.progress
 import me.fortumanov.streamhog.library.domain.Image
 import me.fortumanov.streamhog.library.domain.Library
 import me.fortumanov.streamhog.library.domain.LibraryItemView
@@ -21,6 +22,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class LibraryService(
     private val repository: LibraryRepository,
     private val imageUrlService: ImageUrlService,
+    private val mapper: Mapper,
 ) {
 
     fun findAllLibraries(): List<Library> = repository.findAll()
@@ -99,11 +101,9 @@ class LibraryService(
             logoUrl = imageUrl(logoImageId),
             playMediaItemId = playMediaItemId,
             remainingItems = remainingItems,
-            progressPercentage = if (durationMillis > 0 && positionMillis > 0) {
-                (positionMillis * 100 / durationMillis).toInt().coerceIn(0..100)
-            } else 0,
+            progressPercentage = progress(durationMillis, positionMillis, continueWatching),
             watched = watched,
-            communityRating = communityRating,
+            ratings = mapper.toRatingResponse(ratings),
             formattedDuration = formatDuration(durationMillis.milliseconds),
         )
     }

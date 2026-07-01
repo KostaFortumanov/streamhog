@@ -1,8 +1,13 @@
 package me.fortumanov.streamhog.library.service
 
 import jakarta.transaction.Transactional
+import me.fortumanov.streamhog.commons.util.formatDuration
+import me.fortumanov.streamhog.commons.util.map
+import me.fortumanov.streamhog.commons.util.progress
 import me.fortumanov.streamhog.commons.util.toLocalDateTime
 import me.fortumanov.streamhog.library.domain.*
+import me.fortumanov.streamhog.library.domain.api.CastResponse
+import me.fortumanov.streamhog.library.domain.api.MediaItemDetailsResponse
 import me.fortumanov.streamhog.library.domain.api.VideoMediaItemInfoResponse
 import me.fortumanov.streamhog.library.domain.ffprobe.MediaChapter
 import me.fortumanov.streamhog.library.domain.ffprobe.MediaStream
@@ -15,6 +20,8 @@ import java.nio.file.Path
 import java.nio.file.attribute.BasicFileAttributes
 import java.time.LocalDateTime
 import kotlin.io.path.absolutePathString
+import kotlin.math.abs
+import kotlin.time.Duration.Companion.milliseconds
 
 @Service
 class MediaItemService(
@@ -26,7 +33,18 @@ class MediaItemService(
     private val watchHistoryRepository: WatchHistoryRepository,
     private val ffProbeService: FfProbeService,
     private val imageUrlService: ImageUrlService,
+    private val movieService: MovieService,
+    private val tvShowService: TvShowService,
+    private val mapper: Mapper,
 ) {
+
+    fun findMediaItemDetails(mediaItemId: Long, user: StreamhogUser): MediaItemDetailsResponse? =
+        repository.findByIdOrNull(mediaItemId)?.let { mediaItem ->
+            when (mediaItem.type) {
+                MediaItemType.MOVIE -> movieDetailsResponse(mediaItem, user)
+                MediaItemType.EPISODE -> episodeDetailsResponse(mediaItem, user)
+            }
+        }
 
     fun findVideoMediaItemInfo(mediaItemId: Long, user: StreamhogUser): VideoMediaItemInfoResponse? =
         videoMediaItemInfoViewRepository.findByIdOrNull(mediaItemId)?.let { info ->
@@ -100,6 +118,139 @@ class MediaItemService(
             }
         }
 
+    private fun movieDetailsResponse(mediaItem: MediaItem, user: StreamhogUser): MediaItemDetailsResponse? =
+        movieService.findMovieByMediaItemId(mediaItem.id)?.let { movie ->
+            val watchHistory = watchHistoryRepository.findByMediaItemIdAndUserId(mediaItem.id, user.id)
+            val backdropUrl = movie.backdrop?.id?.let { imageUrlService.movieImageUrl(movie.id, it) }
+            val logoUrl = movie.logo?.id?.let { imageUrlService.movieImageUrl(movie.id, it) }
+            val ratings = mapper.toRatingResponse(movieService.findExternalRatingsByMovieId(movie.id))
+            val cast = movieService.findMoviePeopleByMovieId(movie.id).map { toCastResponse(it.person, it.role) }
+
+            MediaItemDetailsResponse(
+                mediaItemId = mediaItem.id,
+                mediaItemType = mediaItem.type,
+                title = movie.title,
+                overview = movie.overview,
+                duration = formatDuration(mediaItem.durationMillis.milliseconds),
+                progressPercentage = progress(
+                    durationMillis = mediaItem.durationMillis,
+                    positionMillis = watchHistory?.playbackPositionMillis,
+                    continueWatching = watchHistory?.continueWatching ?: false,
+                ),
+                remaining = remaining(mediaItem, watchHistory),
+                parentalRating = movie.parentalRating,
+                year = movie.releaseDate?.year.toString(),
+                genres = movieService.findGenreNamesByMovieId(movie.id),
+                backdropUrl = backdropUrl,
+                logoUrl = logoUrl,
+                ratings = ratings,
+                features = mediaFeatures(mediaItem),
+                cast = cast,
+            )
+        }
+
+    private fun episodeDetailsResponse(mediaItem: MediaItem, user: StreamhogUser): MediaItemDetailsResponse? =
+        tvShowService.findEpisodeByMediaItemId(mediaItem.id)?.let { episode ->
+            val watchHistory = watchHistoryRepository.findByMediaItemIdAndUserId(mediaItem.id, user.id)
+            val tvShow = episode.season.tvShow
+            val backdropUrl = episode.image?.id?.let {
+                imageUrlService.episodeImageUrl(episode.id, it)
+            } ?: tvShow.backdrop?.id?.let { imageUrlService.tvShowImageUrl(tvShow.id, it) }
+            val logoUrl = tvShow.logo?.id?.let { imageUrlService.tvShowImageUrl(tvShow.id, it) }
+            val ratings = mapper.toRatingResponse(tvShowService.findExternalRatingsByEpisodeId(episode.id))
+            val [mainCast, guestStars] = tvShowService.findEpisodePeopleByEpisodeId(episode.id)
+                .partition { it.episodePersonType == EpisodePersonType.MAIN_CAST }
+                .map { toCastResponse(it.person, it.role) }
+            val nextUp = tvShowService.findInSeasonAfterEpisode(episode.season.id, episode.number)
+                .map(mapper::toMediaCardItemResponse)
+
+            MediaItemDetailsResponse(
+                mediaItemId = mediaItem.id,
+                mediaItemType = mediaItem.type,
+                title = episode.title,
+                overview = episode.overview,
+                duration = formatDuration(mediaItem.durationMillis.milliseconds),
+                progressPercentage = progress(
+                    durationMillis = mediaItem.durationMillis,
+                    positionMillis = watchHistory?.playbackPositionMillis,
+                    continueWatching = watchHistory?.continueWatching ?: false,
+                ),
+                remaining = remaining(mediaItem, watchHistory),
+                parentalRating = tvShow.parentalRating,
+                year = episode.releaseDate?.year.toString(),
+                genres = tvShowService.findGenreNamesByTvShowId(tvShow.id),
+                backdropUrl = backdropUrl,
+                logoUrl = logoUrl,
+                ratings = ratings,
+                features = mediaFeatures(mediaItem),
+                cast = mainCast,
+                guestStars = guestStars,
+                tvShowId = tvShow.id,
+                tvShowTitle = tvShow.title,
+                seasonNumber = episode.season.number,
+                episodeNumber = episode.number,
+                nextUp = nextUp,
+            )
+        }
+
+    private fun mediaFeatures(mediaItem: MediaItem): List<String> {
+        val streams = mediaItemStreamRepository.findAllByMediaItemIdOrderByIndex(mediaItem.id)
+
+        val videoStream = streams.firstOrNull { it.type == MediaStreamType.VIDEO }
+        val audioStream = streams.firstOrNull { it.type == MediaStreamType.AUDIO }
+        val hasSubtitles = streams.any { it.type == MediaStreamType.SUBTITLE }
+
+        return listOfNotNull(
+            videoStream?.let(::qualityLabel),
+            if (videoStream?.videoRange == VideoRange.HDR) "HDR" else null,
+            audioStream?.let(::channelLabel),
+            "CC".takeIf { hasSubtitles }
+        )
+    }
+
+    fun qualityLabel(stream: MediaItemStream): String? {
+        val (width, height) = stream
+        return if (width != null && height != null) {
+            val smallSide = minOf(width, height)
+            val largeSide = maxOf(width, height)
+
+            fun near(size: Int, target: Int, tolerance: Double = 0.01): Boolean =
+                abs(size - target) <= target * tolerance
+
+            when {
+                near(smallSide, 4320) || near(largeSide, 7680) -> "8K"
+                near(smallSide, 2160) || near(largeSide, 3840) -> "4K"
+                near(smallSide, 1440) || near(largeSide, 2560) -> "2K"
+                near(smallSide, 1080) || near(largeSide, 1920) -> "FHD"
+                near(smallSide, 720) || near(largeSide, 1280) -> "HD"
+                else -> "${smallSide}p"
+            }
+        } else {
+            null
+        }
+    }
+
+    private fun channelLabel(stream: MediaItemStream): String? = when (stream.channels) {
+        1 -> "Mono"
+        2 -> "Stereo"
+        6 -> "5.1"
+        8 -> "7.1"
+        null -> stream.channelLayout
+        else -> null
+    }
+
+    private fun toCastResponse(
+        person: Person,
+        role: String?,
+    ) = CastResponse(
+        personId = person.id,
+        name = person.name,
+        character = role,
+        imageUrl = person.image?.id?.let {
+            imageUrlService.personImageUrl(person.id, it)
+        }
+    )
+
     private fun toMediaItemStream(mediaStream: MediaStream, mediaItem: MediaItem): MediaItemStream =
         with(mediaStream) {
             MediaItemStream(
@@ -157,4 +308,13 @@ class MediaItemService(
             }
         }
     }
+
+    private fun remaining(mediaItem: MediaItem, watchHistory: WatchHistory?) =
+        if (watchHistory?.continueWatching == true) {
+            (mediaItem.durationMillis - watchHistory.playbackPositionMillis)
+                .takeIf { it > 0 }
+                ?.let { formatDuration(it.milliseconds) }
+        } else {
+            null
+        }
 }

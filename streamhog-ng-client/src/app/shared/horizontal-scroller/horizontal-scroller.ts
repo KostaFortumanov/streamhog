@@ -29,14 +29,21 @@ export class HorizontalScroller implements AfterViewInit, OnDestroy {
     canScrollRight = signal(false);
 
     resizeObserver: ResizeObserver | undefined;
+    mutationObserver: MutationObserver | undefined;
 
     ngAfterViewInit() {
+        const scroller = this.scroller().nativeElement;
+
         this.resizeObserver = new ResizeObserver(() => this.updateScrollState());
-        this.resizeObserver.observe(this.scroller().nativeElement);
+        this.resizeObserver.observe(scroller);
+
+        this.mutationObserver = new MutationObserver(() => this.updateScrollState());
+        this.mutationObserver.observe(scroller, { childList: true });
     }
 
     ngOnDestroy() {
         this.resizeObserver?.disconnect();
+        this.mutationObserver?.disconnect();
     }
 
     scroll(direction: 'left' | 'right') {

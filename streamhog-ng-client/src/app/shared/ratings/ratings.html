@@ -1,0 +1,24 @@
+@if (ratings().length) {
+  <div class="ratings">
+    @for (rating of ratings(); track rating.type) {
+      <div class="rating rating-{{ rating.type }}">
+        @switch (rating.type) {
+          @case ('IMDB') {
+            <svg lucideStar class="filled"></svg>
+          }
+          @case ('ROTTEN_TOMATOES') {
+            <svg lucideCircle></svg>
+          }
+          @case ('META_CRITIC') {
+            <svg lucideSquare></svg>
+          }
+          @default {
+            <svg lucideUsers></svg>
+          }
+        }
+        <span class="value">{{ rating.value }}</span>
+        <span class="text-small-muted">{{ rating.label }}</span>
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,36 @@
+.ratings {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+
+  .rating {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+
+    svg {
+      color: var(--primary);
+      width: 16px;
+      height: 16px;
+    }
+
+    .value {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+  }
+
+  .rating-IMDB svg {
+    color: var(--warning);
+    fill: var(--warning);
+  }
+
+  .rating-ROTTEN_TOMATOES svg {
+    color: var(--danger);
+  }
+
+  .rating-META_CRITIC svg {
+    color: var(--success);
+  }
+}

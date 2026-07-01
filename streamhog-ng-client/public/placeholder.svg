@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 256 144" fill="none">
-  <!-- 16:9 background -->
   <rect width="256" height="144" fill="none"/>
-  <!-- icon, centered and scaled, stroke styling preserved -->
   <g transform="translate(80, 24) scale(4)" stroke="currentColor" stroke-width="2" stroke-linecap="round"
      stroke-linejoin="round">
     <path d="m12.296 3.464 3.02 3.956"/>

@@ -1,0 +1,115 @@
+@if (mediaInfo.value(); as info) {
+  <div class="backdrop-frame">
+    <streamhog-backdrop [backdropUrl]="info.backdropUrl">
+      @if (info.mediaItemType == 'EPISODE') {
+        <nav class="breadcrumbs">
+          <a [routerLink]="['/tv_show', info.tvShowId]">{{ info.tvShowTitle }}</a>
+          <svg lucideChevronRight></svg>
+          <a [routerLink]="['/tv_show', info.tvShowId, 'season', info.seasonNumber]">Season {{ info.seasonNumber }}</a>
+          <svg lucideChevronRight></svg>
+          <span class="current">Episode {{ info.episodeNumber }}</span>
+        </nav>
+        <h1>{{ info.title }}</h1>
+      } @else if (info.logoUrl) {
+        <div class="logo">
+          <img [ngSrc]="info.logoUrl" fill [alt]="info.title">
+        </div>
+      } @else {
+        <h1>{{ info.title }}</h1>
+      }
+      <div class="meta">
+        @if (info.year) {
+          <span>{{ info.year }}</span>
+        }
+        <span>{{ info.duration }}</span>
+        @if (info.parentalRating) {
+          <span class="chip">{{ info.parentalRating }}</span>
+        }
+        @for (feature of info.features; track feature) {
+          <span class="chip">{{ feature }}</span>
+        }
+        @if (info.genres.length) {
+          <span class="genres">
+            @for (genre of info.genres; track genre) {
+              {{ genre }}@if (!$last) {
+                &middot;
+              }
+            }
+          </span>
+        }
+      </div>
+
+      <streamhog-ratings [ratings]="info.ratings"/>
+
+      <div class="actions">
+        <a class="btn btn-primary" [routerLink]="['/video', info.mediaItemId]">
+          <svg lucidePlay></svg>
+          {{ info.progressPercentage > 0 ? 'Resume' : 'Play' }}
+        </a>
+        <button class="btn btn-icon" title="Mark watched">
+          <svg lucideCheck></svg>
+        </button>
+        <button class="btn btn-icon" title="More">
+          <svg lucideEllipsisVertical></svg>
+        </button>
+      </div>
+
+      @if (info.progressPercentage > 0) {
+        <div class="watch-progress">
+          <div class="progress" [style.--progress.%]="info.progressPercentage"></div>
+          @if (info.remaining) {
+            <p class="text-small-muted">{{ info.remaining }} left</p>
+          }
+        </div>
+      }
+    </streamhog-backdrop>
+  </div>
+
+  @if (info.overview) {
+    <section>
+      <h2>Overview</h2>
+      <p>{{ info.overview }}</p>
+    </section>
+  }
+
+  @if (info.cast.length) {
+    <streamhog-horizontal-scroller header="Cast">
+      @for (person of info.cast; track person.personId) {
+        <streamhog-cast-card [personId]="person.personId"
+                             [name]="person.name"
+                             [character]="person.character ?? null"
+                             [image]="person.imageUrl"/>
+      }
+    </streamhog-horizontal-scroller>
+  }
+
+  @if (info.guestStars.length) {
+    <streamhog-horizontal-scroller header="Guest Stars">
+      @for (person of info.guestStars; track person.personId) {
+        <streamhog-cast-card [personId]="person.personId"
+                             [name]="person.name"
+                             [character]="person.character ?? null"
+                             [image]="person.imageUrl"/>
+      }
+    </streamhog-horizontal-scroller>
+  }
+
+  @if (info.nextUp.length) {
+    <section>
+      <h2>Next Up</h2>
+      @for (item of info.nextUp; track item.mediaItemId) {
+        <div class="episode">
+          <streamhog-episode-row [image]="item.imageUrl"
+                                 [title]="item.subtitle"
+                                 [overview]="item.overview ?? null"
+                                 [date]="item.releaseDate ?? null"
+                                 [duration]="item.duration"
+                                 [progress]="item.progressPercentage"
+                                 [watched]="item.watched"
+                                 [mediaLink]="'/media/' + item.mediaItemId"
+                                 [playLink]="'/video/' + item.mediaItemId"/>
+        </div>
+      }
+    </section>
+  }
+}

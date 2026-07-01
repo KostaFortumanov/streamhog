@@ -43,6 +43,7 @@ class TvShowMetadataService(
                     tvShow = tvShow,
                     person = person,
                     role = externalPerson.character ?: externalPerson.role,
+                    sort = externalPerson.order,
                 )
             }
         )
@@ -66,6 +67,7 @@ class TvShowMetadataService(
                     person = person,
                     role = externalPerson.character ?: externalPerson.role,
                     episodePersonType = externalPerson.episodePersonType,
+                    sort = externalPerson.order,
                 )
             }
         )

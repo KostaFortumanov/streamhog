@@ -13,6 +13,18 @@ export const routes: Routes = [{
     }, {
         path: 'library/:slug',
         loadComponent: () => import('./video-library/pages/library/library').then(m => m.Library),
+    }, {
+        path: 'media/:id',
+        loadComponent: () => import('./video-library/pages/media-details/media-details').then(m => m.MediaDetails),
+    }, {
+        path: 'tv_show/:id',
+        loadComponent: () => import('./video-library/pages/tv-show-details/tv-show-details').then(m => m.TvShowDetails),
+    }, {
+        path: 'tv_show/:id/season/:seasonNumber',
+        loadComponent: () => import('./video-library/pages/season-details/season-details').then(m => m.SeasonDetails),
+    }, {
+        path: 'person/:id',
+        loadComponent: () => import('./video-library/pages/person-details/person-details').then(m => m.PersonDetails),
     }],
 }, {
     path: 'video/:id',

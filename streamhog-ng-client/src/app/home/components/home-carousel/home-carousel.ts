@@ -1,18 +1,21 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, OnInit, signal } from '@angular/core';
-import { NgOptimizedImage } from '@angular/common';
-import { LucidePlay, LucideStar } from '@lucide/angular';
+import { LucidePlay } from '@lucide/angular';
 import { interval, startWith, Subject, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { LibraryItemResponse } from '../../../../api';
+import { Backdrop } from '../../../shared/backdrop/backdrop';
+import { NgOptimizedImage } from '@angular/common';
+import { Ratings } from '../../../shared/ratings/ratings';
 
 @Component({
     selector: 'streamhog-home-carousel',
     imports: [
-        NgOptimizedImage,
         RouterLink,
-        LucideStar,
         LucidePlay,
+        Backdrop,
+        NgOptimizedImage,
+        Ratings,
     ],
     templateUrl: './home-carousel.html',
     styleUrl: './home-carousel.scss',

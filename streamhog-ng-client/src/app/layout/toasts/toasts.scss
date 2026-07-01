@@ -77,23 +77,7 @@
   }
 }
 
-.progress {
-  --progress-percentage: 100%;
-  position: relative;
-  height: 4px;
-  background: var(--no-progress);
-  border-radius: 999px;
-  margin-top: var(--spacing-2);
-  overflow: hidden;
-}
-
 .progress::after {
-  border-radius: 999px;
-  content: '';
-  position: absolute;
-  inset: 0;
-  transform-origin: left center;
-  transform: scaleX(var(--progress-percentage));
   background: hsla(from var(--overlay-2) h s l / 1.5);
 }
 

@@ -14,13 +14,15 @@ select u.id                                  as user_id,
     mi.duration_ms                           as duration_ms,
     coalesce(wh.playback_position_millis, 0) as position_millis,
     coalesce(wh.watched, false)              as watched,
+    coalesce(wh.continue_watching, false)    as continue_watching,
     null                                     as remaining_items,
-    mer.rating                               as community_rating
+    (select cast(json_objectagg(mer.type: mer.rating) as varchar)
+     from movie_external_ratings mer
+     where mer.movie_id = m.id)              as ratings
 from movies m
          join media_items mi on mi.id = m.media_item_id
          cross join users u
          left join watch_history wh on wh.media_item_id = mi.id and wh.user_id = u.id
-         left join movie_external_ratings mer on m.id = mer.movie_id and mer.type = 'COMMUNITY'
 
 union all
 
@@ -38,8 +40,11 @@ select t.user_id,
     pmi.duration_ms                          as duration_ms,
     coalesce(wh.playback_position_millis, 0) as position_millis,
     coalesce(wh.watched, false)              as watched,
+    coalesce(wh.continue_watching, false)    as continue_watching,
     t.remaining_items,
-    tser.rating                              as community_rating
+    (select cast(json_objectagg(tser.type: tser.rating) as varchar)
+     from tv_show_external_ratings tser
+     where tser.tv_show_id = t.id)           as ratings
 from (select u.id                                     as user_id,
           ts.id                                       as id,
           ts.title                                    as title,
@@ -83,5 +88,4 @@ from (select u.id                                     as user_id,
       from tv_shows ts
                cross join users u) t
          left join media_items pmi on pmi.id = t.play_media_item_id
-         left join watch_history wh on wh.media_item_id = t.play_media_item_id and wh.user_id = t.user_id
-         left join tv_show_external_ratings tser on t.id = tser.tv_show_id and tser.type = 'COMMUNITY';
+         left join watch_history wh on wh.media_item_id = t.play_media_item_id and wh.user_id = t.user_id;

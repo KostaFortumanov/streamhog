@@ -15,5 +15,5 @@ data class LibraryItemResponse(
     val formattedDuration: String,
     val progressPercentage: Int,
     val watched: Boolean,
-    val communityRating: String?,
+    val ratings: List<RatingResponse>,
 )

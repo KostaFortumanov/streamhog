@@ -2,6 +2,7 @@ package me.fortumanov.streamhog.library.repository
 
 import me.fortumanov.streamhog.library.domain.Episode
 import me.fortumanov.streamhog.library.domain.Image
+import me.fortumanov.streamhog.library.domain.MediaItemWithWatchHistory
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
@@ -11,24 +12,59 @@ import org.springframework.transaction.annotation.Transactional
 @Repository
 interface EpisodeRepository : JpaRepository<Episode, Long> {
 
-    @Modifying
-    @Transactional
-    @Query("update Episode e set e.image = :image where e.id = :id")
-    fun updateImage(id: Long, image: Image?): Int
+    fun findByMediaItemId(mediaItemId: Long): Episode?
 
-    @Query("""select e.mediaItem.id 
+    @Query(
+        """select e.mediaItem.id 
         from Episode e
         where e.season.tvShow.id = :tvShowId and (e.season.number, e.number) > (:season, :episode)
         order by e.season.number, e.number
         limit 1
-        """)
+        """
+    )
     fun findNextEpisodeMediaItemId(tvShowId: Long, season: Int, episode: Int): Long?
 
-    @Query("""select e.mediaItem.id 
+    @Query(
+        """select new me.fortumanov.streamhog.library.domain.MediaItemWithWatchHistory(
+            e.mediaItem.id,
+            e.mediaItem.type,
+            e.mediaItem.durationMillis,
+            coalesce(wh.playbackPositionMillis, 0),
+            coalesce(wh.watched, false),
+            coalesce(wh.continueWatching, false),
+            wh.lastPlayed,
+            e.releaseDate,
+            e.overview,
+            null,
+            null,
+            null,
+            e.season.tvShow.id,
+            e.season.tvShow.title,
+            e.season.tvShow.thumbnail.id,
+            e.season.number,
+            e.id,
+            e.number,
+            e.image.id,
+            e.title
+        ) from Episode e
+            left join WatchHistory wh on e.mediaItem.id = wh.mediaItem.id
+            where e.season.id = :seasonId and e.number > :episodeNumber
+            """
+    )
+    fun findInSeasonAfterEpisode(seasonId: Long, episodeNumber: Int): List<MediaItemWithWatchHistory>
+
+    @Query(
+        """select e.mediaItem.id 
         from Episode e
         where e.season.tvShow.id = :tvShowId and (e.season.number, e.number) < (:season, :episode)
         order by e.season.number desc, e.number desc
         limit 1
-        """)
+        """
+    )
     fun findPrevEpisodeMediaItemId(tvShowId: Long, season: Int, episode: Int): Long?
+
+    @Modifying
+    @Transactional
+    @Query("update Episode e set e.image = :image where e.id = :id")
+    fun updateImage(id: Long, image: Image?): Int
 }

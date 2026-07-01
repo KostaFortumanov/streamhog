@@ -1,53 +1,4 @@
-.wrapper.thumbnail {
-  width: 300px;
-}
-
-.thumbnail .image-button {
-  aspect-ratio: 16 / 9;
-  background-color: var(--bg-tertiary);
-}
-
-.wrapper.poster {
-  width: 160px;
-}
-
-.poster .image-button {
-  aspect-ratio: 2 / 3;
-}
-
-.wrapper {
-  .text a {
-    display: block;
-    text-decoration: none;
-    color: var(--text-primary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    text-wrap: nowrap;
-    font-size: 0.8rem;
-  }
-
-  .text a:link:hover {
-    text-decoration: underline;
-    color: var(--text-subtext);
-  }
-}
-
 .image-button {
-  display: block;
-  position: relative;
-  overflow: hidden;
-  border-radius: 8px;
-
-  .image-link {
-    display: block;
-    position: absolute;
-    inset: 0;
-  }
-
-  img, .watch-state {
-    transition: filter 180ms ease;
-  }
-
   .centered {
     color: var(--text-primary);
     text-shadow: var(--bg-primary) 2px 0;
@@ -70,6 +21,7 @@
     background-color: var(--primary);
     font-size: 0.8rem;
     color: var(--text-on-accent);
+    transition: filter 180ms ease;
 
     svg {
       color: var(--text-on-accent);
@@ -107,48 +59,18 @@
   }
 
   .progress {
-    --progress: 0%;
     position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: var(--no-progress);
+    inset: auto 0 0;
   }
-
-  .progress::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    height: 100%;
-    width: var(--progress);
-    background: var(--primary);
-  }
-}
-
-.image-link:focus-visible {
-  outline: 1px solid var(--secondary);
 }
 
 .image-button:hover,
 .image-button:focus-within {
-  cursor: pointer;
-
-  img, .watch-state {
+  .watch-state {
     filter: brightness(60%);
   }
 
   .btn-icon {
     opacity: 1;
-  }
-}
-
-@media (max-width: 900px) {
-  .wrapper.thumbnail {
-    width: min(70vw, 240px);
-  }
-
-  .wrapper.poster {
-    width: min(70vw, 130px);
   }
 }

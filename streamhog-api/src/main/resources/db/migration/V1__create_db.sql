@@ -199,28 +199,31 @@ create table people
 create table movie_people
 (
     id        bigint auto_increment primary key,
-    movie_id  bigint not null references movies (id),
-    person_id bigint not null references people (id),
-    role      text   not null,
+    movie_id  bigint  not null references movies (id),
+    person_id bigint  not null references people (id),
+    role      text    not null,
+    sort      integer not null default 0,
     unique (movie_id, person_id, role)
 );
 
 create table tv_show_people
 (
     id         bigint auto_increment primary key,
-    tv_show_id bigint not null references tv_shows (id),
-    person_id  bigint not null references people (id),
-    role       text   not null,
+    tv_show_id bigint  not null references tv_shows (id),
+    person_id  bigint  not null references people (id),
+    role       text    not null,
+    sort       integer not null default 0,
     unique (tv_show_id, person_id, role)
 );
 
 create table episode_people
 (
     id                  bigint auto_increment primary key,
-    episode_id          bigint not null references episodes (id),
-    person_id           bigint not null references people (id),
-    role                text   not null,
-    episode_person_type text   not null,
+    episode_id          bigint  not null references episodes (id),
+    person_id           bigint  not null references people (id),
+    role                text    not null,
+    episode_person_type text    not null,
+    sort                integer not null default 0,
     unique (episode_id, person_id, role)
 );
 

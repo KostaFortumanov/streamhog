@@ -10,13 +10,13 @@ data class MovieExternalRating(
     val id: Long,
 
     @Column(name = "rating")
-    val rating: String,
+    override val rating: String,
 
     @Column(name = "type")
     @Enumerated(EnumType.STRING)
-    val type: ExternalRatingType,
+    override val type: ExternalRatingType,
 
     @ManyToOne
     @JoinColumn(name = "movie_id")
     val movie: Movie,
-)
+) : Rating

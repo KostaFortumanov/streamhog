@@ -44,6 +44,7 @@ class MovieMetadataService(
                     movie = movie,
                     person = person,
                     role = externalPerson.character ?: externalPerson.role,
+                    sort = externalPerson.order,
                 )
             }
         )

@@ -15,3 +15,8 @@ fun formatDuration(duration: Duration): String {
         "${seconds}s"
     }
 }
+
+fun progress(durationMillis: Long, positionMillis: Long?, continueWatching: Boolean) =
+    if (continueWatching && durationMillis > 0 && positionMillis != null && positionMillis > 0) {
+        (positionMillis * 100 / durationMillis).toInt().coerceIn(0..100)
+    } else 0

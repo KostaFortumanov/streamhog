@@ -1,0 +1,51 @@
+.episode-row {
+  display: flex;
+  gap: var(--spacing-3);
+  padding: var(--spacing-2);
+  border-radius: 12px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 180ms ease;
+
+  &:hover {
+    background-color: var(--bg-secondary);
+
+    ::ng-deep .thumb {
+      img, .watch-state {
+        filter: brightness(60%);
+      }
+
+      .image-button {
+        .btn-icon {
+          opacity: 1;
+        }
+      }
+    }
+  }
+
+  .details {
+    color: var(--text-primary);
+    flex: 1;
+  }
+
+  .head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-2);
+  }
+
+  .overview {
+    margin-top: var(--spacing-1);
+  }
+}
+
+@media (max-width: 640px) {
+  .episode-row {
+    flex-direction: column;
+    align-items: stretch;
+
+    ::ng-deep .thumb .media-card.thumbnail {
+      width: 100%;
+    }
+  }
+}

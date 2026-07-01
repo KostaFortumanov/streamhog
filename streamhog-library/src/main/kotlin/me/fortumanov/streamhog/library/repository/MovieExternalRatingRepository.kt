@@ -5,4 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
 
 @Repository
-interface MovieExternalRatingRepository : JpaRepository<MovieExternalRating, Long>
+interface MovieExternalRatingRepository : JpaRepository<MovieExternalRating, Long> {
+
+    fun findByMovieId(movieId: Long): List<MovieExternalRating>
+}

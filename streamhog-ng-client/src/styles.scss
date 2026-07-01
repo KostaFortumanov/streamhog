@@ -144,6 +144,173 @@ svg {
   outline: 1px solid var(--secondary);
 }
 
+.backdrop-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: max(75vh, 600px);
+  overflow: hidden;
+  margin-bottom: -2rem;
+}
+
+.backdrop-frame .logo {
+  position: relative;
+  height: clamp(60px, 12vw, 140px);
+  width: min(420px, 70vw);
+  margin-bottom: var(--spacing-2);
+
+  img {
+    object-fit: contain;
+    object-position: left bottom;
+  }
+}
+
+.text-small-muted {
+  font-size: 0.8rem;
+  color: var(--text-subtext);
+}
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  margin-bottom: var(--spacing-2);
+
+  a {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .current {
+    color: var(--text-subtext);
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+    color: var(--overlay-1);
+  }
+}
+
+.chip {
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 1px var(--spacing-1);
+  font-size: 0.7rem;
+  color: var(--text-subtext);
+}
+
+.media-card {
+  .text,
+  .text a {
+    display: block;
+    text-decoration: none;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-wrap: nowrap;
+    font-size: 0.8rem;
+  }
+
+  .text a:link:hover {
+    text-decoration: underline;
+    color: var(--text-subtext);
+  }
+
+  .image-button {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+
+    .image-link {
+      display: block;
+      position: absolute;
+      inset: 0;
+    }
+
+    img {
+      transition: filter 180ms ease;
+      background-color: var(--bg-tertiary);
+    }
+  }
+
+  .image-link:focus-visible {
+    outline: 1px solid var(--secondary);
+  }
+
+  .image-button:hover,
+  .image-button:focus-within {
+    cursor: pointer;
+
+    img {
+      filter: brightness(60%);
+    }
+  }
+
+  &.poster {
+    width: 160px;
+
+    .image-button {
+      aspect-ratio: 2 / 3;
+    }
+  }
+
+  &.thumbnail {
+    width: 300px;
+
+    .image-button {
+      aspect-ratio: 16 / 9;
+    }
+  }
+}
+
+.progress {
+  --progress: 0%;
+  position: relative;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--no-progress);
+  overflow: hidden;
+}
+
+.progress::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--progress);
+  background: var(--primary);
+  border-radius: 999px;
+}
+
+@media (max-width: 900px) {
+  .media-card.poster {
+    width: min(70vw, 130px);
+  }
+
+  .media-card.thumbnail {
+    width: min(70vw, 240px);
+  }
+}
+
+streamhog-item-card,
+streamhog-cast-card {
+  scroll-snap-align: start;
+}
+
+@media (max-width: 550px) {
+  .backdrop-frame {
+    margin-bottom: 0;
+  }
+}
+
 .d-flex {
   display: flex;
 }

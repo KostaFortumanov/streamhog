@@ -65,6 +65,9 @@ export interface MediaCardItemResponse {
     type: 'MOVIE' | 'EPISODE';
     title: string;
     subtitle: string;
+    overview?: string;
+    releaseDate?: string;
+    duration: string;
     progressPercentage: number;
     watched: boolean;
     imageUrl?: string;
@@ -158,6 +161,7 @@ export interface ExternalPerson {
     character?: string;
     externalIds: Record<string, string>;
     episodePersonType: 'MAIN_CAST' | 'GUEST_STAR';
+    order: number;
 }
 
 export interface ExternalTvShow {
@@ -238,6 +242,43 @@ export interface MediaStream {
     title?: string;
 }
 
+export interface CastResponse {
+    personId: number;
+    name: string;
+    character?: string;
+    imageUrl?: string;
+}
+
+export interface MediaItemDetailsResponse {
+    mediaItemId: number;
+    mediaItemType: 'MOVIE' | 'EPISODE';
+    title: string;
+    overview?: string;
+    duration: string;
+    remaining?: string;
+    progressPercentage: number;
+    parentalRating?: string;
+    year?: string;
+    genres: Array<string>;
+    backdropUrl?: string;
+    logoUrl?: string;
+    ratings: Array<RatingResponse>;
+    features: Array<string>;
+    cast: Array<CastResponse>;
+    guestStars: Array<CastResponse>;
+    tvShowId?: number;
+    tvShowTitle?: string;
+    seasonNumber?: number;
+    episodeNumber?: number;
+    nextUp: Array<MediaCardItemResponse>;
+}
+
+export interface RatingResponse {
+    type: 'IMDB' | 'ROTTEN_TOMATOES' | 'META_CRITIC' | 'COMMUNITY';
+    label: string;
+    value: string;
+}
+
 export interface LibraryResponse {
     id: number;
     title: string;
@@ -259,7 +300,7 @@ export interface LibraryItemResponse {
     formattedDuration: string;
     progressPercentage: number;
     watched: boolean;
-    communityRating?: string;
+    ratings: Array<RatingResponse>;
 }
 
 export interface RecentlyAddedSectionResponse {

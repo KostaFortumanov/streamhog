@@ -7,6 +7,7 @@ import me.fortumanov.streamhog.library.domain.ExternalRatingType
 import me.fortumanov.streamhog.library.domain.ImageType
 import me.fortumanov.streamhog.library.domain.external.*
 import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
+import me.fortumanov.streamhog.omdb.service.OmdbMetadataProvider
 import me.fortumanov.streamhog.tmdb.domain.TmdbCast
 import me.fortumanov.streamhog.tmdb.domain.TmdbCredits
 import me.fortumanov.streamhog.tmdb.domain.TmdbIds
@@ -18,7 +19,10 @@ import org.springframework.stereotype.Service
 @Service
 // TODO config ordering
 @Order(0)
-class TmdbMetadataProvider(private val tmdbApi: TmdbApi) : VideoMetadataProvider {
+class TmdbMetadataProvider(
+    private val tmdbApi: TmdbApi,
+    private val omdbMetadataProvider: OmdbMetadataProvider,
+) : VideoMetadataProvider {
 
     private val logger = loggerFor<TmdbMetadataProvider>()
 
@@ -31,6 +35,7 @@ class TmdbMetadataProvider(private val tmdbApi: TmdbApi) : VideoMetadataProvider
         }
 
         return if (movieDetails != null) {
+            val parsedExternalIds = parseExternalIds(movieDetails)
             ExternalMovie(
                 title = movieDetails.title,
                 originalTitle = movieDetails.originalTitle,
@@ -42,8 +47,8 @@ class TmdbMetadataProvider(private val tmdbApi: TmdbApi) : VideoMetadataProvider
                 people = parsePeople(movieDetails.credits),
                 overview = movieDetails.overview,
                 language = movieDetails.originalLanguage,
-                ratings = ratings(movieDetails.voteAverage),
-                externalIds = parseExternalIds(movieDetails),
+                ratings = ratings(movieDetails.voteAverage, parsedExternalIds),
+                externalIds = parsedExternalIds,
                 images = parseImages(movieDetails.images),
                 keywords = movieDetails.keywords.keywords.map { it.name },
             )
@@ -68,6 +73,7 @@ class TmdbMetadataProvider(private val tmdbApi: TmdbApi) : VideoMetadataProvider
 
         return if (tvShowDetails != null) {
             // TODO status ongoing, ended, etc...
+            val parsedExternalIds = parseExternalIds(tvShowDetails)
             ExternalTvShow(
                 title = tvShowDetails.name,
                 originalTitle = tvShowDetails.originalName,
@@ -78,10 +84,10 @@ class TmdbMetadataProvider(private val tmdbApi: TmdbApi) : VideoMetadataProvider
                 people = parsePeople(tvShowDetails.credits),
                 overview = tvShowDetails.overview,
                 language = tvShowDetails.originalLanguage,
-                ratings = ratings(tvShowDetails.voteAverage),
+                ratings = ratings(tvShowDetails.voteAverage, parsedExternalIds),
                 images = parseImages(tvShowDetails.images),
                 keywords = tvShowDetails.keywords.results.map { it.name },
-                externalIds = parseExternalIds(tvShowDetails),
+                externalIds = parsedExternalIds,
             )
         } else {
             logger.warn(
@@ -116,12 +122,13 @@ class TmdbMetadataProvider(private val tmdbApi: TmdbApi) : VideoMetadataProvider
     ): ExternalEpisode? = externalIds[ExternalIdType.TMDB]?.let { tmdbId ->
         tmdbApi.findTvEpisodeDetails(tmdbId, seasonNumber, episodeNumber)?.let {
             val images = parseImages(it.images)
+            val parsedExternalIds = parseExternalIds(it)
             ExternalEpisode(
                 title = it.name,
                 overview = it.overview,
                 releaseDate = it.airDate,
-                externalIds = parseExternalIds(it),
-                ratings = ratings(it.voteAverage),
+                externalIds = parsedExternalIds,
+                ratings = ratings(it.voteAverage, parsedExternalIds),
                 image = images.find { image -> image.type == ImageType.THUMBNAIL }
                     ?: it.imageUrl?.let { url -> ExternalImage(url = url, type = ImageType.THUMBNAIL) },
                 people = parsePeople(it.credits),
@@ -150,13 +157,14 @@ class TmdbMetadataProvider(private val tmdbApi: TmdbApi) : VideoMetadataProvider
         val guestStars = parseCast(credits.guestStars, EpisodePersonType.GUEST_STAR)
         val crew = credits.crew
             .filter { it.job in listOf("Director", "Writer", "Producer") }
-            .mapNotNull {
+            .mapIndexedNotNull { index, it ->
                 it.name?.let { name ->
                     ExternalPerson(
                         name = name,
                         role = it.job,
                         externalImage = it.url?.let { url -> ExternalImage(url = url, type = ImageType.POSTER) },
                         externalIds = it.id,
+                        order = index + cast.size,
                     )
                 }
             }.take(15)
@@ -165,7 +173,7 @@ class TmdbMetadataProvider(private val tmdbApi: TmdbApi) : VideoMetadataProvider
     }
 
     private fun parseCast(cast: List<TmdbCast>, episodePersonType: EpisodePersonType): List<ExternalPerson> =
-        cast.mapNotNull {
+        cast.mapIndexedNotNull { index, it ->
             it.name?.let { name ->
                 ExternalPerson(
                     name = name,
@@ -174,6 +182,7 @@ class TmdbMetadataProvider(private val tmdbApi: TmdbApi) : VideoMetadataProvider
                     character = it.character,
                     externalIds = it.id,
                     episodePersonType = episodePersonType,
+                    order = index,
                 )
             }
         }.take(15)
@@ -199,12 +208,12 @@ class TmdbMetadataProvider(private val tmdbApi: TmdbApi) : VideoMetadataProvider
         ids.imdbId?.let { ExternalIdType.IMDB to it },
     ).toMap()
 
-    private fun ratings(voteAverage: Double) = listOf(
+    private fun ratings(voteAverage: Double, externalIds: ExternalIds = emptyMap()): List<ExternalRating> = listOf(
         ExternalRating(
-            rating = voteAverage.toString(),
+            rating = String.format("%.1f", voteAverage),
             ratingType = ExternalRatingType.COMMUNITY
-        )
-    )
+        ),
+    ) + if (COMBINE_OMDB_RATINGS) omdbMetadataProvider.findRatings(externalIds) else emptyList()
 
     private fun searchMovie(query: String, year: String?) = year?.let {
         tmdbApi.searchMovie(query, year)?.results?.firstOrNull()
@@ -213,4 +222,10 @@ class TmdbMetadataProvider(private val tmdbApi: TmdbApi) : VideoMetadataProvider
     private fun searchTvShow(query: String, year: String?) = year?.let {
         tmdbApi.searchTvShow(query, year)?.results?.firstOrNull()
     } ?: tmdbApi.searchTvShow(query)?.results?.firstOrNull()
+
+    // TODO configs
+    companion object {
+
+        private const val COMBINE_OMDB_RATINGS = true
+    }
 }

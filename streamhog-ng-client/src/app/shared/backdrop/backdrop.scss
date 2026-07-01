@@ -1,0 +1,56 @@
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.backdrop {
+  width: min(80%, 1280px);
+  height: auto;
+  position: absolute;
+  inset: 0 0 0 auto;
+  animation: fadeIn 900ms ease-in-out forwards;
+
+  img {
+    background-color: var(--bg-tertiary);
+    object-fit: cover;
+    mask-image: linear-gradient(to right, transparent 5%, black 30%),
+    linear-gradient(to top, transparent 2%, rgba(0, 0, 0, 0.5) 6%, black 8%);
+    mask-composite: intersect;
+    mask-repeat: no-repeat;
+    mask-size: 100% 100%;
+  }
+}
+
+.content {
+  position: absolute;
+  z-index: 3;
+  left: clamp(1rem, 4vw, 4rem);
+  bottom: clamp(4rem, 7vw, 8rem);
+  max-width: min(560px, 90%);
+  color: var(--text-primary);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+@media (max-width: 900px) {
+  .backdrop {
+    width: 100%;
+
+    img {
+      filter: brightness(70%);
+      mask-image: linear-gradient(to top, transparent 2%, rgba(0, 0, 0, 0.5) 6%, black 8%);
+    }
+  }
+}
+
+@media (max-width: 550px) {
+  .content {
+    bottom: 2rem;
+  }
+}

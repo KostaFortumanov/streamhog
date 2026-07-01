@@ -1,6 +1,7 @@
 package me.fortumanov.streamhog.library.domain
 
 import jakarta.persistence.*
+import me.fortumanov.streamhog.library.converter.ExternalRatingsConverter
 import org.hibernate.annotations.Immutable
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -53,9 +54,13 @@ data class LibraryItemView(
     @Column(name = "watched")
     val watched: Boolean,
 
+    @Column(name = "continue_watching")
+    val continueWatching: Boolean,
+
     @Column(name = "remaining_items")
     val remainingItems: Long?,
 
-    @Column(name = "community_rating")
-    val communityRating: String?,
+    @Column(name = "ratings")
+    @Convert(converter = ExternalRatingsConverter::class)
+    val ratings: ExternalRatings,
 )

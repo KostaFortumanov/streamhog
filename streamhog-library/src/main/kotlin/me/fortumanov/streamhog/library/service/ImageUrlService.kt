@@ -23,6 +23,11 @@ class ImageUrlService(private val imageRepository: ImageRepository) {
         return "/api/image/episode/${episodeId}?tag=${image.tag()}"
     }
 
+    fun personImageUrl(personId: Long, imageId: Long): String {
+        val image = findImage(imageId)
+        return "/api/image/person/${personId}?tag=${image.tag()}"
+    }
+
     fun libraryImageUrl(library: Library): String? = library.image?.let {
         "/api/image/library/${library.id}?tag=${it.tag()}"
     }

@@ -28,3 +28,6 @@ fun Boolean.alsoIfFalse(block: () -> Unit): Boolean {
 }
 
 fun FileTime.toLocalDateTime(): LocalDateTime = LocalDateTime.ofInstant(this.toInstant(), ZoneId.systemDefault())
+
+fun <T, R> Pair<List<T>, List<T>>.map(transform: (T) -> R): Pair<List<R>, List<R>> =
+    this.first.map(transform) to this.second.map(transform)

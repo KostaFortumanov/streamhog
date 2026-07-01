@@ -23,4 +23,7 @@ data class EpisodePerson(
     @Enumerated(EnumType.STRING)
     @Column(name = "episode_person_type")
     val episodePersonType: EpisodePersonType,
+
+    @Column(name = "sort")
+    val sort: Int,
 )

@@ -8,5 +8,6 @@ export const streamHogImageLoader: ImageLoader = (config: ImageLoaderConfig): st
     if (config.height) {
         queryParams.push(`height=${config.height}`);
     }
-    return `${config.src}?${queryParams.join('&')}`;
+    const join = config.src.includes('?') ? '&' : '?';
+    return `${config.src}${join}${queryParams.join('&')}`;
 };

@@ -44,26 +44,28 @@
 }
 
 @for (section of recentlyAddedSections(); track section.libraryId) {
-  <streamhog-horizontal-scroller [header]="'Recently Added In ' + section.libraryTitle">
-    @for (item of section.items; track item.id) {
-      @if (section.libraryType === 'TV_SHOWS') {
-        <streamhog-item-card [image]="item.posterUrl"
-                             [text]="item.title"
-                             [subText]="item.year ?? null"
-                             [numItems]="item.remainingItems || 0"
-                             [imageLink]="'/tv_show/' + item.id"
-                             [titleLink]="'/tv_show/' + item.id"
-                             [playLink]="item.playMediaItemId != null ? ('/video/' + item.playMediaItemId) : null"
-                             imageType="POSTER"/>
-      } @else {
-        <streamhog-item-card [image]="item.posterUrl"
-                             [text]="item.title"
-                             [subText]="item.year ?? null"
-                             [imageLink]="item.playMediaItemId != null ? ('/media/' + item.playMediaItemId) : null"
-                             [titleLink]="item.playMediaItemId != null ? ('/media/' + item.playMediaItemId) : null"
-                             [playLink]="item.playMediaItemId != null ? ('/video/' + item.playMediaItemId) : null"
-                             imageType="POSTER"/>
+  @if (section.items.length) {
+    <streamhog-horizontal-scroller [header]="'Recently Added In ' + section.libraryTitle">
+      @for (item of section.items; track item.id) {
+        @if (section.libraryType === 'TV_SHOWS') {
+          <streamhog-item-card [image]="item.posterUrl"
+                               [text]="item.title"
+                               [subText]="item.year ?? null"
+                               [numItems]="item.remainingItems || 0"
+                               [imageLink]="'/tv_show/' + item.id"
+                               [titleLink]="'/tv_show/' + item.id"
+                               [playLink]="item.playMediaItemId != null ? ('/video/' + item.playMediaItemId) : null"
+                               imageType="POSTER"/>
+        } @else {
+          <streamhog-item-card [image]="item.posterUrl"
+                               [text]="item.title"
+                               [subText]="item.year ?? null"
+                               [imageLink]="item.playMediaItemId != null ? ('/media/' + item.playMediaItemId) : null"
+                               [titleLink]="item.playMediaItemId != null ? ('/media/' + item.playMediaItemId) : null"
+                               [playLink]="item.playMediaItemId != null ? ('/video/' + item.playMediaItemId) : null"
+                               imageType="POSTER"/>
+        }
       }
-    }
-  </streamhog-horizontal-scroller>
+    </streamhog-horizontal-scroller>
+  }
 }

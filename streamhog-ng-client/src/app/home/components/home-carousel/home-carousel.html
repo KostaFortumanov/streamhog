@@ -1,28 +1,22 @@
-<div class="carousel">
+<div class="backdrop-frame">
   @for (item of items(); track item.title) {
     @if ($index == activeIndex()) {
       <div class="slide">
-        <div class="backdrop" animate.enter="fadeIn">
-          <img [ngSrc]="item.backdropUrl ?? 'placeholder.svg'" fill alt="backdrop" priority>
-        </div>
-
-        <div class="content">
-          <div animate.enter="slideIn">
+        <streamhog-backdrop [backdropUrl]="item.backdropUrl">
+          <div class="info" animate.enter="slideIn">
             @if (item.logoUrl) {
-              <img [src]="item.logoUrl" alt="logo">
+              <div class="logo">
+                <img [ngSrc]="item.logoUrl" fill [alt]="item.title">
+              </div>
+            } @else {
+              <h2>{{ item.title }}</h2>
             }
-            <h2>{{ item.title }}</h2>
             <div class="details">
               @if (item.year) {
                 <p>{{ item.year }}</p>
               }
-              @if (item.communityRating) {
-                <p class="rating">
-                  {{ item.communityRating }}
-                  <svg lucideStar></svg>
-                </p>
-              }
               <p>{{ item.formattedDuration }}</p>
+              <streamhog-ratings [ratings]="item.ratings"/>
             </div>
           </div>
 
@@ -37,12 +31,12 @@
               View
             </a>
           </div>
-        </div>
+        </streamhog-backdrop>
       </div>
     }
   }
 
-  <div class="progress">
+  <div class="carousel-progress">
     @for (item of items(); track item.title) {
       <button class="progress-item"
               [class.active]="activeIndex() == $index"

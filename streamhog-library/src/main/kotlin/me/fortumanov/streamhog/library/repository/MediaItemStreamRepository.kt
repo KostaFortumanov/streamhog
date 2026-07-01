@@ -23,4 +23,6 @@ interface MediaItemStreamRepository : JpaRepository<MediaItemStream, Long> {
             order by mis.index"""
     )
     fun findByMediaItemId(mediaItemId: Long): List<StreamResponse>
+
+    fun findAllByMediaItemIdOrderByIndex(mediaItemIds: Long): List<MediaItemStream>
 }

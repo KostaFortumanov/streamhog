@@ -19,4 +19,7 @@ data class TvShowPerson(
 
     @Column(name = "role")
     val role: String,
+
+    @Column(name = "sort")
+    val sort: Int,
 )

@@ -9,8 +9,10 @@ data class MediaItemWithWatchHistory(
     val durationMillis: Long,
     val positionMillis: Long,
     val watched: Boolean,
-    val lastPlayed: LocalDateTime,
+    val continueWatching: Boolean,
+    val lastPlayed: LocalDateTime?,
     val releaseDate: LocalDate?,
+    val overview: String?,
 
     val movieId: Long?,
     val movieTitle: String?,

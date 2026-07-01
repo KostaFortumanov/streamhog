@@ -10,6 +10,8 @@ import org.springframework.stereotype.Repository
 @Repository
 interface MovieRepository : JpaRepository<Movie, Long> {
 
+    fun findMovieByMediaItemId(mediaItemId: Long): Movie?
+
     @Modifying
     @Query(
         """update Movie m set 

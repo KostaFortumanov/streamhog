@@ -1,0 +1,11 @@
+<div class="media-card poster">
+  <div class="image-button">
+    <a class="image-link" [routerLink]="personLink()">
+      <img [ngSrc]="image() ?? placeholder" fill [alt]="name()">
+    </a>
+  </div>
+  <div class="text">
+    <a [routerLink]="personLink()" [title]="name()">{{ name() }}</a>
+    <span [title]="character()">{{ character() }}</span>
+  </div>
+</div>

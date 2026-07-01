@@ -1,0 +1,24 @@
+<a class="episode-row" [routerLink]="mediaLink()">
+  <streamhog-item-card class="thumb"
+                       [image]="image()"
+                       [progress]="progress()"
+                       [watched]="watched()"
+                       [imageLink]="mediaLink()"
+                       [playLink]="playLink()"/>
+  <div class="details">
+    <div>
+      <div class="head">
+        <h4 class="title">{{ title() }}</h4>
+        @if (duration()) {
+          <span class="text-small-muted">{{ duration() }}</span>
+        }
+      </div>
+      @if (date()) {
+        <div class="text-small-muted">{{ date() | dateFormat: 'P' }}</div>
+      }
+    </div>
+    @if (overview()) {
+      <p class="overview text-small-muted">{{ overview() }}</p>
+    }
+  </div>
+</a>

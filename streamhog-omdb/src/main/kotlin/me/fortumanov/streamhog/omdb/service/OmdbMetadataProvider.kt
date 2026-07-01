@@ -94,6 +94,12 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
 
     override fun findPersonDetails(externalIds: ExternalIds): ExternalPersonDetails? = null
 
+    fun findRatings(externalIds: ExternalIds): List<ExternalRating> = externalIds[ExternalIdType.IMDB]?.let { imdbId ->
+        omdbApi.findByImdbId(imdbId)?.let {
+            parseRatings(it)
+        }
+    } ?: emptyList()
+
     private fun identify(title: String, year: String?, omdbId: String?, type: OmdbType): OmdbItemResponse? =
         omdbId?.let {
             omdbApi.findByImdbId(it)
@@ -129,12 +135,10 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
     private fun parseRatings(response: OmdbItemResponse): List<ExternalRating> =
         response.ratings.mapNotNull {
             when (it.source) {
-                "Internet Movie Database" -> ExternalRatingType.IMDB
-                "Rotten Tomatoes" -> ExternalRatingType.ROTTEN_TOMATOES
-                "Metacritic" -> ExternalRatingType.META_CRITIC
+                "Internet Movie Database" -> ExternalRating(it.value.removeSuffix("/10"), ExternalRatingType.IMDB)
+                "Rotten Tomatoes" -> ExternalRating(it.value.removeSuffix("%"), ExternalRatingType.ROTTEN_TOMATOES)
+                "Metacritic" -> ExternalRating(it.value.removeSuffix("/100"), ExternalRatingType.META_CRITIC)
                 else -> null
-            }?.let { ratingType ->
-                ExternalRating(it.value, ratingType)
             }
         }
 

@@ -1,4 +1,4 @@
-<div class="wrapper" [class]="imageType() | lowercase">
+<div class="media-card" [class]="imageType() | lowercase">
   <div class="image-button">
     <a class="image-link" [routerLink]="imageLink()">
       <img [ngSrc]="image() ?? placeholder" fill [alt]="overlayText()" [priority]="priority()">

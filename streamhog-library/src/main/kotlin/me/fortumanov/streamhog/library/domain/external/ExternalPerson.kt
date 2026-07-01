@@ -9,4 +9,5 @@ data class ExternalPerson(
     val character: String? = null,
     val externalIds: ExternalIds = emptyMap(),
     val episodePersonType: EpisodePersonType = EpisodePersonType.MAIN_CAST,
+    val order: Int = 0,
 )

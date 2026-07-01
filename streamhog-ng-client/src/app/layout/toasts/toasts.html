@@ -24,7 +24,7 @@
         <div class="alert-body">
           {{ toast.message }}
         </div>
-        <div class="progress" [style.--progress-percentage.%]="toast.progress | async"></div>
+        <div class="progress" [style.--progress.%]="toast.progress | async"></div>
       </div>
     }
   </div>
