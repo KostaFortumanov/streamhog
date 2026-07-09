@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { HomeCarousel } from './components/home-carousel/home-carousel';
 import { ItemCard } from '../shared/thumbnail/item-card';
 import { HorizontalScroller } from '../shared/horizontal-scroller/horizontal-scroller';
@@ -14,7 +14,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
     ],
     templateUrl: './home.html',
     styleUrl: './home.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Home {
     libraryService = inject(LibraryService);

@@ -1,7 +1,6 @@
 import {
     afterRenderEffect,
     booleanAttribute,
-    ChangeDetectionStrategy,
     Component,
     computed,
     inject,
@@ -30,7 +29,6 @@ import { LucideCheck, LucideChevronDown } from '@lucide/angular';
     ],
     templateUrl: './select.html',
     styleUrl: './select.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Select<T> {
     private readonly listbox = viewChild(Listbox);

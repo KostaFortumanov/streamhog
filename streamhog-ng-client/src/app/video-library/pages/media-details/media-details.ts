@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject } from '@angular/core';
+import { Component, ElementRef, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { map, of, startWith } from 'rxjs';
@@ -28,7 +28,6 @@ import { Ratings } from '../../../shared/ratings/ratings';
     ],
     templateUrl: './media-details.html',
     styleUrl: './media-details.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MediaDetails {
     route = inject(ActivatedRoute);

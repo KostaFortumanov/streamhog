@@ -1,13 +1,4 @@
-import {
-    AfterViewInit,
-    ChangeDetectionStrategy,
-    Component,
-    ElementRef,
-    input,
-    OnDestroy,
-    signal,
-    viewChild,
-} from '@angular/core';
+import { AfterViewInit, Component, ElementRef, input, OnDestroy, signal, viewChild } from '@angular/core';
 import { LucideArrowLeft, LucideArrowRight } from '@lucide/angular';
 
 @Component({
@@ -18,7 +9,6 @@ import { LucideArrowLeft, LucideArrowRight } from '@lucide/angular';
     ],
     templateUrl: './horizontal-scroller.html',
     styleUrl: './horizontal-scroller.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HorizontalScroller implements AfterViewInit, OnDestroy {
     scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');

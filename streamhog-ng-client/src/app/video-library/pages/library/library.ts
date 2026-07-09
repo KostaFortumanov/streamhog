@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { map, of, startWith } from 'rxjs';
@@ -10,7 +10,6 @@ import { ItemCard } from '../../../shared/thumbnail/item-card';
     imports: [ItemCard],
     templateUrl: './library.html',
     styleUrl: './library.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Library {
     route = inject(ActivatedRoute);

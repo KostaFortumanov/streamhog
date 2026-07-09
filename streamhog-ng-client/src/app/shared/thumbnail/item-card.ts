@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { LowerCasePipe, NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LucideCheck, LucideEllipsisVertical, LucidePlay } from '@lucide/angular';
@@ -15,7 +15,6 @@ import { LucideCheck, LucideEllipsisVertical, LucidePlay } from '@lucide/angular
     ],
     templateUrl: './item-card.html',
     styleUrl: './item-card.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ItemCard {
     image = input<string | undefined | null>(null);

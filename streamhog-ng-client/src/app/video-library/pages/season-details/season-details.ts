@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { map, of, startWith } from 'rxjs';
@@ -12,7 +12,6 @@ import { EpisodeRow } from '../../../shared/episode-row/episode-row';
     imports: [Select, RouterLink, LucideChevronRight, EpisodeRow],
     templateUrl: './season-details.html',
     styleUrl: './season-details.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SeasonDetails {
     route = inject(ActivatedRoute);

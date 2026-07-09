@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { LucideLoaderCircle } from '@lucide/angular';
 
 @Component({
@@ -8,7 +8,6 @@ import { LucideLoaderCircle } from '@lucide/angular';
     ],
     templateUrl: './loading.html',
     styleUrl: './loading.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Loading {
 

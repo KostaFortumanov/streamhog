@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { LucideCircleAlert, LucideCircleCheck, LucideCircleX, LucideX } from '@lucide/angular';
 import { AsyncPipe } from '@angular/common';
 import { ToastService } from './toast.service';
@@ -14,7 +14,6 @@ import { ToastService } from './toast.service';
     ],
     templateUrl: './toasts.html',
     styleUrl: './toasts.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Toasts {
     toastService = inject(ToastService);

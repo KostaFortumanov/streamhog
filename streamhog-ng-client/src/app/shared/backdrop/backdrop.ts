@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 
 @Component({
@@ -8,7 +8,6 @@ import { NgOptimizedImage } from '@angular/common';
     ],
     templateUrl: './backdrop.html',
     styleUrl: './backdrop.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Backdrop {
     backdropUrl = input<string | null | undefined>();

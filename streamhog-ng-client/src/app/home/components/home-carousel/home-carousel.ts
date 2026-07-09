@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, input, OnInit, signal } from '@angular/core';
 import { LucidePlay } from '@lucide/angular';
 import { interval, startWith, Subject, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -19,7 +19,6 @@ import { Ratings } from '../../../shared/ratings/ratings';
     ],
     templateUrl: './home-carousel.html',
     styleUrl: './home-carousel.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeCarousel implements OnInit {
     destroyRef = inject(DestroyRef);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import {
     LucideArrowLeftToLine,
     LucideArrowRightToLine,
@@ -29,7 +29,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
     ],
     templateUrl: './side-bar.html',
     styleUrl: './side-bar.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SideBar {
     libraryService = inject(LibraryService);

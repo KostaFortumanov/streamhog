@@ -1,20 +1,10 @@
-import {
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    ElementRef,
-    input,
-    output,
-    signal,
-    viewChild,
-} from '@angular/core';
+import { Component, computed, ElementRef, input, output, signal, viewChild } from '@angular/core';
 
 @Component({
     selector: 'streamhog-range-input',
     imports: [],
     templateUrl: './range-input.html',
     styleUrl: './range-input.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RangeInput {
 

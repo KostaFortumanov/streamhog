@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -16,7 +16,6 @@ import { ToastService } from '../layout/toasts/toast.service';
     ],
     templateUrl: './login.html',
     styleUrl: './login.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Login {
     private authProvider = inject(AuthProvider);

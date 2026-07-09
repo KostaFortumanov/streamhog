@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ItemCard } from '../thumbnail/item-card';
 import { DateFormatPipe } from '../pipes/date-format-pipe';
@@ -12,7 +12,6 @@ import { DateFormatPipe } from '../pipes/date-format-pipe';
     ],
     templateUrl: './episode-row.html',
     styleUrl: './episode-row.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EpisodeRow {
     image = input<string | null | undefined>(null);
