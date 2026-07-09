@@ -1,0 +1,18 @@
+package me.fortumanov.streamhog.library.domain.api
+
+data class TvShowDetailsResponse(
+    val id: Long,
+    val title: String,
+    val overview: String?,
+    val year: String?,
+    val runtime: String?,
+    val parentalRating: String?,
+    val genres: List<String>,
+    val backdropUrl: String?,
+    val logoUrl: String?,
+    val ratings: List<RatingResponse>,
+    val nextUp: MediaCardItemResponse?,
+    val remaining: String?,
+    val seasons: List<SeasonResponse>,
+    val cast: List<CastResponse>,
+)

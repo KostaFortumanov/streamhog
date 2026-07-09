@@ -1,0 +1,32 @@
+<div ngCombobox #combobox="ngCombobox" [(expanded)]="expanded" [disabled]="disabled()"
+     [preserveContent]="true" class="form-control select-trigger">
+  <span class="select-text">{{ label() }}</span>
+  <svg lucideChevronDown class="select-icon"></svg>
+</div>
+
+<ng-template
+  [cdkConnectedOverlay]="{ origin: combobox.element, usePopover: 'inline', matchWidth: true, scrollStrategy: scrollStrategy }"
+  [cdkConnectedOverlayOpen]="expanded()"
+  (detach)="expanded.set(false)">
+  <ng-template ngComboboxPopup [combobox]="combobox">
+    <ul ngListbox #listbox="ngListbox" ngComboboxWidget
+        selectionMode="explicit"
+        [activeDescendant]="listbox.activeDescendant()"
+        [value]="selectedValues()"
+        (valueChange)="onListboxValue($event)"
+        (click)="this.expanded.set(false)"
+        (keydown.space)="this.expanded.set(false)"
+        (keydown.enter)="this.expanded.set(false)"
+        class="select-menu">
+      @for (option of options(); track option) {
+        @let optionLabel = bindLabel() ? option[bindLabel()!!] : option;
+        <li ngOption #opt="ngOption" [value]="option" label="{{optionLabel}}" class="select-option">
+          <span class="select-option-text">{{ optionLabel }}</span>
+          @if (opt.selected()) {
+            <svg lucideCheck class="select-option-check"></svg>
+          }
+        </li>
+      }
+    </ul>
+  </ng-template>
+</ng-template>

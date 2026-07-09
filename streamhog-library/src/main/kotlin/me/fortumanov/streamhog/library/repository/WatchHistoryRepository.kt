@@ -55,7 +55,9 @@ interface WatchHistoryRepository : JpaRepository<WatchHistory, Long> {
             0,
             false,
             false,
-            nuv.lastPlayed,
+            (select max(lpw.lastPlayed) from WatchHistory lpw
+                join Episode lpe on lpw.mediaItem.id = lpe.mediaItem.id
+                where lpw.user.id = :userId and lpe.season.tvShow.id = ts.id) as last_played,
             e.releaseDate,
             e.overview,
             null,
@@ -79,9 +81,44 @@ interface WatchHistoryRepository : JpaRepository<WatchHistory, Long> {
             left join WatchHistory wh on wh.mediaItem.id = nuv.mediaItemId and wh.user.id = :userId
             where nuv.userId = :userId
               and coalesce(wh.continueWatching, false) = false
-            order by nuv.lastPlayed desc"""
+            order by 7 desc"""
     )
     fun findNextUp(userId: Long): List<MediaItemWithWatchHistory>
+
+    @Query(
+        """select new me.fortumanov.streamhog.library.domain.MediaItemWithWatchHistory(
+            mi.id,
+            mi.type,
+            mi.durationMillis,
+            wh.playbackPositionMillis,
+            wh.watched,
+            wh.continueWatching,
+            wh.lastPlayed,
+            e.releaseDate,
+            e.overview,
+            null,
+            null,
+            null,
+            ts.id,
+            ts.title,
+            ts.thumbnail.id,
+            s.number,
+            e.id,
+            e.number,
+            e.image.id,
+            e.title
+        ) from NextUpView nuv
+            join MediaItem mi on mi.id = nuv.mediaItemId
+            join Episode e on e.mediaItem.id = mi.id
+            join e.season s
+            join s.tvShow ts
+            left join ts.thumbnail
+            left join e.image
+            left join WatchHistory wh on wh.mediaItem.id = nuv.mediaItemId and wh.user.id = :userId
+            where nuv.userId = :userId
+              and ts.id = :tvShowId"""
+    )
+    fun findNextUpForShow(userId: Long, tvShowId: Long): MediaItemWithWatchHistory?
 
     @Modifying
     @Transactional

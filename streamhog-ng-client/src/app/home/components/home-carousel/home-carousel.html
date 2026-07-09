@@ -16,7 +16,7 @@
                 <p>{{ item.year }}</p>
               }
               <p>{{ item.formattedDuration }}</p>
-              <streamhog-ratings [ratings]="item.ratings"/>
+              <streamhog-ratings [ratings]="item.ratings.slice(0,2)"/>
             </div>
           </div>
 

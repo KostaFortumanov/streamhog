@@ -12,7 +12,7 @@ import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { BASE_PATH_STREAMHOGAPI, CLIENT_CONTEXT_TOKEN_STREAMHOGAPI } from "../tokens";
 import { HttpParamsBuilder } from "../utils/http-params-builder";
-import { RequestOptions, LibraryResponse, RecentlyAddedSectionResponse, LibraryItemResponse } from "../models";
+import { RequestOptions, LibraryResponse, LibraryItemResponse, RecentlyAddedSectionResponse } from "../models";
 
 @Injectable({ providedIn: "root" })
 export class LibraryService {
@@ -30,6 +30,30 @@ export class LibraryService {
     findAll(observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<LibraryResponse>>>;
     findAll(observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/library`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+
+        const requestOptions: any = {
+            observe: observe as any,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        };
+
+        return this.httpClient.get(url, requestOptions);
+    }
+
+    findLibraryItems(slug: string, observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<LibraryItemResponse>>;
+    findLibraryItems(slug: string, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<LibraryItemResponse>>>;
+    findLibraryItems(slug: string, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<LibraryItemResponse>>>;
+    findLibraryItems(slug: string, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/api/library/${slug}/items`;
 
         let headers: HttpHeaders;
         if (options?.headers instanceof HttpHeaders) {

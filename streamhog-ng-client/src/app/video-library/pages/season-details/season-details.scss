@@ -1,0 +1,23 @@
+:host {
+  display: block;
+  padding: var(--spacing-3) var(--spacing-4);
+}
+
+.season-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-4);
+}
+
+.season-picker {
+  min-width: 300px;
+}
+
+@media (max-width: 640px) {
+  .season-picker {
+    width: 100%;
+    min-width: unset;
+  }
+}

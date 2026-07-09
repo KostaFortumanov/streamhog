@@ -1,1 +1,108 @@
-<p>tv-show-details works!</p>
+@if (info.value(); as show) {
+  <div class="backdrop-frame">
+    <streamhog-backdrop [backdropUrl]="show.backdropUrl">
+      @if (show.logoUrl) {
+        <div class="logo">
+          <img [ngSrc]="show.logoUrl" fill [alt]="show.title">
+        </div>
+      } @else {
+        <h1>{{ show.title }}</h1>
+      }
+      <div class="metadata mb-3">
+        @if (show.year) {
+          <span>{{ show.year }}</span>
+        }
+        @if (show.runtime) {
+          <span>{{ show.runtime }}</span>
+        }
+        @if (show.parentalRating) {
+          <span class="chip">{{ show.parentalRating }}</span>
+        }
+        @if (show.genres.length) {
+          <span class="genres">
+            @for (genre of show.genres; track genre) {
+              {{ genre }}@if (!$last) {
+                &middot;
+              }
+            }
+          </span>
+        }
+      </div>
+
+      <streamhog-ratings [ratings]="show.ratings"/>
+
+      @if (show.nextUp; as next) {
+        <div class="actions">
+          <a class="btn btn-primary" [routerLink]="['/video', next.mediaItemId]">
+            <svg lucidePlay></svg>
+            {{ next.progressPercentage > 0 ? 'Resume' : 'Play' }}
+          </a>
+          <button class="btn btn-icon" title="Mark watched">
+            <svg lucideCheck></svg>
+          </button>
+          <button class="btn btn-icon" title="More">
+            <svg lucideEllipsisVertical></svg>
+          </button>
+        </div>
+
+        @if (next.progressPercentage > 0) {
+          <div class="watch-progress">
+            <div class="progress" [style.--progress.%]="next.progressPercentage"></div>
+            @if (show.remaining) {
+              <p class="text-small-muted">{{ show.remaining }} left</p>
+            }
+          </div>
+        }
+      }
+    </streamhog-backdrop>
+  </div>
+
+  @if (show.overview) {
+    <section>
+      <h2>Overview</h2>
+      <p>{{ show.overview }}</p>
+    </section>
+  }
+
+  @if (show.nextUp; as next) {
+    <section>
+      <h2>Next Up</h2>
+      <div class="episode">
+        <streamhog-episode-row [image]="next.imageUrl"
+                               [title]="next.subtitle"
+                               [overview]="next.overview ?? null"
+                               [date]="next.releaseDate ?? null"
+                               [duration]="next.duration"
+                               [progress]="next.progressPercentage"
+                               [watched]="next.watched"
+                               [mediaLink]="'/media/' + next.mediaItemId"
+                               [playLink]="'/video/' + next.mediaItemId"/>
+      </div>
+    </section>
+  }
+
+  @if (show.seasons.length) {
+    <streamhog-horizontal-scroller header="Seasons">
+      @for (season of show.seasons; track season.id) {
+        <streamhog-item-card imageType="POSTER"
+                             [image]="season.imageUrl"
+                             [text]="season.label"
+                             [numItems]="season.unwatchedEpisodeCount"
+                             [watched]="season.unwatchedEpisodeCount === 0"
+                             [imageLink]="'/tv_show/' + show.id + '/season/' + season.number"
+                             [titleLink]="'/tv_show/' + show.id + '/season/' + season.number"/>
+      }
+    </streamhog-horizontal-scroller>
+  }
+
+  @if (show.cast.length) {
+    <streamhog-horizontal-scroller header="Cast">
+      @for (person of show.cast; track person.personId) {
+        <streamhog-cast-card [personId]="person.personId"
+                             [name]="person.name"
+                             [character]="person.character ?? null"
+                             [image]="person.imageUrl"/>
+      }
+    </streamhog-horizontal-scroller>
+  }
+}

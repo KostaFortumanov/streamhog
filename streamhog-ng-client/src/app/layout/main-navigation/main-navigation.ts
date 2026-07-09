@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { NavBar } from '../nav-bar/nav-bar';
 import { SideBar } from '../side-bar/side-bar';
 import { RouterOutlet } from '@angular/router';
+import { CdkScrollable } from '@angular/cdk/scrolling';
 
 @Component({
     selector: 'streamhog-main-navigation',
@@ -9,6 +10,7 @@ import { RouterOutlet } from '@angular/router';
         NavBar,
         SideBar,
         RouterOutlet,
+        CdkScrollable,
     ],
     templateUrl: './main-navigation.html',
     styleUrl: './main-navigation.scss',

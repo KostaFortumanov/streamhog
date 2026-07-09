@@ -3,16 +3,6 @@ h1 {
   margin-bottom: var(--spacing-2);
 }
 
-.meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--spacing-2);
-  margin-bottom: var(--spacing-3);
-  font-size: 0.9rem;
-  color: var(--text-subtext);
-}
-
 .actions {
   display: flex;
   align-items: center;
@@ -33,17 +23,13 @@ h1 {
 
 section {
   padding: var(--spacing-2) var(--spacing-3);
-  max-width: 900px;
-}
-
-.episode {
-  margin-bottom: var(--spacing-1);
 }
 
 @media (max-width: 900px) {
   :host ::ng-deep .backdrop-frame {
     overflow: visible;
     margin-bottom: 0;
+    max-height: unset;
 
     .backdrop {
       position: relative;

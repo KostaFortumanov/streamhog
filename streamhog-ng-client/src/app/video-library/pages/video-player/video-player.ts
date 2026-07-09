@@ -10,7 +10,6 @@ import {
     viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Location } from '@angular/common';
 import { concatMap, map, tap } from 'rxjs';
 import { ToastService } from '../../../layout/toasts/toast.service';
 import { VideoMediaItemInfoResponse, VideoService } from '../../../../api';
@@ -54,10 +53,9 @@ import { format } from 'date-fns';
         RouterLink,
     ],
 })
-export class VideoPlayerComponent implements OnInit, OnDestroy {
+export class VideoPlayer implements OnInit, OnDestroy {
     route = inject(ActivatedRoute);
     router = inject(Router);
-    location = inject(Location);
     toastService = inject(ToastService);
     videoService = inject(VideoService);
 
@@ -234,6 +232,10 @@ export class VideoPlayerComponent implements OnInit, OnDestroy {
     private lastTapTime = 0;
 
     onVideoPointerDown(event: PointerEvent) {
+        if (event.button !== 0) {
+            return;
+        }
+
         if (this.clickTimeout) {
             clearTimeout(this.clickTimeout);
             this.clickTimeout = null;

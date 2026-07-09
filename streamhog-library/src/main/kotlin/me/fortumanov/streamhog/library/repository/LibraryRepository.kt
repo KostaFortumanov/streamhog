@@ -16,6 +16,16 @@ interface LibraryRepository : JpaRepository<Library, Long> {
     @Query("select l from Library l left join fetch l.image order by l.sort")
     override fun findAll(): List<Library>
 
+    fun findBySlug(slug: String): Library?
+
+    @Query(
+        """select v from LibraryItemView v
+        where v.userId = :userId and v.libraryId = :libraryId
+        order by v.title
+    """
+    )
+    fun findLibraryItems(libraryId: Long, userId: Long): List<LibraryItemView>
+
     @Query(
         """select v from LibraryItemView v
         where v.userId = :userId and v.libraryId = :libraryId

@@ -1,6 +1,7 @@
 package me.fortumanov.streamhog.api
 
 import io.swagger.v3.oas.annotations.tags.Tag
+import me.fortumanov.streamhog.errors.NotFoundException
 import me.fortumanov.streamhog.library.domain.api.LibraryItemResponse
 import me.fortumanov.streamhog.library.domain.api.RecentlyAddedSectionResponse
 import me.fortumanov.streamhog.library.service.ImageUrlService
@@ -9,6 +10,7 @@ import me.fortumanov.streamhog.responses.LibraryResponse
 import me.fortumanov.streamhog.security.service.StreamhogUserService
 import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
@@ -39,6 +41,14 @@ class LibraryController(
     @GetMapping("/recently_added")
     fun findRecentlyAdded(authentication: Authentication): List<RecentlyAddedSectionResponse> =
         libraryService.findRecentlyAdded(currentUser(authentication))
+
+    @GetMapping("/{slug}/items")
+    fun findLibraryItems(@PathVariable slug: String, authentication: Authentication): List<LibraryItemResponse> {
+        // TODO pageable and filters
+        val library = libraryService.findLibraryBySlug(slug)
+            ?: throw NotFoundException("Library with slug $slug not found")
+        return libraryService.findLibraryItems(library, currentUser(authentication))
+    }
 
     private fun currentUser(authentication: Authentication) =
         userService.findByUsername(authentication.name)

@@ -5,7 +5,7 @@
         <nav class="breadcrumbs">
           <a [routerLink]="['/tv_show', info.tvShowId]">{{ info.tvShowTitle }}</a>
           <svg lucideChevronRight></svg>
-          <a [routerLink]="['/tv_show', info.tvShowId, 'season', info.seasonNumber]">Season {{ info.seasonNumber }}</a>
+          <a [routerLink]="['/tv_show', info.tvShowId, 'season', info.seasonNumber]">{{ info.seasonLabel }}</a>
           <svg lucideChevronRight></svg>
           <span class="current">Episode {{ info.episodeNumber }}</span>
         </nav>
@@ -17,7 +17,7 @@
       } @else {
         <h1>{{ info.title }}</h1>
       }
-      <div class="meta">
+      <div class="metadata mb-3">
         @if (info.year) {
           <span>{{ info.year }}</span>
         }
@@ -98,17 +98,15 @@
     <section>
       <h2>Next Up</h2>
       @for (item of info.nextUp; track item.mediaItemId) {
-        <div class="episode">
-          <streamhog-episode-row [image]="item.imageUrl"
-                                 [title]="item.subtitle"
-                                 [overview]="item.overview ?? null"
-                                 [date]="item.releaseDate ?? null"
-                                 [duration]="item.duration"
-                                 [progress]="item.progressPercentage"
-                                 [watched]="item.watched"
-                                 [mediaLink]="'/media/' + item.mediaItemId"
-                                 [playLink]="'/video/' + item.mediaItemId"/>
-        </div>
+        <streamhog-episode-row [image]="item.imageUrl"
+                               [title]="item.subtitle"
+                               [overview]="item.overview ?? null"
+                               [date]="item.releaseDate ?? null"
+                               [duration]="item.duration"
+                               [progress]="item.progressPercentage"
+                               [watched]="item.watched"
+                               [mediaLink]="'/media/' + item.mediaItemId"
+                               [playLink]="'/video/' + item.mediaItemId"/>
       }
     </section>
   }

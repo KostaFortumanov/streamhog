@@ -268,6 +268,7 @@ export interface MediaItemDetailsResponse {
     guestStars: Array<CastResponse>;
     tvShowId?: number;
     tvShowTitle?: string;
+    seasonLabel?: string;
     seasonNumber?: number;
     episodeNumber?: number;
     nextUp: Array<MediaCardItemResponse>;
@@ -277,6 +278,44 @@ export interface RatingResponse {
     type: 'IMDB' | 'ROTTEN_TOMATOES' | 'META_CRITIC' | 'COMMUNITY';
     label: string;
     value: string;
+}
+
+export interface SeasonResponse {
+    id: number;
+    label: string;
+    number: number;
+    overview?: string;
+    imageUrl?: string;
+    unwatchedEpisodeCount: number;
+}
+
+export interface TvShowDetailsResponse {
+    id: number;
+    title: string;
+    overview?: string;
+    year?: string;
+    runtime?: string;
+    parentalRating?: string;
+    genres: Array<string>;
+    backdropUrl?: string;
+    logoUrl?: string;
+    ratings: Array<RatingResponse>;
+    nextUp?: MediaCardItemResponse;
+    remaining?: string;
+    seasons: Array<SeasonResponse>;
+    cast: Array<CastResponse>;
+}
+
+export interface SeasonDetailsResponse {
+    id: number;
+    number: number;
+    label: string;
+    overview?: string;
+    year?: string;
+    episodeCount: number;
+    tvShowId: number;
+    tvShowTitle: string;
+    episodes: Array<MediaCardItemResponse>;
 }
 
 export interface LibraryResponse {

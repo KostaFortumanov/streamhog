@@ -1,8 +1,10 @@
 package me.fortumanov.streamhog.library.domain
 
-import jakarta.persistence.*
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import org.hibernate.annotations.Immutable
-import java.time.LocalDateTime
 
 @Entity
 @Immutable
@@ -17,7 +19,4 @@ data class NextUpView(
 
     @Column(name = "media_item_id")
     val mediaItemId: Long,
-
-    @Column(name = "last_played")
-    val lastPlayed: LocalDateTime,
 )

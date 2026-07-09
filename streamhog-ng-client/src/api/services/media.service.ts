@@ -12,7 +12,7 @@ import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { BASE_PATH_STREAMHOGAPI, CLIENT_CONTEXT_TOKEN_STREAMHOGAPI } from "../tokens";
 import { HttpParamsBuilder } from "../utils/http-params-builder";
-import { RequestOptions, MediaItemDetailsResponse } from "../models";
+import { RequestOptions, MediaItemDetailsResponse, TvShowDetailsResponse, SeasonResponse, SeasonDetailsResponse } from "../models";
 
 @Injectable({ providedIn: "root" })
 export class MediaService {
@@ -30,6 +30,78 @@ export class MediaService {
     getMediaDetails(mediaItemId: number, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<MediaItemDetailsResponse>>;
     getMediaDetails(mediaItemId: number, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/media/${mediaItemId}/details`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+
+        const requestOptions: any = {
+            observe: observe as any,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        };
+
+        return this.httpClient.get(url, requestOptions);
+    }
+
+    getTvShowDetails(tvShowId: number, observe?: 'body', options?: RequestOptions<'json'>): Observable<TvShowDetailsResponse>;
+    getTvShowDetails(tvShowId: number, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<TvShowDetailsResponse>>;
+    getTvShowDetails(tvShowId: number, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<TvShowDetailsResponse>>;
+    getTvShowDetails(tvShowId: number, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/api/media/tv/${tvShowId}`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+
+        const requestOptions: any = {
+            observe: observe as any,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        };
+
+        return this.httpClient.get(url, requestOptions);
+    }
+
+    getTvShowSeasons(tvShowId: number, observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<SeasonResponse>>;
+    getTvShowSeasons(tvShowId: number, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<SeasonResponse>>>;
+    getTvShowSeasons(tvShowId: number, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<SeasonResponse>>>;
+    getTvShowSeasons(tvShowId: number, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/api/media/tv/${tvShowId}/seasons`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+
+        const requestOptions: any = {
+            observe: observe as any,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        };
+
+        return this.httpClient.get(url, requestOptions);
+    }
+
+    getSeasonDetails(tvShowId: number, seasonNumber: number, observe?: 'body', options?: RequestOptions<'json'>): Observable<SeasonDetailsResponse>;
+    getSeasonDetails(tvShowId: number, seasonNumber: number, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<SeasonDetailsResponse>>;
+    getSeasonDetails(tvShowId: number, seasonNumber: number, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<SeasonDetailsResponse>>;
+    getSeasonDetails(tvShowId: number, seasonNumber: number, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/api/media/tv/${tvShowId}/season/${seasonNumber}`;
 
         let headers: HttpHeaders;
         if (options?.headers instanceof HttpHeaders) {

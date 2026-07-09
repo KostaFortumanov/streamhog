@@ -29,4 +29,8 @@ data class Season(
     @OneToOne
     @JoinColumn(name = "image_id")
     val image: Image? = null,
-)
+) {
+
+    val label: String
+        get() = if (number == 0) "Specials" else "Season $number"
+}

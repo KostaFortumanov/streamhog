@@ -3,6 +3,7 @@ package me.fortumanov.streamhog.library.service
 import me.fortumanov.streamhog.commons.util.formatDuration
 import me.fortumanov.streamhog.commons.util.progress
 import me.fortumanov.streamhog.library.domain.*
+import me.fortumanov.streamhog.library.domain.api.CastResponse
 import me.fortumanov.streamhog.library.domain.api.MediaCardItemResponse
 import me.fortumanov.streamhog.library.domain.api.RatingResponse
 import org.springframework.stereotype.Service
@@ -70,6 +71,24 @@ class Mapper(private val imageUrlService: ImageUrlService) {
             tvShowId = tvShowId,
         )
     }
+
+    fun remaining(item: MediaItemWithWatchHistory): String? =
+        if (item.continueWatching) {
+            (item.durationMillis - item.positionMillis)
+                .takeIf { it > 0 }
+                ?.let { formatDuration(it.milliseconds) }
+        } else {
+            null
+        }
+
+    fun toCastResponse(person: Person, character: String?) = CastResponse(
+        personId = person.id,
+        name = person.name,
+        character = character,
+        imageUrl = person.image?.id?.let {
+            imageUrlService.personImageUrl(person.id, it)
+        },
+    )
 
     fun toRatingResponse(ratings: List<Rating>): List<RatingResponse> =
         ratings

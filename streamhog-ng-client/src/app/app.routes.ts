@@ -28,7 +28,7 @@ export const routes: Routes = [{
     }],
 }, {
     path: 'video/:id',
-    loadComponent: () => import('./video-library/pages/video-player/video-player').then(m => m.VideoPlayerComponent),
+    loadComponent: () => import('./video-library/pages/video-player/video-player').then(m => m.VideoPlayer),
 }, {
     path: 'login',
     canActivate: [notAuthenticatedGuard],

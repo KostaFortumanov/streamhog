@@ -95,8 +95,8 @@ svg {
 }
 
 .btn:focus-visible:not(:disabled) {
-  outline: 1px solid var(--secondary);
-  outline-offset: 2px;
+  outline: 2px solid var(--secondary);
+  outline-offset: -2px;
 }
 
 .btn:disabled {
@@ -140,8 +140,9 @@ svg {
   padding: var(--spacing-2) var(--spacing-3);
 }
 
-.form-control:focus {
-  outline: 1px solid var(--secondary);
+.form-control:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: -2px;
 }
 
 .backdrop-frame {
@@ -176,7 +177,7 @@ svg {
   gap: var(--spacing-1);
   flex-wrap: wrap;
   font-size: 0.85rem;
-  margin-bottom: var(--spacing-2);
+  margin-bottom: var(--spacing-3);
 
   a {
     color: var(--primary);
@@ -242,10 +243,6 @@ svg {
     }
   }
 
-  .image-link:focus-visible {
-    outline: 1px solid var(--secondary);
-  }
-
   .image-button:hover,
   .image-button:focus-within {
     cursor: pointer;
@@ -290,6 +287,15 @@ svg {
   border-radius: 999px;
 }
 
+.metadata {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  font-size: 0.9rem;
+  color: var(--text-subtext);
+}
+
 @media (max-width: 900px) {
   .media-card.poster {
     width: min(70vw, 130px);
@@ -317,4 +323,32 @@ streamhog-cast-card {
 
 .justify-content-between {
   justify-content: space-between;
+}
+
+.mb-0 {
+  margin-bottom: 0;
+}
+
+.mb-1 {
+  margin-bottom: var(--spacing-1);
+}
+
+.mb-2 {
+  margin-bottom: var(--spacing-2);
+}
+
+.mb-3 {
+  margin-bottom: var(--spacing-3);
+}
+
+.mb-4 {
+  margin-bottom: var(--spacing-4);
+}
+
+.mb-5 {
+  margin-bottom: var(--spacing-5);
+}
+.cdk-overlay-container,
+.cdk-overlay-popover {
+  z-index: 999 !important;
 }

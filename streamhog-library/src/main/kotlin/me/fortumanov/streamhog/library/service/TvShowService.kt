@@ -1,6 +1,9 @@
 package me.fortumanov.streamhog.library.service
 
 import me.fortumanov.streamhog.library.domain.*
+import me.fortumanov.streamhog.library.domain.api.SeasonDetailsResponse
+import me.fortumanov.streamhog.library.domain.api.SeasonResponse
+import me.fortumanov.streamhog.library.domain.api.TvShowDetailsResponse
 import me.fortumanov.streamhog.library.repository.*
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
@@ -16,11 +19,75 @@ class TvShowService(
     private val tvShowExternalRatingRepository: TvShowExternalRatingRepository,
     private val episodePersonRepository: EpisodePersonRepository,
     private val episodeExternalRatingRepository: EpisodeExternalRatingRepository,
+    private val tvShowPersonRepository: TvShowPersonRepository,
+    private val watchHistoryRepository: WatchHistoryRepository,
+    private val imageUrlService: ImageUrlService,
+    private val mapper: Mapper,
 ) {
 
     fun findTvShowById(id: Long): TvShow? = repository.findByIdOrNull(id)
 
+    fun findTvShowDetails(tvShow: TvShow, userId: Long): TvShowDetailsResponse {
+        val nextUpItem = watchHistoryRepository.findNextUpForShow(userId, tvShow.id)
+            ?: episodeRepository.findFirstInShow(tvShow.id, userId).takeIf { it?.watched == false }
+        val nextUp = nextUpItem?.let(mapper::toMediaCardItemResponse)
+        val cast = tvShowPersonRepository.findByTvShowIdOrderBySort(tvShow.id)
+            .map { mapper.toCastResponse(it.person, it.role) }
+
+        return TvShowDetailsResponse(
+            id = tvShow.id,
+            title = tvShow.title,
+            overview = tvShow.overview,
+            year = tvShow.releaseDate?.year?.toString(),
+            runtime = tvShow.runtime,
+            parentalRating = tvShow.parentalRating,
+            genres = findGenreNamesByTvShowId(tvShow.id),
+            backdropUrl = tvShow.backdrop?.id?.let { imageUrlService.tvShowImageUrl(tvShow.id, it) },
+            logoUrl = tvShow.logo?.id?.let { imageUrlService.tvShowImageUrl(tvShow.id, it) },
+            ratings = mapper.toRatingResponse(findExternalRatingsByTvShowId(tvShow.id)),
+            nextUp = nextUp,
+            remaining = nextUpItem?.let(mapper::remaining),
+            seasons = findTvShowSeasons(tvShow, userId),
+            cast = cast,
+        )
+    }
+
+    fun findTvShowSeasons(tvShow: TvShow, userId: Long): List<SeasonResponse> {
+        val unwatchedBySeason = episodeRepository.countUnwatchedBySeason(tvShow.id, userId)
+            .associate { it.seasonId to it.unwatchedCount.toInt() }
+        return seasonRepository.findByTvShowId(tvShow.id).map {
+            SeasonResponse(
+                id = it.id,
+                label = it.label,
+                number = it.number,
+                overview = it.overview,
+                imageUrl = imageUrlService.seasonImageUrl(it.id, it.image)
+                    ?: tvShow.poster?.id?.let { posterId ->
+                        imageUrlService.tvShowImageUrl(tvShow.id, posterId)
+                    },
+                unwatchedEpisodeCount = unwatchedBySeason[it.id] ?: 0,
+            )
+        }
+    }
+
     fun findSeasonById(id: Long): Season? = seasonRepository.findByIdOrNull(id)
+
+    fun findSeasonDetails(tvShow: TvShow, seasonNumber: Int, userId: Long): SeasonDetailsResponse? =
+        seasonRepository.findByTvShowIdAndNumber(tvShow.id, seasonNumber)?.let { season ->
+            val episodes = episodeRepository.findAllInSeason(season.id, userId)
+                .map(mapper::toMediaCardItemResponse)
+            SeasonDetailsResponse(
+                id = season.id,
+                number = season.number,
+                label = season.label,
+                overview = season.overview,
+                year = season.releaseDate?.year?.toString(),
+                episodeCount = episodes.size,
+                tvShowId = tvShow.id,
+                tvShowTitle = tvShow.title,
+                episodes = episodes,
+            )
+        }
 
     fun findEpisodeById(id: Long): Episode? = episodeRepository.findByIdOrNull(id)
 

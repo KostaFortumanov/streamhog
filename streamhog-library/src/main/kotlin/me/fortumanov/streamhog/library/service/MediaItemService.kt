@@ -6,7 +6,6 @@ import me.fortumanov.streamhog.commons.util.map
 import me.fortumanov.streamhog.commons.util.progress
 import me.fortumanov.streamhog.commons.util.toLocalDateTime
 import me.fortumanov.streamhog.library.domain.*
-import me.fortumanov.streamhog.library.domain.api.CastResponse
 import me.fortumanov.streamhog.library.domain.api.MediaItemDetailsResponse
 import me.fortumanov.streamhog.library.domain.api.VideoMediaItemInfoResponse
 import me.fortumanov.streamhog.library.domain.ffprobe.MediaChapter
@@ -124,7 +123,7 @@ class MediaItemService(
             val backdropUrl = movie.backdrop?.id?.let { imageUrlService.movieImageUrl(movie.id, it) }
             val logoUrl = movie.logo?.id?.let { imageUrlService.movieImageUrl(movie.id, it) }
             val ratings = mapper.toRatingResponse(movieService.findExternalRatingsByMovieId(movie.id))
-            val cast = movieService.findMoviePeopleByMovieId(movie.id).map { toCastResponse(it.person, it.role) }
+            val cast = movieService.findMoviePeopleByMovieId(movie.id).map { mapper.toCastResponse(it.person, it.role) }
 
             MediaItemDetailsResponse(
                 mediaItemId = mediaItem.id,
@@ -139,7 +138,7 @@ class MediaItemService(
                 ),
                 remaining = remaining(mediaItem, watchHistory),
                 parentalRating = movie.parentalRating,
-                year = movie.releaseDate?.year.toString(),
+                year = movie.releaseDate?.year?.toString(),
                 genres = movieService.findGenreNamesByMovieId(movie.id),
                 backdropUrl = backdropUrl,
                 logoUrl = logoUrl,
@@ -160,7 +159,7 @@ class MediaItemService(
             val ratings = mapper.toRatingResponse(tvShowService.findExternalRatingsByEpisodeId(episode.id))
             val [mainCast, guestStars] = tvShowService.findEpisodePeopleByEpisodeId(episode.id)
                 .partition { it.episodePersonType == EpisodePersonType.MAIN_CAST }
-                .map { toCastResponse(it.person, it.role) }
+                .map { mapper.toCastResponse(it.person, it.role) }
             val nextUp = tvShowService.findInSeasonAfterEpisode(episode.season.id, episode.number)
                 .map(mapper::toMediaCardItemResponse)
 
@@ -177,7 +176,7 @@ class MediaItemService(
                 ),
                 remaining = remaining(mediaItem, watchHistory),
                 parentalRating = tvShow.parentalRating,
-                year = episode.releaseDate?.year.toString(),
+                year = episode.releaseDate?.year?.toString(),
                 genres = tvShowService.findGenreNamesByTvShowId(tvShow.id),
                 backdropUrl = backdropUrl,
                 logoUrl = logoUrl,
@@ -187,6 +186,7 @@ class MediaItemService(
                 guestStars = guestStars,
                 tvShowId = tvShow.id,
                 tvShowTitle = tvShow.title,
+                seasonLabel = episode.season.label,
                 seasonNumber = episode.season.number,
                 episodeNumber = episode.number,
                 nextUp = nextUp,
@@ -238,18 +238,6 @@ class MediaItemService(
         null -> stream.channelLayout
         else -> null
     }
-
-    private fun toCastResponse(
-        person: Person,
-        role: String?,
-    ) = CastResponse(
-        personId = person.id,
-        name = person.name,
-        character = role,
-        imageUrl = person.image?.id?.let {
-            imageUrlService.personImageUrl(person.id, it)
-        }
-    )
 
     private fun toMediaItemStream(mediaStream: MediaStream, mediaItem: MediaItem): MediaItemStream =
         with(mediaStream) {

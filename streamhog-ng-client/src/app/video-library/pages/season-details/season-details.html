@@ -1,1 +1,39 @@
-<p>season-details works!</p>
+@if (seasonDetails.value(); as details) {
+  <nav class="breadcrumbs">
+    <a [routerLink]="['/tv_show', details.tvShowId]">{{ details.tvShowTitle }}</a>
+    <svg lucideChevronRight></svg>
+    <span class="current">{{ details.label }}</span>
+  </nav>
+
+  <div class="season-header">
+    @if (seasons.value(); as list) {
+      <div class="season-picker">
+        <streamhog-select [options]="list"
+                          bindLabel="label"
+                          [value]="selectedSeason()"
+                          (change)="onSeasonChange($event)"/>
+      </div>
+    }
+    <div class="metadata">
+      @if (details.year) {
+        <span>{{ details.year }}</span>
+      }
+      <span>{{ details.episodeCount }} episodes</span>
+    </div>
+  </div>
+
+  @if (details.overview) {
+    <p class="mb-3">{{ details.overview }}</p>
+  }
+  @for (episode of details.episodes; track episode.mediaItemId) {
+    <streamhog-episode-row [image]="episode.imageUrl"
+                           [title]="episode.subtitle"
+                           [overview]="episode.overview ?? null"
+                           [date]="episode.releaseDate ?? null"
+                           [duration]="episode.duration"
+                           [progress]="episode.progressPercentage"
+                           [watched]="episode.watched"
+                           [mediaLink]="'/media/' + episode.mediaItemId"
+                           [playLink]="'/video/' + episode.mediaItemId"/>
+  }
+}
