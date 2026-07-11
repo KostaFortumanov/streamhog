@@ -7,7 +7,7 @@
                       [isOpen]="sidebarOpen() || sidebarMobileOpen()"
                       (toggle)="toggleSidebar()"
                       (closeMobile)="sidebarMobileOpen.set(false)"/>
-  <main cdkScrollable>
+  <main cdkScrollable restoreScroll>
     <router-outlet/>
   </main>
 </div>

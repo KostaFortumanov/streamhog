@@ -11,11 +11,13 @@ import { CastCard } from '../../../shared/cast-card/cast-card';
 import { EpisodeRow } from '../../../shared/episode-row/episode-row';
 import { ItemCard } from '../../../shared/thumbnail/item-card';
 import { Ratings } from '../../../shared/ratings/ratings';
+import { QuicklinkDirective } from 'ngx-quicklink';
 
 @Component({
     selector: 'streamhog-tv-show-details',
     imports: [
         RouterLink,
+        QuicklinkDirective,
         LucidePlay,
         LucideCheck,
         LucideEllipsisVertical,

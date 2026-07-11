@@ -10,11 +10,13 @@ import { CastCard } from '../../../shared/cast-card/cast-card';
 import { EpisodeRow } from '../../../shared/episode-row/episode-row';
 import { NgOptimizedImage } from '@angular/common';
 import { Ratings } from '../../../shared/ratings/ratings';
+import { QuicklinkDirective } from 'ngx-quicklink';
 
 @Component({
     selector: 'streamhog-media-details',
     imports: [
         RouterLink,
+        QuicklinkDirective,
         LucidePlay,
         LucideCheck,
         LucideEllipsisVertical,

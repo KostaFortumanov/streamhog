@@ -2,6 +2,7 @@ import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ItemCard } from '../thumbnail/item-card';
 import { DateFormatPipe } from '../pipes/date-format-pipe';
+import { QuicklinkDirective } from 'ngx-quicklink';
 
 @Component({
     selector: 'streamhog-episode-row',
@@ -9,6 +10,7 @@ import { DateFormatPipe } from '../pipes/date-format-pipe';
         ItemCard,
         DateFormatPipe,
         RouterLink,
+        QuicklinkDirective,
     ],
     templateUrl: './episode-row.html',
     styleUrl: './episode-row.scss',

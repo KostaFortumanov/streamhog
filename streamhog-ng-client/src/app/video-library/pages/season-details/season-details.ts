@@ -6,10 +6,17 @@ import { LucideChevronRight } from '@lucide/angular';
 import { MediaService, SeasonResponse } from '../../../../api';
 import { Select } from '../../../shared/select/select';
 import { EpisodeRow } from '../../../shared/episode-row/episode-row';
+import { QuicklinkDirective } from 'ngx-quicklink';
 
 @Component({
     selector: 'streamhog-season-details',
-    imports: [Select, RouterLink, LucideChevronRight, EpisodeRow],
+    imports: [
+        Select,
+        RouterLink,
+        QuicklinkDirective,
+        LucideChevronRight,
+        EpisodeRow,
+    ],
     templateUrl: './season-details.html',
     styleUrl: './season-details.scss',
 })

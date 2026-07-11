@@ -1,8 +1,10 @@
 .container {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   padding: var(--spacing-2);
   background-color: var(--bg-secondary);
+  flex-wrap: wrap;
 }
 
 @media (min-width: 900px) {

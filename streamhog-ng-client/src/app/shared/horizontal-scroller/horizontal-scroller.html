@@ -12,6 +12,6 @@
   }
 </div>
 
-<div #scroller class="scroller" (scrollend)="updateScrollState()">
+<div #scroller restoreScroll class="scroller" (scrollend)="updateScrollState()">
   <ng-content/>
 </div>

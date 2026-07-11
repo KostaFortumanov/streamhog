@@ -1,11 +1,13 @@
 import { AfterViewInit, Component, ElementRef, input, OnDestroy, signal, viewChild } from '@angular/core';
 import { LucideArrowLeft, LucideArrowRight } from '@lucide/angular';
+import { RestoreScrollDirective } from '../directives/restore-scroll.directive';
 
 @Component({
     selector: 'streamhog-horizontal-scroller',
     imports: [
         LucideArrowLeft,
         LucideArrowRight,
+        RestoreScrollDirective,
     ],
     templateUrl: './horizontal-scroller.html',
     styleUrl: './horizontal-scroller.scss',

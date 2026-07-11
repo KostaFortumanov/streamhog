@@ -2,12 +2,14 @@ import { Component, computed, input } from '@angular/core';
 import { LowerCasePipe, NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LucideCheck, LucideEllipsisVertical, LucidePlay } from '@lucide/angular';
+import { QuicklinkDirective } from 'ngx-quicklink';
 
 @Component({
     selector: 'streamhog-item-card',
     imports: [
         NgOptimizedImage,
         RouterLink,
+        QuicklinkDirective,
         LucidePlay,
         LucideCheck,
         LucideEllipsisVertical,

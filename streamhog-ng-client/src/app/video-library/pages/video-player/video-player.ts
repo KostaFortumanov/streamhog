@@ -30,6 +30,8 @@ import {
 import { Loading } from '../../../shared/loading/loading';
 import { RangeInput } from '../../components/range-input/range-input';
 import { format } from 'date-fns';
+import { QuicklinkDirective } from 'ngx-quicklink';
+import { Location } from '@angular/common';
 
 @Component({
     selector: 'video-player',
@@ -51,11 +53,13 @@ import { format } from 'date-fns';
         LucideVolumeOff,
         LucidePlay,
         RouterLink,
+        QuicklinkDirective,
     ],
 })
 export class VideoPlayer implements OnInit, OnDestroy {
     route = inject(ActivatedRoute);
     router = inject(Router);
+    location = inject(Location);
     toastService = inject(ToastService);
     videoService = inject(VideoService);
 
@@ -220,8 +224,7 @@ export class VideoPlayer implements OnInit, OnDestroy {
     }
 
     onBack() {
-        // TODO
-        this.router.navigate(['/']).then();
+        this.location.back();
     }
 
     subtitles() {

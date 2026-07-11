@@ -9,7 +9,6 @@ import { Toasts } from './layout/toasts/toasts';
         <streamhog-toasts/>
         <router-outlet/>
     `,
-    styleUrl: './app.scss',
 })
 export class App {
 }

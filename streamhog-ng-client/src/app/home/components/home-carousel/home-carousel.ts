@@ -7,11 +7,13 @@ import { LibraryItemResponse } from '../../../../api';
 import { Backdrop } from '../../../shared/backdrop/backdrop';
 import { NgOptimizedImage } from '@angular/common';
 import { Ratings } from '../../../shared/ratings/ratings';
+import { QuicklinkDirective } from 'ngx-quicklink';
 
 @Component({
     selector: 'streamhog-home-carousel',
     imports: [
         RouterLink,
+        QuicklinkDirective,
         LucidePlay,
         Backdrop,
         NgOptimizedImage,

@@ -11,10 +11,11 @@ import {
     LucideSkull,
     LucideTv,
 } from '@lucide/angular';
-import { PeopleService, PersonCreditResponse } from '../../../../api';
+import { PeopleService } from '../../../../api';
 import { HorizontalScroller } from '../../../shared/horizontal-scroller/horizontal-scroller';
 import { ItemCard } from '../../../shared/thumbnail/item-card';
 import { DateFormatPipe } from '../../../shared/pipes/date-format-pipe';
+import { QuicklinkDirective } from 'ngx-quicklink';
 
 @Component({
     selector: 'streamhog-person-details',
@@ -25,6 +26,7 @@ import { DateFormatPipe } from '../../../shared/pipes/date-format-pipe';
         HorizontalScroller,
         ItemCard,
         RouterLink,
+        QuicklinkDirective,
         LucideChevronRight,
         LucideClapperboard,
         LucideTv,
@@ -62,13 +64,6 @@ export class PersonDetails {
             return null;
         }
     });
-
-    episodeCountLabel(credit: PersonCreditResponse): string | null {
-        if (!credit.count) {
-            return null;
-        }
-        return credit.count === 1 ? '1 episode' : `${credit.count} episodes`;
-    }
 
     protected readonly placeholder = 'person-placeholder.svg';
 }
