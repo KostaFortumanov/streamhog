@@ -84,6 +84,7 @@ create table movies
 (
     id                 bigint auto_increment primary key,
     title              text   not null,
+    sort_title         text   not null,
     original_title     text,
     overview           text,
     parental_rating    text,
@@ -102,6 +103,7 @@ create table tv_shows
 (
     id                 bigint auto_increment primary key,
     title              text not null,
+    sort_title         text not null,
     original_title     text,
     overview           text,
     parental_rating    text,

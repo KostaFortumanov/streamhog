@@ -22,7 +22,7 @@ interface LibraryRepository : JpaRepository<Library, Long> {
     @Query(
         """select v from LibraryItemView v
         where v.userId = :userId and v.libraryId = :libraryId
-        order by v.title
+        order by v.sortTitle
     """
     )
     fun findLibraryItems(libraryId: Long, userId: Long): List<LibraryItemView>

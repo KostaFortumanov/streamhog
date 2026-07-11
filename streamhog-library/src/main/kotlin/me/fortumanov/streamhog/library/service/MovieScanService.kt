@@ -14,7 +14,7 @@ class MovieScanService(
     private val movieService: MovieService,
     private val movieMetadataService: MovieMetadataService,
     private val videoMetadataProviders: List<VideoMetadataProvider>,
-    private val filenameParser: FilenameParser,
+    private val nameParser: NameParser,
     private val mediaItemService: MediaItemService,
     private val eventPublisher: ApplicationEventPublisher,
 ) {
@@ -23,16 +23,18 @@ class MovieScanService(
     fun scanMovie(moviePath: Path, library: Library) {
         val mediaItem = mediaItemService.scanAndSaveMediaItem(moviePath, library)
         if (mediaItem != null) {
-            val parsed = filenameParser.parseNameAndYear(moviePath, library.paths)
+            val (title, year) = nameParser.parseNameAndYear(moviePath, library.paths)
             val externalMovie = videoMetadataProviders.firstNotNullOfOrNull { provider ->
-                provider.identifyMovie(title = parsed.title, year = parsed.year, externalIds = emptyMap())
+                provider.identifyMovie(title = title, year = year, externalIds = emptyMap())
             }
 
+            val movieTitle = externalMovie?.title ?: title
             movieService.saveMovie(
                 Movie(
                     id = 0L,
-                    title = externalMovie?.title ?: parsed.title,
+                    title = movieTitle,
                     originalTitle = externalMovie?.originalTitle,
+                    sortTitle = nameParser.cleanSortName(movieTitle),
                     overview = externalMovie?.overview,
                     releaseDate = externalMovie?.releaseDate,
                     parentalRating = externalMovie?.parentalRating,

@@ -17,23 +17,25 @@ class TvShowScanService(
     private val tvShowService: TvShowService,
     private val tvShowMetadataService: TvShowMetadataService,
     private val videoMetadataProviders: List<VideoMetadataProvider>,
-    private val filenameParser: FilenameParser,
+    private val nameParser: NameParser,
     private val mediaItemService: MediaItemService,
     private val eventPublisher: ApplicationEventPublisher,
 ) {
 
     @Transactional
     fun scanTvShow(tvShowPath: Path, library: Library): TvShow = tvShowService.findTvShowByPath(tvShowPath) ?: run {
-        val (title, year) = filenameParser.parseNameAndYear(tvShowPath, library.paths)
+        val (title, year) = nameParser.parseNameAndYear(tvShowPath, library.paths)
 
         val externalTvShow = videoMetadataProviders.firstNotNullOfOrNull { provider ->
             provider.identifyTvShow(title = title, year = year, externalIds = emptyMap())
         }
 
+        val tvShowTitle = externalTvShow?.title ?: title
         tvShowService.saveTvShow(
             TvShow(
                 id = 0L,
-                title = externalTvShow?.title ?: title,
+                title = tvShowTitle,
+                sortTitle = nameParser.cleanSortName(tvShowTitle),
                 originalTitle = externalTvShow?.originalTitle,
                 overview = externalTvShow?.overview,
                 parentalRating = externalTvShow?.parentalRating,
@@ -96,7 +98,7 @@ class TvShowScanService(
     }
 
     fun parseEpisodesNumbering(tvShowPath: Path, episodePaths: List<Path>): Map<Path, ParsedEpisodeNumbering> =
-        episodePaths.associateWith { filenameParser.parseSeasonAndEpisode(tvShowPath, it) }
+        episodePaths.associateWith { nameParser.parseSeasonAndEpisode(tvShowPath, it) }
 
     private fun scanSeason(tvShow: TvShow, seasonNumber: Int): Season {
         val externalSeason = videoMetadataProviders.firstNotNullOfOrNull { provider ->

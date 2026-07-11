@@ -30,6 +30,9 @@ data class LibraryItemView(
     @Column(name = "title")
     val title: String,
 
+    @Column(name = "sort_title")
+    val sortTitle: String,
+
     @Column(name = "release_date")
     val releaseDate: LocalDate?,
 

@@ -6,4 +6,5 @@ values (1, '076cbcaff10186062cf9166805a6e991361c4549744464a14a35d4e4065bf4c3', '
 
 insert into libraries (title, type, slug, sort, paths, date_created)
 values ('Tv Shows', 'TV_SHOWS', 'tv_shows', 0, array ['/media/windows/Series'], now()),
-    ('Movies', 'MOVIES', 'movies', 1, array ['/media/windows/Movies'], now());
+       ('Movies', 'MOVIES', 'movies', 1, array ['/media/windows/Movies'], now()),
+       ('Animation', 'TV_SHOWS', 'animation', 2, array ['/media/windows/Animation'], now());

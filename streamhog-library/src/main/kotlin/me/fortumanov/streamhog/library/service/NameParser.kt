@@ -4,12 +4,13 @@ import me.fortumanov.streamhog.library.domain.ParsedEpisodeNumbering
 import me.fortumanov.streamhog.library.domain.ParsedFileName
 import org.springframework.stereotype.Service
 import java.nio.file.Path
+import java.text.Normalizer
 import kotlin.io.path.name
 import kotlin.io.path.nameWithoutExtension
 import kotlin.io.path.relativeTo
 
 @Service
-class FilenameParser {
+class NameParser {
 
     val movieRegex = listOf(
         // Movie Name (year)
@@ -57,5 +58,24 @@ class FilenameParser {
             season = episodeAndSeason?.get(1)?.toIntOrNull() ?: season ?: 0,
             episode = episodeAndSeason?.get(2)?.toIntOrNull() ?: episode ?: 0,
         )
+    }
+
+    fun cleanSortName(name: String): String {
+        val strippedDiacritics = Normalizer.normalize(name, Normalizer.Form.NFD)
+            .replace(Regex("\\p{Mn}+"), "")
+            .lowercase()
+
+        val removedNonAlphaNumeric = strippedDiacritics.replace("&", " and ")
+            .replace(Regex("[^a-z0-9]+"), " ")
+
+        val trimmed = removedNonAlphaNumeric.trim()
+
+        val paddedLeadingNumber = trimmed.replace(Regex("""^\d+""")) { it.value.padStart(10, '0') }
+
+        val leadingArticleToRemove = setOf("a ", "an ", "the ").firstOrNull { paddedLeadingNumber.startsWith(it) }
+
+        return leadingArticleToRemove?.let {
+            paddedLeadingNumber.removePrefix(it)
+        } ?: paddedLeadingNumber
     }
 }
