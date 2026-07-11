@@ -160,8 +160,11 @@ class MediaItemService(
             val [mainCast, guestStars] = tvShowService.findEpisodePeopleByEpisodeId(episode.id)
                 .partition { it.episodePersonType == EpisodePersonType.MAIN_CAST }
                 .map { mapper.toCastResponse(it.person, it.role) }
-            val nextUp = tvShowService.findInSeasonAfterEpisode(episode.season.id, episode.number)
-                .map(mapper::toMediaCardItemResponse)
+            val nextUp = tvShowService.findInSeasonAfterEpisode(
+                seasonId = episode.season.id,
+                episodeNumber = episode.number,
+                userId = user.id,
+            ).map(mapper::toMediaCardItemResponse)
 
             MediaItemDetailsResponse(
                 mediaItemId = mediaItem.id,

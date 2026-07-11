@@ -93,8 +93,8 @@ class TvShowService(
 
     fun findEpisodeByMediaItemId(mediaItem: Long): Episode? = episodeRepository.findByMediaItemId(mediaItem)
 
-    fun findInSeasonAfterEpisode(seasonId: Long, episodeNumber: Int): List<MediaItemWithWatchHistory> =
-        episodeRepository.findInSeasonAfterEpisode(seasonId, episodeNumber)
+    fun findInSeasonAfterEpisode(seasonId: Long, episodeNumber: Int, userId: Long): List<MediaItemWithWatchHistory> =
+        episodeRepository.findInSeasonAfterEpisode(seasonId, episodeNumber, userId)
 
     fun findTvShowByPath(path: Path): TvShow? = repository.findByPath(path.absolutePathString())
 

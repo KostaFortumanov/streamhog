@@ -61,12 +61,12 @@ interface EpisodeRepository : JpaRepository<Episode, Long> {
             e.image.id,
             e.title
         ) from Episode e
-            left join WatchHistory wh on e.mediaItem.id = wh.mediaItem.id
+            left join WatchHistory wh on e.mediaItem.id = wh.mediaItem.id and wh.user.id = :userId
             where e.season.id = :seasonId and e.number > :episodeNumber
             order by e.number
             """
     )
-    fun findInSeasonAfterEpisode(seasonId: Long, episodeNumber: Int): List<MediaItemWithWatchHistory>
+    fun findInSeasonAfterEpisode(seasonId: Long, episodeNumber: Int, userId: Long): List<MediaItemWithWatchHistory>
 
     @Query(
         """select new me.fortumanov.streamhog.library.domain.MediaItemWithWatchHistory(
