@@ -186,14 +186,16 @@ create table tv_show_keywords
 
 create table people
 (
-    id           bigint auto_increment primary key,
-    name         varchar_ignorecase not null unique,
-    overview     text,
-    birthday     date,
-    deathday     date,
-    birthplace   text,
-    image_id     bigint references images (id),
-    external_ids clob               not null default '{}'
+    id                 bigint auto_increment primary key,
+    name               varchar_ignorecase not null unique,
+    external_ids       clob               not null default '{}',
+    overview           text,
+    birthday           date,
+    deathday           date,
+    birthplace         text,
+    image_id           bigint references images (id),
+    has_external_data  boolean            not null default false,
+    date_last_modified timestamp without time zone
 );
 
 create table movie_people

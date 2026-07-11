@@ -37,6 +37,16 @@ class LibraryService(
     fun findLibraryItems(library: Library, user: StreamhogUser): List<LibraryItemResponse> =
         repository.findLibraryItems(library.id, user.id).map(::mapToLibraryItemResponse)
 
+    fun findLibraryItemsByTypeAndIds(
+        type: LibraryType,
+        ids: Collection<Long>,
+        userId: Long,
+    ): List<LibraryItemResponse> = repository.findLibraryItemsByTypeAndIdsOrderByReleaseDate(
+        type = type,
+        ids = ids,
+        userId = userId
+    ).map(::mapToLibraryItemResponse)
+
     fun findRecentlyAdded(user: StreamhogUser): List<RecentlyAddedSectionResponse> =
         repository.findAll().map { library ->
             RecentlyAddedSectionResponse(
@@ -51,7 +61,7 @@ class LibraryService(
     fun updateThumbnailAndDateRefreshed(library: Library) {
         // TODO config days
         val shouldUpdateImage = library.image == null
-            || library.dateLastRefreshed?.isBefore(LocalDateTime.now().minusDays(7)) ?: true
+                || library.dateLastRefreshed?.isBefore(LocalDateTime.now().minusDays(7)) ?: true
 
         val image = if (shouldUpdateImage) {
             when (library.type) {

@@ -242,6 +242,56 @@ export interface MediaStream {
     title?: string;
 }
 
+export interface LibraryItemResponse {
+    id: number;
+    title: string;
+    libraryType: 'MOVIES' | 'TV_SHOWS';
+    year?: string;
+    posterUrl?: string;
+    backdropUrl?: string;
+    logoUrl?: string;
+    playMediaItemId?: number;
+    remainingItems?: number;
+    formattedDuration: string;
+    progressPercentage: number;
+    watched: boolean;
+    ratings: Array<RatingResponse>;
+}
+
+export interface PersonCreditResponse {
+    id: number;
+    title: string;
+    libraryType: 'MOVIES' | 'TV_SHOWS';
+    year?: string;
+    role: string;
+    count: number;
+}
+
+export interface PersonDetailsResponse {
+    id: number;
+    name: string;
+    overview?: string;
+    birthday?: string;
+    deathday?: string;
+    birthplace?: string;
+    imageUrl?: string;
+    movies: Array<PersonLibraryItemResponse>;
+    tvShows: Array<PersonLibraryItemResponse>;
+    credits: Array<PersonCreditResponse>;
+    age?: number;
+}
+
+export interface PersonLibraryItemResponse {
+    libraryItem: LibraryItemResponse;
+    role: string;
+}
+
+export interface RatingResponse {
+    type: 'IMDB' | 'ROTTEN_TOMATOES' | 'META_CRITIC' | 'COMMUNITY';
+    label: string;
+    value: string;
+}
+
 export interface CastResponse {
     personId: number;
     name: string;
@@ -272,12 +322,6 @@ export interface MediaItemDetailsResponse {
     seasonNumber?: number;
     episodeNumber?: number;
     nextUp: Array<MediaCardItemResponse>;
-}
-
-export interface RatingResponse {
-    type: 'IMDB' | 'ROTTEN_TOMATOES' | 'META_CRITIC' | 'COMMUNITY';
-    label: string;
-    value: string;
 }
 
 export interface SeasonResponse {
@@ -324,22 +368,6 @@ export interface LibraryResponse {
     slug: string;
     type: 'MOVIES' | 'TV_SHOWS';
     imageUrl?: string;
-}
-
-export interface LibraryItemResponse {
-    id: number;
-    title: string;
-    libraryType: 'MOVIES' | 'TV_SHOWS';
-    year?: string;
-    posterUrl?: string;
-    backdropUrl?: string;
-    logoUrl?: string;
-    playMediaItemId?: number;
-    remainingItems?: number;
-    formattedDuration: string;
-    progressPercentage: number;
-    watched: boolean;
-    ratings: Array<RatingResponse>;
 }
 
 export interface RecentlyAddedSectionResponse {

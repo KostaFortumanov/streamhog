@@ -27,7 +27,7 @@
               Play
             </a>
             <a class="btn btn-secondary"
-               [routerLink]="item.libraryType != 'TV_SHOWS' ? ['/tv_show', item.id] : ['/media', item.playMediaItemId]">
+               [routerLink]="item.libraryType == 'TV_SHOWS' ? ['/tv_show', item.id] : ['/media', item.playMediaItemId]">
               View
             </a>
           </div>

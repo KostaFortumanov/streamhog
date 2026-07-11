@@ -131,6 +131,15 @@ svg {
   transform: translateY(0);
 }
 
+.btn-link {
+  padding: 0;
+  color: var(--primary);
+}
+
+.btn-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
 .form-control {
   width: 100%;
   border: 2px solid var(--border-color);
@@ -164,6 +173,10 @@ svg {
     object-fit: contain;
     object-position: left bottom;
   }
+}
+
+.text-subtext {
+  color: var(--text-subtext);
 }
 
 .text-small-muted {
@@ -348,6 +361,7 @@ streamhog-cast-card {
 .mb-5 {
   margin-bottom: var(--spacing-5);
 }
+
 .cdk-overlay-container,
 .cdk-overlay-popover {
   z-index: 999 !important;

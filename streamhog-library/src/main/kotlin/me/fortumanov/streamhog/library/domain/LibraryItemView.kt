@@ -9,14 +9,17 @@ import java.time.LocalDateTime
 @Entity
 @Immutable
 @Table(name = "v_library_item")
+@IdClass(LibraryItemViewId::class)
 data class LibraryItemView(
     @Id
     @Column(name = "id")
     val id: Long,
 
+    @Id
     @Column(name = "user_id")
     val userId: Long,
 
+    @Id
     @Column(name = "library_type")
     @Enumerated(EnumType.STRING)
     val libraryType: LibraryType,
@@ -63,4 +66,11 @@ data class LibraryItemView(
     @Column(name = "ratings")
     @Convert(converter = ExternalRatingsConverter::class)
     val ratings: ExternalRatings,
+)
+
+@Suppress("unused")
+class LibraryItemViewId(
+    val userId: Long = 0,
+    val libraryType: LibraryType? = null,
+    val id: Long = 0,
 )

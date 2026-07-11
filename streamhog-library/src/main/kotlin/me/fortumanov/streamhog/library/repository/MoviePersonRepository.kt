@@ -8,4 +8,6 @@ import org.springframework.stereotype.Repository
 interface MoviePersonRepository : JpaRepository<MoviePerson, Long> {
 
     fun findByMovieId(movieId: Long): List<MoviePerson>
+
+    fun findByPersonId(personId: Long): List<MoviePerson>
 }

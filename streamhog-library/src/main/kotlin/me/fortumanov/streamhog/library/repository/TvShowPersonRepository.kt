@@ -8,4 +8,6 @@ import org.springframework.stereotype.Repository
 interface TvShowPersonRepository : JpaRepository<TvShowPerson, Long> {
 
     fun findByTvShowIdOrderBySort(tvShowId: Long): List<TvShowPerson>
+
+    fun findByPersonId(personId: Long): List<TvShowPerson>
 }

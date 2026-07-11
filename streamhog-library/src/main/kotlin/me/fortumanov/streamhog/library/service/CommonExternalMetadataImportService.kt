@@ -4,7 +4,6 @@ import me.fortumanov.streamhog.library.domain.Genre
 import me.fortumanov.streamhog.library.domain.Keyword
 import me.fortumanov.streamhog.library.domain.Person
 import me.fortumanov.streamhog.library.domain.external.ExternalPerson
-import me.fortumanov.streamhog.library.domain.external.ExternalPersonDetails
 import me.fortumanov.streamhog.library.event.PeopleSavedEvent
 import me.fortumanov.streamhog.library.repository.GenreRepository
 import me.fortumanov.streamhog.library.repository.KeywordRepository
@@ -12,6 +11,7 @@ import me.fortumanov.streamhog.library.repository.PersonRepository
 import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
+import java.time.LocalDateTime
 
 @Service
 class CommonExternalMetadataImportService(
@@ -47,24 +47,10 @@ class CommonExternalMetadataImportService(
     fun findOrCreatePeople(externalPeople: List<ExternalPerson>): List<Pair<ExternalPerson, Person>> {
         val existing = personRepository.findAllByNameIn(externalPeople.map { it.name })
         val newPeople = personRepository.saveAll(
-            externalPeople.filter { person ->
-                existing.none { it.name.equals(person.name, ignoreCase = true) }
-            }.distinctBy { it.name }.map {
-                val externalPersonDetails: ExternalPersonDetails? = null
-                // TODO fetch on demand?
-//                videoMetadataProviders.firstNotNullOfOrNull { provider ->
-//                    provider.findPersonDetails(it.externalIds)
-//                }
-                Person(
-                    id = 0L,
-                    name = it.name,
-                    overview = externalPersonDetails?.overview,
-                    birthday = externalPersonDetails?.birthday,
-                    deathday = externalPersonDetails?.deathday,
-                    birthplace = externalPersonDetails?.birthplace,
-                    externalIds = externalPersonDetails?.externalIds ?: emptyMap(),
-                )
-            }
+            externalPeople
+                .filter { person -> existing.none { it.name.equals(person.name, ignoreCase = true) } }
+                .distinctBy { it.name }
+                .map { Person(id = 0L, name = it.name, externalIds = it.externalIds) }
         ).also {
             eventPublisher.publishEvent(PeopleSavedEvent(it, externalPeople))
         }
@@ -73,5 +59,22 @@ class CommonExternalMetadataImportService(
         return externalPeople.mapNotNull { externalPerson ->
             peopleByName[externalPerson.name]?.let { externalPerson to it }
         }
+    }
+
+    fun fetchExternalPersonDetailsIfMissing(person: Person): Person = if (person.hasExternalData) {
+        person
+    } else {
+        videoMetadataProviders.firstNotNullOfOrNull { it.findPersonDetails(person.externalIds) }?.let {
+            personRepository.save(
+                person.copy(
+                    overview = it.overview,
+                    birthday = it.birthday,
+                    deathday = it.deathday,
+                    birthplace = it.birthplace,
+                    hasExternalData = true,
+                    dateLastModified = LocalDateTime.now(),
+                )
+            )
+        } ?: person
     }
 }

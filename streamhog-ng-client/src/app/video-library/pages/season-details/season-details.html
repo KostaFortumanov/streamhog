@@ -23,7 +23,7 @@
   </div>
 
   @if (details.overview) {
-    <p class="mb-3">{{ details.overview }}</p>
+    <p class="text-subtext mb-3">{{ details.overview }}</p>
   }
   @for (episode of details.episodes; track episode.mediaItemId) {
     <streamhog-episode-row [image]="episode.imageUrl"

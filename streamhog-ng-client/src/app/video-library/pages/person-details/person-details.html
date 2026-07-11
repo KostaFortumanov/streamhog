@@ -1,1 +1,117 @@
-<p>person-details works!</p>
+@if (person.value(); as info) {
+  <header class="person-header">
+    <div class="portrait">
+      <img [ngSrc]="info.imageUrl ?? placeholder" fill [alt]="info.name">
+    </div>
+    <div class="identity">
+      <h1>{{ info.name }}</h1>
+      <div class="metadata">
+        @if (info.birthday) {
+          <span>
+            <svg lucideCake></svg>
+            {{ info.birthday | dateFormat:'PPP' }}
+            @if (info.deathday) {
+              - {{ info.deathday | dateFormat:'PPP' }}
+            }
+            @if (info.age != null) {
+              ({{ info.age }})
+            }
+          </span>
+        } @else if (info.deathday) {
+          <span>
+            <svg lucideSkull></svg>
+            Died {{ info.deathday | dateFormat:'PPP' }}
+          </span>
+        }
+        @if (info.birthplace) {
+          <span>
+            <svg lucideMapPin></svg>
+            {{ info.birthplace }}
+          </span>
+        }
+      </div>
+      @if (info.credits.length) {
+        <p class="text-small-muted">{{ info.credits.length }} credits</p>
+      }
+    </div>
+  </header>
+
+  @if (info.overview) {
+    <section>
+      <h2>Overview</h2>
+      <p class="text-subtext">{{ overview() }}</p>
+      @if (shouldTruncateOverview()) {
+        <button class="btn btn-link" (click)="overviewExpanded.set(!overviewExpanded())">
+          {{ overviewExpanded() ? 'Show less' : 'Read more' }}
+        </button>
+      }
+    </section>
+  }
+
+  @if (info.movies.length) {
+    <streamhog-horizontal-scroller header="Movies">
+      @for (movie of info.movies; track movie.libraryItem.id) {
+        <streamhog-item-card imageType="POSTER"
+                             [watched]="movie.libraryItem.watched"
+                             [progress]="movie.libraryItem.progressPercentage"
+                             [image]="movie.libraryItem.posterUrl"
+                             [text]="movie.libraryItem.title"
+                             [subText]="movie.role ?? null"
+                             [imageLink]="'/media/' + movie.libraryItem.playMediaItemId"
+                             [titleLink]="'/media/' + movie.libraryItem.playMediaItemId"
+                             [playLink]="'/video/' + movie.libraryItem.playMediaItemId"/>
+      }
+    </streamhog-horizontal-scroller>
+  }
+
+  @if (info.tvShows.length) {
+    <streamhog-horizontal-scroller header="TV Shows">
+      @for (tvShow of info.tvShows; track tvShow.libraryItem.id) {
+        <streamhog-item-card imageType="POSTER"
+                             [numItems]="tvShow.libraryItem.remainingItems || 0"
+                             [watched]="tvShow.libraryItem.remainingItems == 0"
+                             [progress]="tvShow.libraryItem.progressPercentage"
+                             [image]="tvShow.libraryItem.posterUrl"
+                             [text]="tvShow.libraryItem.title"
+                             [subText]="tvShow.role ?? null"
+                             [imageLink]="'/tv_show/' + tvShow.libraryItem.id"
+                             [titleLink]="'/tv_show/' + tvShow.libraryItem.id"
+                             [playLink]="'/video/' + tvShow.libraryItem.playMediaItemId"/>
+      }
+    </streamhog-horizontal-scroller>
+  }
+
+  @if (info.credits.length) {
+    <section>
+      <h2>Credits</h2>
+      <div class="credit-list">
+        @for (credit of info.credits; track $index) {
+          <a class="credit-row"
+             [routerLink]="credit.libraryType == 'TV_SHOWS' ? ['/tv_show', credit.id] : ['/media', credit.id]">
+            <span class="year">{{ credit.year }}</span>
+            @if (credit.libraryType == 'TV_SHOWS') {
+              <svg class="type" lucideTv></svg>
+            } @else {
+              <svg class="type" lucideClapperboard></svg>
+            }
+            <span class="credit-body">
+              <span class="title">{{ credit.title }}</span>
+              <span class="text-small-muted role">as {{ credit.role }}</span>
+              @if (credit.count) {
+                <span class="chip">
+                  {{ credit.count }}
+                  @if (credit.count == 1) {
+                    episode
+                  } @else {
+                    episodes
+                  }
+                </span>
+              }
+            </span>
+            <svg class="chevron" lucideChevronRight></svg>
+          </a>
+        }
+      </div>
+    </section>
+  }
+}

@@ -3,6 +3,7 @@ package me.fortumanov.streamhog.library.repository
 import me.fortumanov.streamhog.library.domain.Image
 import me.fortumanov.streamhog.library.domain.Library
 import me.fortumanov.streamhog.library.domain.LibraryItemView
+import me.fortumanov.streamhog.library.domain.LibraryType
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
@@ -25,6 +26,18 @@ interface LibraryRepository : JpaRepository<Library, Long> {
     """
     )
     fun findLibraryItems(libraryId: Long, userId: Long): List<LibraryItemView>
+
+    @Query(
+        """select v from LibraryItemView v
+        where v.libraryType = :type and v.id in :ids and v.userId = :userId 
+        order by v.releaseDate
+    """
+    )
+    fun findLibraryItemsByTypeAndIdsOrderByReleaseDate(
+        type: LibraryType,
+        ids: Collection<Long>,
+        userId: Long,
+    ): List<LibraryItemView>
 
     @Query(
         """select v from LibraryItemView v
