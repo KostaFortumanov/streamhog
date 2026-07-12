@@ -18,7 +18,7 @@ interface EpisodePersonRepository : JpaRepository<EpisodePerson, Long> {
             me.fortumanov.streamhog.library.domain.LibraryType.TV_SHOWS,
             cast(year(e.releaseDate) as string),
             ep.role,
-            (select count(*)
+            (select count(distinct ep3.episode.id)
                 from EpisodePerson ep3
                 where ep3.person.id = :personId
                 and ep3.episode.season.tvShow = s.tvShow)
