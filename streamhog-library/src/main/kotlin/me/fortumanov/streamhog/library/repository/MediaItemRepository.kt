@@ -11,5 +11,5 @@ interface MediaItemRepository : JpaRepository<MediaItem, Long> {
     @Query("select mi.path from MediaItem mi where mi.id = :id")
     fun findPathById(id: Long): String?
 
-    fun existsByPathAndLibraryId(path: String, libraryId: Long): Boolean
+    fun findByPathAndLibraryId(path: String, libraryId: Long): MediaItem?
 }

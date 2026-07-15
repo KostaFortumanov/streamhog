@@ -20,8 +20,8 @@ class MovieScanService(
 ) {
 
     @Transactional
-    fun scanMovie(moviePath: Path, library: Library) {
-        val mediaItem = mediaItemService.scanAndSaveMediaItem(moviePath, library)
+    fun scanMovie(moviePath: Path, subtitlePaths: List<Path>, library: Library) {
+        val mediaItem = mediaItemService.scanAndSaveMediaItem(moviePath, subtitlePaths, library)
         if (mediaItem != null) {
             val (title, year) = nameParser.parseNameAndYear(moviePath, library.paths)
             val externalMovie = videoMetadataProviders.firstNotNullOfOrNull { provider ->

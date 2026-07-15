@@ -35,6 +35,7 @@ class MediaItemService(
     private val movieService: MovieService,
     private val tvShowService: TvShowService,
     private val mapper: Mapper,
+    private val subtitleService: SubtitleService,
 ) {
 
     fun findMediaItemDetails(mediaItemId: Long, user: StreamhogUser): MediaItemDetailsResponse? =
@@ -82,16 +83,18 @@ class MediaItemService(
     fun findMediaItemPathById(mediaItemId: Long): String? = repository.findPathById(mediaItemId)
 
     @Transactional
-    fun scanAndSaveMediaItem(path: Path, library: Library): MediaItem? =
-        if (repository.existsByPathAndLibraryId(path.absolutePathString(), library.id)) {
+    fun scanAndSaveMediaItem(mediaItemPath: Path, subtitlePaths: List<Path>, library: Library): MediaItem? {
+        val existingMediaItem = repository.findByPathAndLibraryId(mediaItemPath.absolutePathString(), library.id)
+        return if (existingMediaItem != null) {
+            syncSubtitles(existingMediaItem, subtitlePaths)
             null
         } else {
-            ffProbeService.probeFile(path)?.let { mediaInfo ->
-                val fileAttributes = Files.readAttributes(path, BasicFileAttributes::class.java)
+            ffProbeService.probeFile(mediaItemPath)?.let { mediaInfo ->
+                val fileAttributes = Files.readAttributes(mediaItemPath, BasicFileAttributes::class.java)
                 repository.save(
                     MediaItem(
                         id = 0L,
-                        path = path.absolutePathString(),
+                        path = mediaItemPath.absolutePathString(),
                         container = mediaInfo.container,
                         durationMillis = mediaInfo.durationMillis,
                         sizeBytes = mediaInfo.sizeBytes,
@@ -107,8 +110,13 @@ class MediaItemService(
                         dateAdded = LocalDateTime.now(),
                     )
                 ).also { mediaItem ->
+                    val externalSubtitles = subtitlePaths.mapIndexed { index, path ->
+                        subtitleService.parseExternalSubtitle(path, index, mediaItem)
+                    }
                     mediaItemStreamRepository.saveAll(
-                        mediaInfo.streams.map { toMediaItemStream(it, mediaItem) }
+                        mediaInfo.streams.map {
+                            toMediaItemStream(it, mediaItem)
+                        } + externalSubtitles
                     )
                     mediaItemChapterRepository.saveAll(
                         mediaInfo.chapters.map { toMediaItemChapter(it, mediaItem) }
@@ -116,6 +124,30 @@ class MediaItemService(
                 }
             }
         }
+    }
+
+    private fun syncSubtitles(mediaItem: MediaItem, subtitlePaths: List<Path>) {
+        val existing = mediaItemStreamRepository.findAllByMediaItemAndTypeAndExternalIsTrue(
+            mediaItem = mediaItem,
+            type = MediaStreamType.SUBTITLE,
+        )
+        val existingPaths = existing.map { it.path }.toSet()
+        val currentPaths = subtitlePaths.map { it.absolutePathString() }.toSet()
+
+        val toAdd = subtitlePaths.filter { it.absolutePathString() !in existingPaths }
+        val toRemove = existing.filter { it.path !in currentPaths }
+
+        if (toAdd.isNotEmpty() && toRemove.isNotEmpty()) {
+            mediaItemStreamRepository.deleteAll(toRemove)
+
+            val maxIndex = existing.filter { it !in toRemove }.maxOfOrNull { it.index } ?: 0
+            mediaItemStreamRepository.saveAll(
+                toAdd.mapIndexed { index, path ->
+                    subtitleService.parseExternalSubtitle(path, maxIndex + index + 1, mediaItem)
+                }
+            )
+        }
+    }
 
     private fun movieDetailsResponse(mediaItem: MediaItem, user: StreamhogUser): MediaItemDetailsResponse? =
         movieService.findMovieByMediaItemId(mediaItem.id)?.let { movie ->
@@ -276,6 +308,8 @@ class MediaItemService(
                 hearingImpaired = hearingImpaired,
                 language = language,
                 title = title,
+                external = false,
+                path = null,
             )
         }
 

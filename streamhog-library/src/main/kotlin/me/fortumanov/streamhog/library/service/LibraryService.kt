@@ -91,7 +91,7 @@ class LibraryService(
     ): Image? {
         val count = count(library.id)
         return if (count > 0) {
-            val randomOffset = Random.nextInt(1, count + 1)
+            val randomOffset = Random.nextInt(0, count)
             findImage(library.id, PageRequest.of(randomOffset, 1)).firstOrNull()
         } else {
             null

@@ -17,6 +17,7 @@ class LibraryScannerService(
     private val libraryService: LibraryService,
     private val movieScanService: MovieScanService,
     private val tvShowScanService: TvShowScanService,
+    private val subtitleService: SubtitleService,
 ) {
 
     val logger = loggerFor<LibraryScannerService>()
@@ -27,15 +28,33 @@ class LibraryScannerService(
 
     fun scanLibrary(library: Library) {
         directoryPaths(library).forEach { path ->
-            Files.walk(path, fileWalkDepth(library)).use { stream ->
-                // TODO handle exceptions if one fails. Parallel scan?
-                val videoFiles = stream.filter { it.isRegularFile() && it.extension in FileExtensions.VIDEO_EXTENSIONS }
-                when (library.type) {
-                    LibraryType.MOVIES -> videoFiles.forEach { movieScanService.scanMovie(it, library) }
-                    LibraryType.TV_SHOWS -> groupByTvShowFolder(
-                        libraryPath = path,
-                        episodePaths = videoFiles.toList()
-                    ).forEach { [tvShowPath, episodePaths] -> scanTvShow(tvShowPath, episodePaths, library) }
+            // TODO handle exceptions if one fails. Parallel scan?
+            val files = Files.walk(path, fileWalkDepth(library)).use { stream ->
+                stream.filter { it.isRegularFile() }.toList()
+            }
+            val videoFiles = files.filter { it.extension in FileExtensions.VIDEO_EXTENSIONS }
+            val subtitlesFiles = files.filter { it.extension in FileExtensions.SUBTITLE_EXTENSIONS }
+            val subtitlesPerVideo = subtitleService.matchSubtitles(videoFiles, subtitlesFiles)
+
+            when (library.type) {
+                LibraryType.MOVIES -> videoFiles.forEach {
+                    movieScanService.scanMovie(
+                        moviePath = it,
+                        subtitlePaths = subtitlesPerVideo[it].orEmpty(),
+                        library = library,
+                    )
+                }
+
+                LibraryType.TV_SHOWS -> groupByTvShowFolder(
+                    libraryPath = path,
+                    episodePaths = videoFiles,
+                ).forEach { [tvShowPath, episodePaths] ->
+                    scanTvShow(
+                        tvShowPath = tvShowPath,
+                        episodePaths = episodePaths,
+                        subtitlesPerVideo = subtitlesPerVideo,
+                        library = library,
+                    )
                 }
             }
         }
@@ -43,7 +62,12 @@ class LibraryScannerService(
         libraryService.updateThumbnailAndDateRefreshed(library)
     }
 
-    private fun scanTvShow(tvShowPath: Path, episodePaths: List<Path>, library: Library) {
+    private fun scanTvShow(
+        tvShowPath: Path,
+        episodePaths: List<Path>,
+        subtitlesPerVideo: Map<Path, List<Path>>,
+        library: Library,
+    ) {
         val tvShow = tvShowScanService.scanTvShow(tvShowPath, library)
 
         val episodePathsAndNumbering = tvShowScanService.parseEpisodesNumbering(tvShowPath, episodePaths)
@@ -53,6 +77,7 @@ class LibraryScannerService(
             tvShowScanService.scanEpisode(
                 tvShow = tvShow,
                 episodePath = episodePath,
+                subtitlePaths = subtitlesPerVideo[episodePath].orEmpty(),
                 season = seasonMap.getValue(season),
                 episodeNumber = episode,
                 library = library,

@@ -46,8 +46,8 @@ class WatchHistoryService(
                     watched = watched,
                     continueWatching = continueWatching,
                     playCount = if (shouldIncrementPlayCount) 1 else 0,
-                    audioIndex = null,
-                    subtitleIndex = null,
+                    audioStream = null,
+                    subtitleStream = null,
                 )
             )
         }

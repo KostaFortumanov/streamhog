@@ -31,11 +31,13 @@ data class WatchHistory(
     @Column(name = "play_count")
     val playCount: Int,
 
-    @Column(name = "audio_index")
-    val audioIndex: Int?,
+    @ManyToOne
+    @JoinColumn(name = "audio_stream_id")
+    val audioStream: MediaItemStream?,
 
-    @Column(name = "subtitle_index")
-    val subtitleIndex: Int?,
+    @ManyToOne
+    @JoinColumn(name = "subtitle_stream_id")
+    val subtitleStream: MediaItemStream?,
 
     @Column(name = "last_played")
     val lastPlayed: LocalDateTime = LocalDateTime.now(),

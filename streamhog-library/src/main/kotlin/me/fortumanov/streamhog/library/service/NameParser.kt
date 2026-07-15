@@ -1,7 +1,9 @@
 package me.fortumanov.streamhog.library.service
 
+import me.fortumanov.streamhog.commons.util.LanguageCodes
 import me.fortumanov.streamhog.library.domain.ParsedEpisodeNumbering
 import me.fortumanov.streamhog.library.domain.ParsedFileName
+import me.fortumanov.streamhog.library.domain.ParsedSubtitle
 import org.springframework.stereotype.Service
 import java.nio.file.Path
 import java.text.Normalizer
@@ -57,6 +59,42 @@ class NameParser {
         return ParsedEpisodeNumbering(
             season = episodeAndSeason?.get(1)?.toIntOrNull() ?: season ?: 0,
             episode = episodeAndSeason?.get(2)?.toIntOrNull() ?: episode ?: 0,
+        )
+    }
+
+    fun parseSubtitle(subtitlePath: Path, mediaPath: Path): ParsedSubtitle {
+        val defaultTag = "default"
+        val forcedTags = setOf("forced", "foreign")
+        val hearingImpairedTags = setOf("sdh", "cc")
+        val hearingImpairedOrHindiTag = "hi"
+
+        val tags = subtitlePath.nameWithoutExtension
+            .drop(mediaPath.nameWithoutExtension.length)
+            .split('.')
+
+        val hasHearingImpairedOrHindiTag = tags.contains(hearingImpairedOrHindiTag)
+
+        val taggedLanguage = tags.filter { it != hearingImpairedOrHindiTag }
+            .firstOrNull { LanguageCodes.isO3Language(it) != null }
+
+        val language = if (taggedLanguage == null && hasHearingImpairedOrHindiTag) {
+            hearingImpairedOrHindiTag
+        } else {
+            taggedLanguage
+        }
+
+        val knownTags = forcedTags + hearingImpairedTags + defaultTag + language + hearingImpairedOrHindiTag
+        val title = tags
+            .filter { it !in knownTags }
+            .joinToString(" ")
+            .trim().ifEmpty { null }
+
+        return ParsedSubtitle(
+            default = tags.contains(defaultTag),
+            forced = tags.any { it in forcedTags },
+            hearingImpaired = tags.any { it in hearingImpairedTags } || (hasHearingImpairedOrHindiTag && taggedLanguage != null),
+            language = language?.let { LanguageCodes.isO3Language(it) },
+            title = title,
         )
     }
 

@@ -24,69 +24,69 @@ data class MediaItemStream(
     val mediaItem: MediaItem,
 
     @Column(name = "profile")
-    val profile: String?,
+    val profile: String? = null,
 
     @Column(name = "level")
-    val level: Int?,
+    val level: Int? = null,
 
     @Column(name = "codec_tag")
-    val codecTag: String?,
+    val codecTag: String? = null,
 
     @Column(name = "width")
-    val width: Int?,
+    val width: Int? = null,
 
     @Column(name = "height")
-    val height: Int?,
+    val height: Int? = null,
 
     @Column(name = "aspect_ratio")
-    val aspectRatio: String?,
+    val aspectRatio: String? = null,
 
     @Column(name = "anamorphic")
-    val anamorphic: Boolean,
+    val anamorphic: Boolean = false,
 
     @Column(name = "interlaced")
-    val interlaced: Boolean,
+    val interlaced: Boolean = false,
 
     @Column(name = "average_frame_rate")
-    val averageFrameRate: Float?,
+    val averageFrameRate: Float? = null,
 
     @Column(name = "real_frame_rate")
-    val realFrameRate: Float?,
+    val realFrameRate: Float? = null,
 
     @Column(name = "bitrate")
-    val bitrate: Long?,
+    val bitrate: Long? = null,
 
     @Column(name = "bit_depth")
-    val bitDepth: Int?,
+    val bitDepth: Int? = null,
 
     @Column(name = "video_range")
     @Enumerated(EnumType.STRING)
-    val videoRange: VideoRange?,
+    val videoRange: VideoRange? = null,
 
     @Column(name = "video_range_type")
     @Enumerated(EnumType.STRING)
-    val videoRangeType: VideoRangeType?,
+    val videoRangeType: VideoRangeType? = null,
 
     @Column(name = "color_space")
-    val colorSpace: String?,
+    val colorSpace: String? = null,
 
     @Column(name = "color_transfer")
-    val colorTransfer: String?,
+    val colorTransfer: String? = null,
 
     @Column(name = "color_primaries")
-    val colorPrimaries: String?,
+    val colorPrimaries: String? = null,
 
     @Column(name = "pixel_format")
-    val pixelFormat: String?,
+    val pixelFormat: String? = null,
 
     @Column(name = "sample_rate")
-    val sampleRate: String?,
+    val sampleRate: String? = null,
 
     @Column(name = "channels")
-    val channels: Int?,
+    val channels: Int? = null,
 
     @Column(name = "channel_layout")
-    val channelLayout: String?,
+    val channelLayout: String? = null,
 
     @Column(name = "is_default")
     val default: Boolean,
@@ -102,4 +102,10 @@ data class MediaItemStream(
 
     @Column(name = "title")
     val title: String?,
+
+    @Column(name = "is_external")
+    val external: Boolean,
+
+    @Column(name = "path")
+    val path: String?,
 )

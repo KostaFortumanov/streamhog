@@ -69,7 +69,9 @@ create table media_item_streams
     is_forced          boolean not null,
     hearing_impaired   boolean not null,
     language           text,
-    title              text
+    title              text,
+    is_external        boolean not null,
+    path               text
 );
 
 create table media_item_chapters
@@ -287,7 +289,7 @@ create table watch_history
     continue_watching        boolean                     not null default false,
     last_played              timestamp without time zone not null default current_timestamp,
     play_count               integer                     not null default 0,
-    audio_index              integer,
-    subtitle_index           integer,
+    audio_stream_index       bigint references media_item_streams (id),
+    subtitle_stream_index    bigint references media_item_streams (id),
     unique (media_item_id, user_id)
 );

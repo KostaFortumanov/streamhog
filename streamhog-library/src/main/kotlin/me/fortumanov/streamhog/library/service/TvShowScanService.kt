@@ -69,8 +69,15 @@ class TvShowScanService(
     }
 
     @Transactional
-    fun scanEpisode(tvShow: TvShow, episodePath: Path, season: Season, episodeNumber: Int, library: Library) {
-        val mediaItem = mediaItemService.scanAndSaveMediaItem(episodePath, library)
+    fun scanEpisode(
+        tvShow: TvShow,
+        episodePath: Path,
+        subtitlePaths: List<Path>,
+        season: Season,
+        episodeNumber: Int,
+        library: Library,
+    ) {
+        val mediaItem = mediaItemService.scanAndSaveMediaItem(episodePath, subtitlePaths, library)
         if (mediaItem != null) {
             val externalEpisode = videoMetadataProviders.firstNotNullOfOrNull { provider ->
                 provider.findTvEpisodeDetails(tvShow.externalIds, season.number, episodeNumber)

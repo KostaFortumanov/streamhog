@@ -1,6 +1,8 @@
 package me.fortumanov.streamhog.library.repository
 
+import me.fortumanov.streamhog.library.domain.MediaItem
 import me.fortumanov.streamhog.library.domain.MediaItemStream
+import me.fortumanov.streamhog.library.domain.MediaStreamType
 import me.fortumanov.streamhog.library.domain.api.StreamResponse
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
@@ -25,4 +27,6 @@ interface MediaItemStreamRepository : JpaRepository<MediaItemStream, Long> {
     fun findByMediaItemId(mediaItemId: Long): List<StreamResponse>
 
     fun findAllByMediaItemIdOrderByIndex(mediaItemIds: Long): List<MediaItemStream>
+
+    fun findAllByMediaItemAndTypeAndExternalIsTrue(mediaItem: MediaItem, type: MediaStreamType): List<MediaItemStream>
 }
