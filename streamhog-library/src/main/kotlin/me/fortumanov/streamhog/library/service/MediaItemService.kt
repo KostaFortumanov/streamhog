@@ -137,10 +137,10 @@ class MediaItemService(
         val toAdd = subtitlePaths.filter { it.absolutePathString() !in existingPaths }
         val toRemove = existing.filter { it.path !in currentPaths }
 
-        if (toAdd.isNotEmpty() && toRemove.isNotEmpty()) {
+        if (toAdd.isNotEmpty() || toRemove.isNotEmpty()) {
             mediaItemStreamRepository.deleteAll(toRemove)
 
-            val maxIndex = existing.filter { it !in toRemove }.maxOfOrNull { it.index } ?: 0
+            val maxIndex = existing.filter { it !in toRemove }.maxOfOrNull { it.index } ?: -1
             mediaItemStreamRepository.saveAll(
                 toAdd.mapIndexed { index, path ->
                     subtitleService.parseExternalSubtitle(path, maxIndex + index + 1, mediaItem)
