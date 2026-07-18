@@ -23,6 +23,9 @@
            (error)="onLoadError()"
            (timeupdate)="onTimeUpdate()"
            (pointerdown)="onVideoPointerDown($event)">
+      @for (subtitle of textSubtitleStreams(); track subtitle.id) {
+        <track src="/api/video/subtitle/{{ subtitle.id }}">
+      }
     </video>
   }
 
@@ -65,9 +68,18 @@
       </div>
 
       <div class="controls">
-        <button class="btn btn-icon" (click)="subtitles()">
-          <svg lucideClosedCaption></svg>
-        </button>
+        @if (textSubtitleStreams().length > 0) {
+          <button class="btn btn-icon" ngCombobox #ccBox="ngCombobox">
+            <svg lucideClosedCaption></svg>
+          </button>
+          <streamhog-listbox-popup [combobox]="ccBox"
+                                   [options]="subtitleOptions()"
+                                   [bindLabel]="'displayLabel'"
+                                   [value]="selectedSubtitle()"
+                                   [matchWidth]="false"
+                                   [placement]="'above'"
+                                   (change)="onSubtitleChange($event)"/>
+        }
         <button class="btn btn-icon mobile-hidden" (click)="toggleMute()">
           @if (muted()) {
             <svg lucideVolumeOff></svg>
@@ -79,9 +91,11 @@
           <streamhog-range-input [value]="volume()"
                                  (change)="onVolumeChange($event)"/>
         </div>
-        <button class="btn btn-icon" (click)="togglePiP()">
-          <svg lucidePictureInPicture></svg>
-        </button>
+        @if (pipSupported()) {
+          <button class="btn btn-icon" (click)="togglePiP()">
+            <svg lucidePictureInPicture></svg>
+          </button>
+        }
         <button class="btn btn-icon" (click)="toggleFullscreen()">
           <svg lucideFullscreen></svg>
         </button>

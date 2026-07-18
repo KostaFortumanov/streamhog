@@ -46,7 +46,13 @@ body {
   font-family: 'Inter', system-ui, sans-serif;
   background-color: var(--bg-secondary);
   color: var(--text-primary);
+
+  @supports (scrollbar-width: auto) {
+    scrollbar-color: var(--bg-tertiary) transparent;
+    scrollbar-width: thin;
+  }
 }
+
 
 input, button, textarea, select {
   font: inherit;

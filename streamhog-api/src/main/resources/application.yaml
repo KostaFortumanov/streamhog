@@ -27,6 +27,9 @@ springdoc:
 ffprobe:
   path: ffprobe
 
+ffmpeg:
+  path: ffmpeg
+
 tmdb:
   read-access-token: set-api-token
 

@@ -289,7 +289,7 @@ create table watch_history
     continue_watching        boolean                     not null default false,
     last_played              timestamp without time zone not null default current_timestamp,
     play_count               integer                     not null default 0,
-    audio_stream_index       bigint references media_item_streams (id),
-    subtitle_stream_index    bigint references media_item_streams (id),
+    audio_stream_id          bigint                      references media_item_streams (id) on delete set null,
+    subtitle_stream_id       bigint                      references media_item_streams (id) on delete set null,
     unique (media_item_id, user_id)
 );

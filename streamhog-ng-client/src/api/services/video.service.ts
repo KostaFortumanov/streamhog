@@ -102,6 +102,31 @@ export class VideoService {
         return this.httpClient.get(url, requestOptions);
     }
 
+    getSubtitlesText(subtitleId: number, observe?: 'body', options?: RequestOptions<'text'>): Observable<string>;
+    getSubtitlesText(subtitleId: number, observe?: 'response', options?: RequestOptions<'text'>): Observable<HttpResponse<string>>;
+    getSubtitlesText(subtitleId: number, observe?: 'events', options?: RequestOptions<'text'>): Observable<HttpEvent<string>>;
+    getSubtitlesText(subtitleId: number, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/api/video/subtitle/${subtitleId}`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+
+        const requestOptions: any = {
+            observe: observe as any,
+            headers,
+            responseType: 'text' as 'text',
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        };
+
+        return this.httpClient.get(url, requestOptions);
+    }
+
     findNextUp(observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<MediaCardItemResponse>>;
     findNextUp(observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<MediaCardItemResponse>>>;
     findNextUp(observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<MediaCardItemResponse>>>;

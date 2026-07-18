@@ -2,14 +2,17 @@ package me.fortumanov.streamhog.library.service
 
 import jakarta.transaction.Transactional
 import me.fortumanov.streamhog.library.domain.MediaItem
+import me.fortumanov.streamhog.library.domain.MediaStreamType
 import me.fortumanov.streamhog.library.domain.WatchHistory
 import me.fortumanov.streamhog.library.domain.api.MediaCardItemResponse
+import me.fortumanov.streamhog.library.repository.MediaItemStreamRepository
 import me.fortumanov.streamhog.library.repository.WatchHistoryRepository
 import me.fortumanov.streamhog.security.domain.StreamhogUser
 import org.springframework.stereotype.Service
 
 @Service
 class WatchHistoryService(
+    private val mediaItemStreamRepository: MediaItemStreamRepository,
     private val watchHistoryRepository: WatchHistoryRepository,
     private val mapper: Mapper,
 ) {
@@ -21,12 +24,19 @@ class WatchHistoryService(
         watchHistoryRepository.findNextUp(user.id).map(mapper::toMediaCardItemResponse)
 
     @Transactional
-    fun updateWatchProgress(mediaItem: MediaItem, user: StreamhogUser, playbackPositionMillis: Long) {
+    fun updateWatchProgress(
+        mediaItem: MediaItem,
+        user: StreamhogUser,
+        playbackPositionMillis: Long,
+        subtitleId: Long?,
+    ) {
         val existing = watchHistoryRepository.findByMediaItemIdAndUserId(mediaItem.id, user.id)
         val fullyWatched = isFullyWatched(mediaItem.durationMillis, playbackPositionMillis)
         val watched = existing?.watched == true || fullyWatched
         val continueWatching = includeInContinueWatching(mediaItem.durationMillis, playbackPositionMillis)
         val shouldIncrementPlayCount = fullyWatched && (existing?.watched != true || existing.continueWatching)
+        val subtitleStream =
+            subtitleId?.let { mediaItemStreamRepository.findByIdAndType(subtitleId, MediaStreamType.SUBTITLE) }
 
         if (existing != null) {
             watchHistoryRepository.updateProgress(
@@ -35,6 +45,7 @@ class WatchHistoryService(
                 watched = watched,
                 continueWatching = continueWatching,
                 playCount = existing.playCount + if (shouldIncrementPlayCount) 1 else 0,
+                subtitleStream = subtitleStream,
             )
         } else {
             watchHistoryRepository.save(
@@ -47,7 +58,7 @@ class WatchHistoryService(
                     continueWatching = continueWatching,
                     playCount = if (shouldIncrementPlayCount) 1 else 0,
                     audioStream = null,
-                    subtitleStream = null,
+                    subtitleStream = subtitleStream,
                 )
             )
         }

@@ -91,10 +91,3 @@ main {
   background-color: var(--bg-primary);
   overflow: auto;
 }
-
-@supports (scrollbar-width: auto) {
-  main {
-    scrollbar-color: var(--bg-tertiary) transparent;
-    scrollbar-width: thin;
-  }
-}

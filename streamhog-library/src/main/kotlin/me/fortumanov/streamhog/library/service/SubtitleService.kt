@@ -10,7 +10,21 @@ import kotlin.io.path.extension
 import kotlin.io.path.nameWithoutExtension
 
 @Service
-class SubtitleService(private val nameParser: NameParser) {
+class SubtitleService(
+    private val nameParser: NameParser,
+    private val ffmpegService: FfMpegService,
+) {
+
+    fun getSubtitleText(stream: MediaItemStream): String? {
+        val text = if (stream.external) {
+            stream.path?.let { ffmpegService.convertSubtitle(Path.of(it)) }
+        } else {
+            // TODO cache extracted subtitles
+            ffmpegService.extractSubtitles(Path.of(stream.mediaItem.path), stream.index)
+        }
+
+        return text?.let { setVttLinePosition(it, "-3") }
+    }
 
     fun matchSubtitles(videoFiles: List<Path>, subtitlesFiles: List<Path>): Map<Path, List<Path>> {
         val videoPathsByDirectory = videoFiles.groupBy { it.parent }
@@ -50,4 +64,9 @@ class SubtitleService(private val nameParser: NameParser) {
         "srt" -> "subrip"
         else -> path.extension
     }
+
+    private fun setVttLinePosition(vtt: String, line: String): String =
+        vtt.lineSequence().joinToString("\n") { l ->
+            if ("-->" in l) "${l.trimEnd()} line:$line" else l
+        }
 }

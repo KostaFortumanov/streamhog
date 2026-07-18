@@ -1,12 +1,10 @@
 package me.fortumanov.streamhog.library.service
 
 import jakarta.transaction.Transactional
-import me.fortumanov.streamhog.commons.util.formatDuration
-import me.fortumanov.streamhog.commons.util.map
-import me.fortumanov.streamhog.commons.util.progress
-import me.fortumanov.streamhog.commons.util.toLocalDateTime
+import me.fortumanov.streamhog.commons.util.*
 import me.fortumanov.streamhog.library.domain.*
 import me.fortumanov.streamhog.library.domain.api.MediaItemDetailsResponse
+import me.fortumanov.streamhog.library.domain.api.StreamResponse
 import me.fortumanov.streamhog.library.domain.api.VideoMediaItemInfoResponse
 import me.fortumanov.streamhog.library.domain.ffprobe.MediaChapter
 import me.fortumanov.streamhog.library.domain.ffprobe.MediaStream
@@ -48,7 +46,7 @@ class MediaItemService(
 
     fun findVideoMediaItemInfo(mediaItemId: Long, user: StreamhogUser): VideoMediaItemInfoResponse? =
         videoMediaItemInfoViewRepository.findByIdOrNull(mediaItemId)?.let { info ->
-            val streams = mediaItemStreamRepository.findByMediaItemId(mediaItemId)
+            val streams = mediaItemStreamRepository.findByMediaItemId(mediaItemId).map(::toStreamResponse)
             val chapters = mediaItemChapterRepository.findByMediaItemId(mediaItemId)
             val backdropUrl = mediaItemBackdropUrl(info)
             val watchHistory = watchHistoryRepository.findByMediaItemIdAndUserId(mediaItemId, user.id)
@@ -75,6 +73,8 @@ class MediaItemService(
                 } else {
                     0
                 },
+                // TODO find best match from previous watch history
+                subtitleStreamId = watchHistory?.subtitleStream?.id,
             )
         }
 
@@ -125,6 +125,9 @@ class MediaItemService(
             }
         }
     }
+
+    fun findMediaItemStreamByIdAndType(id: Long, type: MediaStreamType): MediaItemStream? =
+        mediaItemStreamRepository.findByIdAndType(id, type)
 
     private fun syncSubtitles(mediaItem: MediaItem, subtitlePaths: List<Path>) {
         val existing = mediaItemStreamRepository.findAllByMediaItemAndTypeAndExternalIsTrue(
@@ -319,6 +322,27 @@ class MediaItemService(
             title = title,
             startMillis = startMillis,
             mediaItem = mediaItem,
+        )
+    }
+
+    private fun toStreamResponse(stream: MediaItemStream) = with(stream) {
+        val displayLanguage = language?.let { LanguageCodes.displayLanguage(it) }
+        StreamResponse(
+            id = id,
+            title = title,
+            language = displayLanguage,
+            default = default,
+            forced = forced,
+            hearingImpaired = hearingImpaired,
+            type = type,
+            displayLabel = setOfNotNull(
+                title,
+                displayLanguage?.takeIf { title?.contains(it, ignoreCase = true) != true },
+                "Hearing impaired".takeIf { hearingImpaired },
+                "Default".takeIf { default },
+                "Forced".takeIf { !default && forced },
+            ).joinToString(" - "),
+            textStream = codec in setOf("subrip", "webvtt", "ass", "mov_text"),
         )
     }
 

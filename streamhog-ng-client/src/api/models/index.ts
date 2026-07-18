@@ -14,6 +14,7 @@ export interface ErrorMessageResponse {
 
 export interface WatchProgressRequest {
     playbackPositionMillis: number;
+    subtitleId?: number;
 }
 
 export interface LoginRequest {
@@ -31,13 +32,15 @@ export interface ChapterResponse {
 }
 
 export interface StreamResponse {
-    index: number;
+    id: number;
     title?: string;
     language?: string;
     default: boolean;
     forced: boolean;
     hearingImpaired: boolean;
     type: 'VIDEO' | 'AUDIO' | 'SUBTITLE';
+    displayLabel: string;
+    textStream: boolean;
 }
 
 export interface VideoMediaItemInfoResponse {
@@ -58,6 +61,7 @@ export interface VideoMediaItemInfoResponse {
     chapters: Array<ChapterResponse>;
     backdropUrl?: string;
     playbackPositionMillis: number;
+    subtitleStreamId?: number;
 }
 
 export interface MediaCardItemResponse {
@@ -112,6 +116,7 @@ export interface MediaItem {
 export interface Movie {
     id: number;
     title: string;
+    sortTitle: string;
     originalTitle?: string;
     overview?: string;
     parentalRating?: string;

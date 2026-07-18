@@ -22,4 +22,6 @@ object LanguageCodes {
     }.toMap()
 
     fun isO3Language(code: String): String? = bibliographicLocaleMap[code.lowercase()]
+
+    fun displayLanguage(code: String): String? = Locale.of(isO3Language(code) ?: code).displayLanguage
 }

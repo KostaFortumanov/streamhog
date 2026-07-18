@@ -13,6 +13,9 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { concatMap, map, tap } from 'rxjs';
 import { ToastService } from '../../../layout/toasts/toast.service';
 import { VideoMediaItemInfoResponse, VideoService } from '../../../../api';
+import { Combobox } from '@angular/aria/combobox';
+import { OverlayModule } from '@angular/cdk/overlay';
+import { ListboxPopup } from '../../../shared/listbox/listbox-popup';
 import {
     LucideArrowLeft,
     LucideClosedCaption,
@@ -54,6 +57,9 @@ import { Location } from '@angular/common';
         LucidePlay,
         RouterLink,
         QuicklinkDirective,
+        Combobox,
+        OverlayModule,
+        ListboxPopup,
     ],
 })
 export class VideoPlayer implements OnInit, OnDestroy {
@@ -73,6 +79,21 @@ export class VideoPlayer implements OnInit, OnDestroy {
     muted = signal(false);
     volume = signal(100);
     showControls = signal(false);
+    selectedSubtitleId = signal<number | undefined>(undefined);
+
+    textSubtitleStreams = computed(() =>
+        this.mediaInfo()?.subtitleStreams.filter(it => it.textStream) ?? [],
+    );
+    subtitleOptions = computed<{
+        id: number | undefined;
+        displayLabel: string;
+    }[]>(() => [
+        { id: undefined, displayLabel: 'Off' },
+        ...this.textSubtitleStreams().map(it => ({ id: it.id, displayLabel: it.displayLabel })),
+    ]);
+    selectedSubtitle = computed(() =>
+        this.subtitleOptions().find(it => it.id === this.selectedSubtitleId()),
+    );
 
     formattedCurrentTime = computed(() => this.formatTime(this.currentTime()));
     endsAt = computed(() => {
@@ -95,6 +116,7 @@ export class VideoPlayer implements OnInit, OnDestroy {
 
         return '';
     });
+    pipSupported = computed(() => !!this.videoElement().nativeElement.requestPictureInPicture);
 
     // TODO config
     private readonly reportIntervalSeconds = 10;
@@ -180,6 +202,10 @@ export class VideoPlayer implements OnInit, OnDestroy {
         this.updateWatchProgress();
         this.lastReportedSeconds = video.currentTime;
 
+        const subtitleId = mediaInfo?.subtitleStreamId ?? this.textSubtitleStreams().find(it => it.default)?.id;
+        this.selectedSubtitleId.set(subtitleId);
+        this.applyTextTrack();
+
         video.play().then();
 
         if ('mediaSession' in navigator) {
@@ -227,8 +253,19 @@ export class VideoPlayer implements OnInit, OnDestroy {
         this.location.back();
     }
 
-    subtitles() {
-        // TODO
+    onSubtitleChange(option: { id: number | undefined, displayLabel: string }) {
+        this.selectedSubtitleId.set(option.id);
+        this.applyTextTrack();
+        this.updateWatchProgress(true);
+    }
+
+    private applyTextTrack() {
+        const tracks = this.videoElement().nativeElement.textTracks;
+        const streams = this.textSubtitleStreams();
+        const selectedId = this.selectedSubtitleId();
+        for (let i = 0; i < streams.length; i++) {
+            tracks[i].mode = streams[i].id === selectedId ? 'showing' : 'disabled';
+        }
     }
 
     private clickTimeout: any = null;
@@ -370,16 +407,17 @@ export class VideoPlayer implements OnInit, OnDestroy {
         }
     }
 
-    private updateWatchProgress() {
+    private updateWatchProgress(force = false) {
         const mediaItemId = this.mediaInfo()?.id;
         const positionSeconds = this.currentTime();
-        if (mediaItemId === undefined || positionSeconds === this.lastReportedSeconds) {
+        if (mediaItemId === undefined || (!force && positionSeconds === this.lastReportedSeconds)) {
             return;
         }
 
         this.lastReportedSeconds = positionSeconds;
         this.videoService.updateWatchProgress(mediaItemId, {
             playbackPositionMillis: Math.floor(positionSeconds * 1000),
+            subtitleId: this.selectedSubtitleId(),
         }).subscribe();
     }
 }

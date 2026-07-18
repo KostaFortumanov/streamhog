@@ -1,0 +1,27 @@
+<ng-template [cdkConnectedOverlay]="overlayConfig()"
+             [cdkConnectedOverlayOpen]="expanded()"
+             (detach)="close()">
+  <ng-template ngComboboxPopup [combobox]="combobox()">
+    <ul ngListbox #listbox="ngListbox" ngComboboxWidget
+        selectionMode="explicit"
+        [activeDescendant]="listbox.activeDescendant()"
+        [value]="selectedValues()"
+        (valueChange)="onListboxValue($event)"
+        (click)="close()"
+        (keydown.space)="close()"
+        (keydown.enter)="close()"
+        (keydown)="$event.stopPropagation()"
+        (wheel)="$event.stopPropagation()"
+        class="listbox-menu">
+      @for (option of options(); track option) {
+        @let optionLabel = bindLabel() ? option[bindLabel()!!] : option;
+        <li ngOption #opt="ngOption" [value]="option" label="{{optionLabel}}" class="listbox-option">
+          <span class="listbox-option-text">{{ optionLabel }}</span>
+          @if (opt.selected()) {
+            <svg lucideCheck class="listbox-option-check"></svg>
+          }
+        </li>
+      }
+    </ul>
+  </ng-template>
+</ng-template>

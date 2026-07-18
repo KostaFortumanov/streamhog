@@ -1,6 +1,7 @@
 package me.fortumanov.streamhog.library.repository
 
 import jakarta.transaction.Transactional
+import me.fortumanov.streamhog.library.domain.MediaItemStream
 import me.fortumanov.streamhog.library.domain.MediaItemWithWatchHistory
 import me.fortumanov.streamhog.library.domain.WatchHistory
 import org.springframework.data.jpa.repository.JpaRepository
@@ -129,7 +130,8 @@ interface WatchHistoryRepository : JpaRepository<WatchHistory, Long> {
             wh.watched = :watched,
             wh.continueWatching = :continueWatching,
             wh.lastPlayed = :lastPlayed,
-            wh.playCount = :playCount
+            wh.playCount = :playCount,
+            wh.subtitleStream = :subtitleStream
         where wh.id = :id
         """
     )
@@ -139,6 +141,7 @@ interface WatchHistoryRepository : JpaRepository<WatchHistory, Long> {
         watched: Boolean,
         continueWatching: Boolean,
         playCount: Int,
+        subtitleStream: MediaItemStream?,
         lastPlayed: LocalDateTime = LocalDateTime.now(),
     ): Int
 }

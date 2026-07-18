@@ -2,9 +2,11 @@ package me.fortumanov.streamhog.api
 
 import io.swagger.v3.oas.annotations.tags.Tag
 import me.fortumanov.streamhog.errors.NotFoundException
+import me.fortumanov.streamhog.library.domain.MediaStreamType
 import me.fortumanov.streamhog.library.domain.api.MediaCardItemResponse
 import me.fortumanov.streamhog.library.domain.api.VideoMediaItemInfoResponse
 import me.fortumanov.streamhog.library.service.MediaItemService
+import me.fortumanov.streamhog.library.service.SubtitleService
 import me.fortumanov.streamhog.library.service.WatchHistoryService
 import me.fortumanov.streamhog.requests.WatchProgressRequest
 import me.fortumanov.streamhog.security.service.StreamhogUserService
@@ -23,6 +25,7 @@ import kotlin.jvm.optionals.getOrElse
 @RequestMapping("/api/video")
 class VideoController(
     val mediaItemService: MediaItemService,
+    val subtitleService: SubtitleService,
     val watchHistoryService: WatchHistoryService,
     val userService: StreamhogUserService,
 ) {
@@ -49,6 +52,19 @@ class VideoController(
             ).body(file)
     }
 
+    @GetMapping("/subtitle/{subtitleId}")
+    fun getSubtitlesText(@PathVariable subtitleId: Long): String? {
+        val stream = mediaItemService.findMediaItemStreamByIdAndType(subtitleId, MediaStreamType.SUBTITLE)
+            ?: throw NotFoundException("Subtitle with id $subtitleId not found")
+
+        val isTextSubtitle = stream.codec in setOf("subrip", "webvtt", "ass", "mov_text")
+        if (!isTextSubtitle) {
+            throw IllegalArgumentException("Requested subtitles aren't supported")
+        }
+
+        return subtitleService.getSubtitleText(stream)
+    }
+
     @GetMapping("/continue_watching")
     fun findContinueWatching(authentication: Authentication): List<MediaCardItemResponse> =
         watchHistoryService.findContinueWatching(currentUser(authentication))
@@ -67,6 +83,7 @@ class VideoController(
         mediaItem = findMediaItem(mediaItemId),
         user = currentUser(authentication),
         playbackPositionMillis = request.playbackPositionMillis,
+        subtitleId = request.subtitleId,
     )
 
     private fun findMediaItem(id: Long) =
