@@ -25,6 +25,9 @@ export const routes: Routes = [{
     }, {
         path: 'person/:id',
         loadComponent: () => import('./video-library/pages/person-details/person-details').then(m => m.PersonDetails),
+    }, {
+        path: 'person/:id/tv_show/:tvShowId',
+        loadComponent: () => import('./video-library/pages/person-tv-show-episodes/person-tv-show-episodes').then(m => m.PersonTvShowEpisodes),
     }],
 }, {
     path: 'video/:id',

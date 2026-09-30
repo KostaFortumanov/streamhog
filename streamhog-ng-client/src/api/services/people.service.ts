@@ -12,7 +12,7 @@ import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { BASE_PATH_STREAMHOGAPI, CLIENT_CONTEXT_TOKEN_STREAMHOGAPI } from "../tokens";
 import { HttpParamsBuilder } from "../utils/http-params-builder";
-import { RequestOptions, PersonDetailsResponse } from "../models";
+import { RequestOptions, PersonDetailsResponse, PersonTvShowEpisodesResponse } from "../models";
 
 @Injectable({ providedIn: "root" })
 export class PeopleService {
@@ -30,6 +30,30 @@ export class PeopleService {
     getPersonDetails(personId: number, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<PersonDetailsResponse>>;
     getPersonDetails(personId: number, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/people/${personId}`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+
+        const requestOptions: any = {
+            observe: observe as any,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        };
+
+        return this.httpClient.get(url, requestOptions);
+    }
+
+    getPersonTvShowEpisodes(personId: number, tvShowId: number, observe?: 'body', options?: RequestOptions<'json'>): Observable<PersonTvShowEpisodesResponse>;
+    getPersonTvShowEpisodes(personId: number, tvShowId: number, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<PersonTvShowEpisodesResponse>>;
+    getPersonTvShowEpisodes(personId: number, tvShowId: number, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<PersonTvShowEpisodesResponse>>;
+    getPersonTvShowEpisodes(personId: number, tvShowId: number, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/api/people/${personId}/tv/${tvShowId}`;
 
         let headers: HttpHeaders;
         if (options?.headers instanceof HttpHeaders) {

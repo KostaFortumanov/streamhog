@@ -3,7 +3,9 @@ package me.fortumanov.streamhog.api
 import io.swagger.v3.oas.annotations.tags.Tag
 import me.fortumanov.streamhog.errors.NotFoundException
 import me.fortumanov.streamhog.library.domain.api.PersonDetailsResponse
+import me.fortumanov.streamhog.library.domain.api.PersonTvShowEpisodesResponse
 import me.fortumanov.streamhog.library.service.PeopleService
+import me.fortumanov.streamhog.library.service.TvShowService
 import me.fortumanov.streamhog.security.service.StreamhogUserService
 import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.GetMapping
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/people")
 class PeopleController(
     private val peopleService: PeopleService,
+    private val tvShowService: TvShowService,
     private val userService: StreamhogUserService,
 ) {
 
@@ -23,6 +26,20 @@ class PeopleController(
     fun getPersonDetails(@PathVariable personId: Long, authentication: Authentication): PersonDetailsResponse =
         peopleService.findPersonDetails(personId, currentUser(authentication))
             ?: throw NotFoundException("Person with id [$personId] not found")
+
+    @GetMapping("/{personId}/tv/{tvShowId}")
+    fun getPersonTvShowEpisodes(
+        @PathVariable personId: Long,
+        @PathVariable tvShowId: Long,
+        authentication: Authentication,
+    ): PersonTvShowEpisodesResponse {
+        val person = peopleService.findPersonById(personId)
+            ?: throw NotFoundException("Person with id [$personId] not found")
+        val tvShow = tvShowService.findTvShowById(tvShowId)
+            ?: throw NotFoundException("Tv show with id $tvShowId not found")
+
+        return peopleService.findPersonTvShowEpisodes(person, tvShow, currentUser(authentication))
+    }
 
     private fun currentUser(authentication: Authentication) =
         userService.findByUsername(authentication.name)

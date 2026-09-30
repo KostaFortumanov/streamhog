@@ -2,9 +2,11 @@ package me.fortumanov.streamhog.library.service
 
 import me.fortumanov.streamhog.library.domain.LibraryType
 import me.fortumanov.streamhog.library.domain.Person
+import me.fortumanov.streamhog.library.domain.TvShow
 import me.fortumanov.streamhog.library.domain.api.PersonCreditResponse
 import me.fortumanov.streamhog.library.domain.api.PersonDetailsResponse
 import me.fortumanov.streamhog.library.domain.api.PersonLibraryItemResponse
+import me.fortumanov.streamhog.library.domain.api.PersonTvShowEpisodesResponse
 import me.fortumanov.streamhog.library.repository.EpisodePersonRepository
 import me.fortumanov.streamhog.library.repository.MoviePersonRepository
 import me.fortumanov.streamhog.library.repository.PersonRepository
@@ -23,6 +25,7 @@ class PeopleService(
     private val libraryService: LibraryService,
     private val commonExternalMetadataImportService: CommonExternalMetadataImportService,
     private val imageUrlService: ImageUrlService,
+    private val tvShowService: TvShowService,
 ) {
 
     fun findPersonById(id: Long): Person? = repository.findByIdOrNull(id)
@@ -78,6 +81,18 @@ class PeopleService(
             )
         }
     }
+
+    fun findPersonTvShowEpisodes(
+        person: Person,
+        tvShow: TvShow,
+        user: StreamhogUser,
+    ): PersonTvShowEpisodesResponse = PersonTvShowEpisodesResponse(
+        personId = person.id,
+        personName = person.name,
+        tvShowId = tvShow.id,
+        tvShowTitle = tvShow.title,
+        episodes = tvShowService.findPersonEpisodes(tvShow, person.id, user.id),
+    )
 
     private fun mapToPersonCreditResponse(
         personLibraryItemResponse: PersonLibraryItemResponse,

@@ -87,7 +87,9 @@
       <div class="credit-list">
         @for (credit of info.credits; track $index) {
           <a class="credit-row"
-             [routerLink]="credit.libraryType == 'TV_SHOWS' ? ['/tv_show', credit.id] : ['/media', credit.id]">
+             [routerLink]="credit.libraryType == 'TV_SHOWS'
+               ? (credit.count ? ['/person', info.id, 'tv_show', credit.id] : ['/tv_show', credit.id])
+               : ['/media', credit.id]">
             <span class="year">{{ credit.year }}</span>
             @if (credit.libraryType == 'TV_SHOWS') {
               <svg class="type" lucideTv></svg>

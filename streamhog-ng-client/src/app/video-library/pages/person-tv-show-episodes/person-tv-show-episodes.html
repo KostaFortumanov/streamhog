@@ -1,0 +1,23 @@
+@if (details.value(); as details) {
+  <nav class="breadcrumbs">
+    <a [routerLink]="['/person', details.personId]">{{ details.personName }}</a>
+    <svg lucideChevronRight></svg>
+    <a [routerLink]="['/tv_show', details.tvShowId]">{{ details.tvShowTitle }}</a>
+  </nav>
+
+  <div class="metadata mb-3">
+    <span>{{ details.episodes.length }} episodes</span>
+  </div>
+
+  @for (episode of details.episodes; track episode.mediaItemId) {
+    <streamhog-episode-row [image]="episode.imageUrl"
+                           [title]="episode.subtitle"
+                           [overview]="episode.overview ?? null"
+                           [date]="episode.releaseDate ?? null"
+                           [duration]="episode.duration"
+                           [progress]="episode.progressPercentage"
+                           [watched]="episode.watched"
+                           [mediaLink]="'/media/' + episode.mediaItemId"
+                           [playLink]="'/video/' + episode.mediaItemId"/>
+  }
+}

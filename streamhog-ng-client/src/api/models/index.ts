@@ -386,6 +386,14 @@ export interface RatingResponse {
     value: string;
 }
 
+export interface PersonTvShowEpisodesResponse {
+    personId: number;
+    personName: string;
+    tvShowId: number;
+    tvShowTitle: string;
+    episodes: Array<MediaCardItemResponse>;
+}
+
 export interface CastResponse {
     personId: number;
     name: string;

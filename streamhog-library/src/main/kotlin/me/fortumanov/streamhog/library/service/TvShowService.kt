@@ -1,6 +1,7 @@
 package me.fortumanov.streamhog.library.service
 
 import me.fortumanov.streamhog.library.domain.*
+import me.fortumanov.streamhog.library.domain.api.MediaCardItemResponse
 import me.fortumanov.streamhog.library.domain.api.SeasonDetailsResponse
 import me.fortumanov.streamhog.library.domain.api.SeasonResponse
 import me.fortumanov.streamhog.library.domain.api.TvShowDetailsResponse
@@ -88,6 +89,10 @@ class TvShowService(
                 episodes = episodes,
             )
         }
+
+    fun findPersonEpisodes(tvShow: TvShow, personId: Long, userId: Long): List<MediaCardItemResponse> =
+        episodeRepository.findAllForPersonInTvShow(personId, tvShow.id, userId)
+            .map(mapper::toMediaCardItemResponse)
 
     fun findEpisodeById(id: Long): Episode? = episodeRepository.findByIdOrNull(id)
 

@@ -122,6 +122,37 @@ interface EpisodeRepository : JpaRepository<Episode, Long> {
             e.title
         ) from Episode e
             left join WatchHistory wh on e.mediaItem.id = wh.mediaItem.id and wh.user.id = :userId
+            where e.season.tvShow.id = :tvShowId
+            and exists (select 1 from EpisodePerson ep where ep.episode = e and ep.person.id = :personId)
+            order by e.season.number, e.number
+            """
+    )
+    fun findAllForPersonInTvShow(personId: Long, tvShowId: Long, userId: Long): List<MediaItemWithWatchHistory>
+
+    @Query(
+        """select new me.fortumanov.streamhog.library.domain.MediaItemWithWatchHistory(
+            e.mediaItem.id,
+            e.mediaItem.type,
+            e.mediaItem.durationMillis,
+            coalesce(wh.playbackPositionMillis, 0),
+            coalesce(wh.watched, false),
+            coalesce(wh.continueWatching, false),
+            wh.lastPlayed,
+            e.releaseDate,
+            e.overview,
+            null,
+            null,
+            null,
+            e.season.tvShow.id,
+            e.season.tvShow.title,
+            e.season.tvShow.thumbnail.id,
+            e.season.number,
+            e.id,
+            e.number,
+            e.image.id,
+            e.title
+        ) from Episode e
+            left join WatchHistory wh on e.mediaItem.id = wh.mediaItem.id and wh.user.id = :userId
             where e.season.tvShow.id = :tvShowId and e.season.number != 0
             order by e.season.number, e.number
             limit 1
