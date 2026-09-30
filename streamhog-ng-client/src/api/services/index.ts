@@ -13,4 +13,5 @@ export { LibraryService } from "./library.service";
 export { MediaService } from "./media.service";
 export { PeopleService } from "./people.service";
 export { TestControllerService } from "./testController.service";
+export { TranscodeService } from "./transcode.service";
 export { VideoService } from "./video.service";

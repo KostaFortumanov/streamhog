@@ -1,26 +1,32 @@
 import {
+    afterNextRender,
     Component,
     computed,
     ElementRef,
     HostListener,
     inject,
+    Injector,
     OnDestroy,
     OnInit,
     signal,
     viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { concatMap, map, tap } from 'rxjs';
+import { concatMap, map, Subscription, tap } from 'rxjs';
+import Hls, { ErrorData, LoaderConfig } from 'hls.js';
 import { ToastService } from '../../../layout/toasts/toast.service';
-import { VideoMediaItemInfoResponse, VideoService } from '../../../../api';
+import { PlaybackResponse, TranscodeService, VideoMediaItemInfoResponse, VideoService } from '../../../../api';
+import { DeviceCapabilities } from '../../../service/device-capabilities';
 import { Combobox } from '@angular/aria/combobox';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { ListboxPopup } from '../../../shared/listbox/listbox-popup';
 import {
     LucideArrowLeft,
+    LucideAudioLines,
     LucideClosedCaption,
     LucideFastForward,
     LucideFullscreen,
+    LucideInfo,
     LucidePause,
     LucidePictureInPicture,
     LucidePlay,
@@ -32,9 +38,17 @@ import {
 } from '@lucide/angular';
 import { Loading } from '../../../shared/loading/loading';
 import { RangeInput } from '../../components/range-input/range-input';
+import { PlaybackInfo } from '../../components/playback-info/playback-info';
 import { format } from 'date-fns';
 import { QuicklinkDirective } from 'ngx-quicklink';
 import { Location } from '@angular/common';
+
+const TRANSCODE_FRAGMENT_LOAD_POLICY: LoaderConfig = {
+    maxTimeToFirstByteMs: 60_000,
+    maxLoadTimeMs: 120_000,
+    timeoutRetry: { maxNumRetry: 2, retryDelayMs: 0, maxRetryDelayMs: 0 },
+    errorRetry: { maxNumRetry: 3, retryDelayMs: 1000, maxRetryDelayMs: 8000 },
+};
 
 @Component({
     selector: 'video-player',
@@ -50,9 +64,12 @@ import { Location } from '@angular/common';
         LucideFastForward,
         LucideSkipForward,
         LucideClosedCaption,
+        LucideAudioLines,
         LucideVolume2,
         LucidePictureInPicture,
         LucideFullscreen,
+        LucideInfo,
+        PlaybackInfo,
         LucideVolumeOff,
         LucidePlay,
         RouterLink,
@@ -68,6 +85,9 @@ export class VideoPlayer implements OnInit, OnDestroy {
     location = inject(Location);
     toastService = inject(ToastService);
     videoService = inject(VideoService);
+    transcodeService = inject(TranscodeService);
+    deviceCapabilities = inject(DeviceCapabilities);
+    injector = inject(Injector);
 
     videoElement = viewChild.required<ElementRef<HTMLVideoElement>>('video');
 
@@ -80,29 +100,38 @@ export class VideoPlayer implements OnInit, OnDestroy {
     volume = signal(100);
     showControls = signal(false);
     selectedSubtitleId = signal<number | undefined>(undefined);
+    selectedAudioId = signal<number | undefined>(undefined);
+    playback = signal<PlaybackResponse | undefined>(undefined);
+    showPlaybackInfo = signal(false);
+    subtitleUrls = signal<Record<number, string>>({});
 
     textSubtitleStreams = computed(() =>
         this.mediaInfo()?.subtitleStreams.filter(it => it.textStream) ?? [],
+    );
+    selectableSubtitleStreams = computed(() =>
+        this.mediaInfo()?.subtitleStreams.filter(it => it.textStream || it.imageStream) ?? [],
     );
     subtitleOptions = computed<{
         id: number | undefined;
         displayLabel: string;
     }[]>(() => [
         { id: undefined, displayLabel: 'Off' },
-        ...this.textSubtitleStreams().map(it => ({ id: it.id, displayLabel: it.displayLabel })),
+        ...this.selectableSubtitleStreams().map(it => ({ id: it.id, displayLabel: it.displayLabel })),
     ]);
     selectedSubtitle = computed(() =>
         this.subtitleOptions().find(it => it.id === this.selectedSubtitleId()),
+    );
+    audioOptions = computed(() =>
+        this.mediaInfo()?.audioStreams.map(it => ({ id: it.id, displayLabel: it.displayLabel })) ?? [],
+    );
+    selectedAudio = computed(() =>
+        this.audioOptions().find(it => it.id === this.selectedAudioId()),
     );
 
     formattedCurrentTime = computed(() => this.formatTime(this.currentTime()));
     endsAt = computed(() => {
         const remaining = this.duration() - this.currentTime();
         return format(new Date(Date.now() + remaining * 1000), 'p');
-    });
-    videoSrc = computed(() => {
-        const mediaItemId = this.mediaInfo()?.id;
-        return mediaItemId ? `/api/video/${mediaItemId}/stream` : undefined;
     });
     title = computed(() => {
         const mediaInfo = this.mediaInfo();
@@ -122,13 +151,33 @@ export class VideoPlayer implements OnInit, OnDestroy {
     private readonly reportIntervalSeconds = 10;
     private lastReportedSeconds: number | null = null;
 
+    private hls?: Hls;
+    private playbackSubscription?: Subscription;
+    private startSeconds = 0;
+    private autoplay = true;
+    private initialized = false;
+    private mediaErrorRecovered = false;
+    private networkErrorRetried = false;
+    private loadingSubtitleIds = new Set<number>();
+    private subtitleSubscriptions = new Subscription();
+
     ngOnInit() {
         this.route.params.pipe(
             tap(() => this.loading.set(true)),
             map(params => +params['id']),
             concatMap(id => this.videoService.getMediaItemInfo(id)),
         ).subscribe({
-            next: info => this.mediaInfo.set(info),
+            next: info => {
+                this.initialized = false;
+                this.clearSubtitles();
+                this.mediaInfo.set(info);
+                this.selectedAudioId.set(info.audioStreamId);
+                this.selectedSubtitleId.set(
+                    info.subtitleStreamId ?? this.textSubtitleStreams().find(it => it.default)?.id,
+                );
+                this.loadSubtitle(this.selectedSubtitleId());
+                this.startPlayback(info.playbackPositionMillis / 1000);
+            },
             error: () => this.onLoadError(),
         });
     }
@@ -166,7 +215,8 @@ export class VideoPlayer implements OnInit, OnDestroy {
     }
 
     onTimeUpdate() {
-        this.currentTime.set(this.videoElement().nativeElement.currentTime);
+        const video = this.videoElement().nativeElement;
+        this.currentTime.set(video.currentTime);
         if (Math.abs(this.currentTime() - (this.lastReportedSeconds ?? 0)) >= this.reportIntervalSeconds) {
             this.updateWatchProgress();
         }
@@ -192,21 +242,22 @@ export class VideoPlayer implements OnInit, OnDestroy {
         const video = this.videoElement().nativeElement;
         this.duration.set(video.duration);
 
-        const mediaInfo = this.mediaInfo();
-        if (mediaInfo && mediaInfo.playbackPositionMillis > 0) {
-            video.currentTime = mediaInfo.playbackPositionMillis / 1000;
-        } else {
-            video.currentTime = 0;
+        if (Math.abs(video.currentTime - this.startSeconds) > 0.5) {
+            video.currentTime = this.startSeconds;
         }
         this.currentTime.set(video.currentTime);
-        this.updateWatchProgress();
-        this.lastReportedSeconds = video.currentTime;
-
-        const subtitleId = mediaInfo?.subtitleStreamId ?? this.textSubtitleStreams().find(it => it.default)?.id;
-        this.selectedSubtitleId.set(subtitleId);
         this.applyTextTrack();
 
-        video.play().then();
+        if (this.autoplay) {
+            video.play().catch(() => this.playing.set(false));
+        }
+
+        if (this.initialized) {
+            return;
+        }
+        this.initialized = true;
+        this.updateWatchProgress();
+        this.lastReportedSeconds = video.currentTime;
 
         if ('mediaSession' in navigator) {
             const backdropUrl = this.mediaInfo()?.backdropUrl;
@@ -215,6 +266,12 @@ export class VideoPlayer implements OnInit, OnDestroy {
                 artwork: backdropUrl ? [{ src: backdropUrl }] : [],
             });
         }
+    }
+
+    onPlaying() {
+        this.playing.set(true);
+        this.mediaErrorRecovered = false;
+        this.networkErrorRetried = false;
     }
 
     onLoadError() {
@@ -254,18 +311,134 @@ export class VideoPlayer implements OnInit, OnDestroy {
     }
 
     onSubtitleChange(option: { id: number | undefined, displayLabel: string }) {
+        const burnedIn = this.playback()?.burnInSubtitleStreamId != null;
+        const burnIn = this.selectableSubtitleStreams().some(it => it.id === option.id && it.imageStream);
         this.selectedSubtitleId.set(option.id);
-        this.applyTextTrack();
+        if (burnedIn || burnIn) {
+            this.reloadPlayback();
+        } else {
+            this.applyTextTrack();
+        }
         this.updateWatchProgress(true);
     }
 
-    private applyTextTrack() {
-        const tracks = this.videoElement().nativeElement.textTracks;
-        const streams = this.textSubtitleStreams();
-        const selectedId = this.selectedSubtitleId();
-        for (let i = 0; i < streams.length; i++) {
-            tracks[i].mode = streams[i].id === selectedId ? 'showing' : 'disabled';
+    onAudioChange(option: { id: number, displayLabel: string }) {
+        if (option.id === this.selectedAudioId()) {
+            return;
         }
+        this.selectedAudioId.set(option.id);
+        this.reloadPlayback();
+        this.updateWatchProgress(true);
+    }
+
+    private startPlayback(startSeconds: number, autoplay = true) {
+        const mediaInfo = this.mediaInfo();
+        if (!mediaInfo) {
+            return;
+        }
+
+        this.loading.set(true);
+        this.startSeconds = startSeconds;
+        this.autoplay = autoplay;
+        this.playbackSubscription?.unsubscribe();
+        this.playbackSubscription = this.videoService.createPlayback(mediaInfo.id, {
+            capabilities: this.deviceCapabilities.get(),
+            audioStreamId: this.selectedAudioId(),
+            subtitleStreamId: this.selectedSubtitleId(),
+            startPositionMillis: Math.floor(startSeconds * 1000),
+        }).subscribe({
+            next: playback => this.attachPlayback(playback),
+            error: () => this.onLoadError(),
+        });
+    }
+
+    private reloadPlayback() {
+        const video = this.videoElement().nativeElement;
+        this.startPlayback(video.currentTime, !video.paused);
+    }
+
+    private attachPlayback(playback: PlaybackResponse) {
+        this.detachPlayback();
+        this.playback.set(playback);
+        this.selectedAudioId.set(playback.audioStreamId);
+
+        const video = this.videoElement().nativeElement;
+        if (playback.method === 'TRANSCODE' && Hls.isSupported()) {
+            this.hls = new Hls({
+                startPosition: this.startSeconds,
+                // segments are produced on demand, a seek can take a while to restart the transcode
+                fragLoadPolicy: { default: TRANSCODE_FRAGMENT_LOAD_POLICY },
+            });
+            this.hls.on(Hls.Events.ERROR, (_, data) => this.onHlsError(data));
+            this.hls.loadSource(playback.url);
+            this.hls.attachMedia(video);
+        } else {
+            video.src = playback.url;
+        }
+    }
+
+    private detachPlayback() {
+        this.hls?.destroy();
+        this.hls = undefined;
+
+        const sessionId = this.playback()?.sessionId;
+        if (sessionId) {
+            this.transcodeService.deleteTranscodeSession(sessionId).subscribe();
+        }
+        this.playback.set(undefined);
+    }
+
+    private onHlsError(data: ErrorData) {
+        if (!data.fatal) {
+            return;
+        }
+
+        if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !this.mediaErrorRecovered) {
+            this.mediaErrorRecovered = true;
+            this.hls?.recoverMediaError();
+        } else if (data.type === Hls.ErrorTypes.NETWORK_ERROR && !this.networkErrorRetried) {
+            this.networkErrorRetried = true;
+            this.reloadPlayback();
+        } else {
+            this.onLoadError();
+        }
+    }
+
+    private applyTextTrack() {
+        const selectedId = this.selectedSubtitleId();
+        this.loadSubtitle(selectedId);
+
+        const tracks = this.videoElement().nativeElement.textTracks;
+        for (let i = 0; i < tracks.length; i++) {
+            tracks[i].mode = tracks[i].id === `subtitle-${selectedId}` ? 'showing' : 'disabled';
+        }
+    }
+
+    private loadSubtitle(id: number | undefined) {
+        if (id === undefined || this.loadingSubtitleIds.has(id) || !this.textSubtitleStreams().some(it => it.id === id)) {
+            return;
+        }
+
+        this.loadingSubtitleIds.add(id);
+        this.subtitleSubscriptions.add(this.videoService.getSubtitlesText(id).subscribe({
+            next: text => {
+                const url = URL.createObjectURL(new Blob([text], { type: 'text/vtt' }));
+                this.subtitleUrls.update(it => ({ ...it, [id]: url }));
+                afterNextRender(() => this.applyTextTrack(), { injector: this.injector });
+            },
+            error: () => {
+                this.loadingSubtitleIds.delete(id);
+                this.toastService.error('Failed to load subtitles');
+            },
+        }));
+    }
+
+    private clearSubtitles() {
+        this.subtitleSubscriptions.unsubscribe();
+        this.subtitleSubscriptions = new Subscription();
+        this.loadingSubtitleIds.clear();
+        Object.values(this.subtitleUrls()).forEach(url => URL.revokeObjectURL(url));
+        this.subtitleUrls.set({});
     }
 
     private clickTimeout: any = null;
@@ -348,6 +521,11 @@ export class VideoPlayer implements OnInit, OnDestroy {
         }
     }
 
+    @HostListener('window:keydown.i')
+    togglePlaybackInfo() {
+        this.showPlaybackInfo.update(it => !it);
+    }
+
     @HostListener('window:keydown.m')
     toggleMute() {
         this.videoElement().nativeElement.volume = this.muted() ? this.volume() / 100 : 0;
@@ -394,6 +572,10 @@ export class VideoPlayer implements OnInit, OnDestroy {
         clearTimeout(this.hideTimeout);
         clearTimeout(this.clickTimeout);
 
+        this.playbackSubscription?.unsubscribe();
+        this.detachPlayback();
+        this.clearSubtitles();
+
         const video = this.videoElement().nativeElement;
         video.pause();
         video.removeAttribute('src');
@@ -417,6 +599,7 @@ export class VideoPlayer implements OnInit, OnDestroy {
         this.lastReportedSeconds = positionSeconds;
         this.videoService.updateWatchProgress(mediaItemId, {
             playbackPositionMillis: Math.floor(positionSeconds * 1000),
+            audioId: this.selectedAudioId(),
             subtitleId: this.selectedSubtitleId(),
         }).subscribe();
     }

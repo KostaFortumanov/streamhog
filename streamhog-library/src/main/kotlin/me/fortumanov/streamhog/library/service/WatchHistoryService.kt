@@ -28,6 +28,7 @@ class WatchHistoryService(
         mediaItem: MediaItem,
         user: StreamhogUser,
         playbackPositionMillis: Long,
+        audioId: Long?,
         subtitleId: Long?,
     ) {
         val existing = watchHistoryRepository.findByMediaItemIdAndUserId(mediaItem.id, user.id)
@@ -35,6 +36,7 @@ class WatchHistoryService(
         val watched = existing?.watched == true || fullyWatched
         val continueWatching = includeInContinueWatching(mediaItem.durationMillis, playbackPositionMillis)
         val shouldIncrementPlayCount = fullyWatched && (existing?.watched != true || existing.continueWatching)
+        val audioStream = audioId?.let { mediaItemStreamRepository.findByIdAndType(audioId, MediaStreamType.AUDIO) }
         val subtitleStream =
             subtitleId?.let { mediaItemStreamRepository.findByIdAndType(subtitleId, MediaStreamType.SUBTITLE) }
 
@@ -45,6 +47,7 @@ class WatchHistoryService(
                 watched = watched,
                 continueWatching = continueWatching,
                 playCount = existing.playCount + if (shouldIncrementPlayCount) 1 else 0,
+                audioStream = audioStream,
                 subtitleStream = subtitleStream,
             )
         } else {
@@ -57,7 +60,7 @@ class WatchHistoryService(
                     watched = watched,
                     continueWatching = continueWatching,
                     playCount = if (shouldIncrementPlayCount) 1 else 0,
-                    audioStream = null,
+                    audioStream = audioStream,
                     subtitleStream = subtitleStream,
                 )
             )

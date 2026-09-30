@@ -4,10 +4,13 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import me.fortumanov.streamhog.errors.NotFoundException
 import me.fortumanov.streamhog.library.domain.MediaStreamType
 import me.fortumanov.streamhog.library.domain.api.MediaCardItemResponse
+import me.fortumanov.streamhog.library.domain.api.PlaybackResponse
 import me.fortumanov.streamhog.library.domain.api.VideoMediaItemInfoResponse
 import me.fortumanov.streamhog.library.service.MediaItemService
+import me.fortumanov.streamhog.library.service.PlaybackService
 import me.fortumanov.streamhog.library.service.SubtitleService
 import me.fortumanov.streamhog.library.service.WatchHistoryService
+import me.fortumanov.streamhog.requests.PlaybackRequest
 import me.fortumanov.streamhog.requests.WatchProgressRequest
 import me.fortumanov.streamhog.security.service.StreamhogUserService
 import org.springframework.core.io.FileSystemResource
@@ -27,6 +30,7 @@ class VideoController(
     val mediaItemService: MediaItemService,
     val subtitleService: SubtitleService,
     val watchHistoryService: WatchHistoryService,
+    val playbackService: PlaybackService,
     val userService: StreamhogUserService,
 ) {
 
@@ -37,6 +41,20 @@ class VideoController(
     ): VideoMediaItemInfoResponse =
         mediaItemService.findVideoMediaItemInfo(mediaItemId, currentUser(authentication))
             ?: throw NotFoundException("Video with id [$mediaItemId] not found")
+
+    @PostMapping("/{mediaItemId}/playback")
+    fun createPlayback(
+        @PathVariable mediaItemId: Long,
+        @RequestBody request: PlaybackRequest,
+        authentication: Authentication,
+    ): PlaybackResponse = playbackService.createPlayback(
+        mediaItemId = mediaItemId,
+        user = currentUser(authentication),
+        capabilities = request.capabilities,
+        audioStreamId = request.audioStreamId,
+        subtitleStreamId = request.subtitleStreamId,
+        startPositionMillis = request.startPositionMillis,
+    ) ?: throw NotFoundException("Media with id [$mediaItemId] not found")
 
     @GetMapping("/{mediaItemId}/stream")
     fun getVideo(@PathVariable mediaItemId: Long): ResponseEntity<FileSystemResource> {
@@ -83,6 +101,7 @@ class VideoController(
         mediaItem = findMediaItem(mediaItemId),
         user = currentUser(authentication),
         playbackPositionMillis = request.playbackPositionMillis,
+        audioId = request.audioId,
         subtitleId = request.subtitleId,
     )
 

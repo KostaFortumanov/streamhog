@@ -12,4 +12,5 @@ data class StreamResponse(
     val type: MediaStreamType,
     val displayLabel: String,
     val textStream: Boolean,
+    val imageStream: Boolean,
 )

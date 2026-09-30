@@ -20,5 +20,6 @@ data class VideoMediaItemInfoResponse(
     val chapters: List<ChapterResponse>,
     val backdropUrl: String?,
     val playbackPositionMillis: Long,
+    val audioStreamId: Long?,
     val subtitleStreamId: Long?,
 )

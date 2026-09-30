@@ -131,6 +131,7 @@ interface WatchHistoryRepository : JpaRepository<WatchHistory, Long> {
             wh.continueWatching = :continueWatching,
             wh.lastPlayed = :lastPlayed,
             wh.playCount = :playCount,
+            wh.audioStream = :audioStream,
             wh.subtitleStream = :subtitleStream
         where wh.id = :id
         """
@@ -141,6 +142,7 @@ interface WatchHistoryRepository : JpaRepository<WatchHistory, Long> {
         watched: Boolean,
         continueWatching: Boolean,
         playCount: Int,
+        audioStream: MediaItemStream?,
         subtitleStream: MediaItemStream?,
         lastPlayed: LocalDateTime = LocalDateTime.now(),
     ): Int

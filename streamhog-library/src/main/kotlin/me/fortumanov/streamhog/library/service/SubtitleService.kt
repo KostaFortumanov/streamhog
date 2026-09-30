@@ -1,29 +1,43 @@
 package me.fortumanov.streamhog.library.service
 
+import me.fortumanov.streamhog.library.configuration.TranscodingProperties
 import me.fortumanov.streamhog.library.domain.MediaItem
 import me.fortumanov.streamhog.library.domain.MediaItemStream
 import me.fortumanov.streamhog.library.domain.MediaStreamType
 import org.springframework.stereotype.Service
 import java.nio.file.Path
-import kotlin.io.path.absolutePathString
-import kotlin.io.path.extension
-import kotlin.io.path.nameWithoutExtension
+import java.nio.file.StandardCopyOption
+import kotlin.io.path.*
 
 @Service
 class SubtitleService(
     private val nameParser: NameParser,
     private val ffmpegService: FfMpegService,
+    private val properties: TranscodingProperties,
 ) {
 
     fun getSubtitleText(stream: MediaItemStream): String? {
         val text = if (stream.external) {
             stream.path?.let { ffmpegService.convertSubtitle(Path.of(it)) }
         } else {
-            // TODO cache extracted subtitles
-            ffmpegService.extractSubtitles(Path.of(stream.mediaItem.path), stream.index)
+            extractSubtitles(stream)
         }
 
         return text?.let { setVttLinePosition(it, "-3") }
+    }
+
+    private fun extractSubtitles(stream: MediaItemStream): String? {
+        val cacheFile = properties.directory.resolve("subtitles").resolve("${stream.id}.vtt")
+        if (cacheFile.exists()) {
+            return cacheFile.readText()
+        }
+
+        return ffmpegService.extractSubtitles(Path.of(stream.mediaItem.path), stream.index)?.also { text ->
+            cacheFile.createParentDirectories()
+            val tempFile = createTempFile(cacheFile.parent, "${stream.id}-", ".tmp")
+            tempFile.writeText(text)
+            tempFile.moveTo(cacheFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+        }
     }
 
     fun matchSubtitles(videoFiles: List<Path>, subtitlesFiles: List<Path>): Map<Path, List<Path>> {

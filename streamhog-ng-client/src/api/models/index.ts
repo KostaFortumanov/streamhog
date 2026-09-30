@@ -14,7 +14,70 @@ export interface ErrorMessageResponse {
 
 export interface WatchProgressRequest {
     playbackPositionMillis: number;
+    audioId?: number;
     subtitleId?: number;
+}
+
+export interface ClientCapabilities {
+    containers: Array<string>;
+    videoCodecs: Array<CodecCapability>;
+    audioCodecs: Array<CodecCapability>;
+    maxBitrate?: number;
+    hls: boolean;
+}
+
+export interface CodecCapability {
+    codec: string;
+    conditions: Array<string>;
+}
+
+export interface PlaybackRequest {
+    capabilities: ClientCapabilities;
+    audioStreamId?: number;
+    subtitleStreamId?: number;
+    startPositionMillis: number;
+}
+
+export interface PlaybackAudioInfo {
+    action: 'COPY' | 'TRANSCODE';
+    codec: string;
+    profile?: string;
+    channels?: number;
+    encoder?: string;
+    outputChannels?: number;
+    bitrate?: string;
+}
+
+export interface PlaybackResponse {
+    method: 'DIRECT' | 'TRANSCODE';
+    url: string;
+    sessionId?: string;
+    videoAction: 'COPY' | 'TRANSCODE';
+    audioAction: 'COPY' | 'TRANSCODE';
+    audioStreamId?: number;
+    burnInSubtitleStreamId?: number;
+    reasons: Array<'CONTAINER_NOT_SUPPORTED' | 'VIDEO_CODEC_NOT_SUPPORTED' | 'AUDIO_CODEC_NOT_SUPPORTED' | 'BITRATE_TOO_HIGH' | 'AUDIO_TRACK_NOT_DEFAULT' | 'SUBTITLE_BURN_IN'>;
+    container: string;
+    bitrate: number;
+    video: PlaybackVideoInfo;
+    audio?: PlaybackAudioInfo;
+}
+
+export interface PlaybackVideoInfo {
+    action: 'COPY' | 'TRANSCODE';
+    codec: string;
+    profile?: string;
+    width?: number;
+    height?: number;
+    bitDepth?: number;
+    hdr: boolean;
+    encoder?: string;
+    outputWidth?: number;
+    outputHeight?: number;
+    hardwareAcceleration: 'NONE' | 'VAAPI';
+    hardwareDecode: boolean;
+    toneMapping: 'NONE' | 'VAAPI' | 'LIBPLACEBO';
+    burnInSubtitle?: string;
 }
 
 export interface LoginRequest {
@@ -41,6 +104,7 @@ export interface StreamResponse {
     type: 'VIDEO' | 'AUDIO' | 'SUBTITLE';
     displayLabel: string;
     textStream: boolean;
+    imageStream: boolean;
 }
 
 export interface VideoMediaItemInfoResponse {
@@ -61,6 +125,7 @@ export interface VideoMediaItemInfoResponse {
     chapters: Array<ChapterResponse>;
     backdropUrl?: string;
     playbackPositionMillis: number;
+    audioStreamId?: number;
     subtitleStreamId?: number;
 }
 
@@ -76,6 +141,30 @@ export interface MediaCardItemResponse {
     watched: boolean;
     imageUrl?: string;
     tvShowId?: number;
+}
+
+export interface TranscodeProgress {
+    frame?: number;
+    fps?: number;
+    outTimeMillis?: number;
+    speed?: number;
+    finished: boolean;
+}
+
+export interface TranscodeStatusResponse {
+    sessionId: string;
+    mediaItemId: number;
+    videoAction: 'COPY' | 'TRANSCODE';
+    audioAction: 'COPY' | 'TRANSCODE';
+    reasons: Array<'CONTAINER_NOT_SUPPORTED' | 'VIDEO_CODEC_NOT_SUPPORTED' | 'AUDIO_CODEC_NOT_SUPPORTED' | 'BITRATE_TOO_HIGH' | 'AUDIO_TRACK_NOT_DEFAULT' | 'SUBTITLE_BURN_IN'>;
+    segmentCount: number;
+    completedSegments: Array<number>;
+    jobStartSegment?: number;
+    running: boolean;
+    exitCode?: number;
+    positionMillis?: number;
+    progress?: TranscodeProgress;
+    errors: Array<string>;
 }
 
 export interface Image {

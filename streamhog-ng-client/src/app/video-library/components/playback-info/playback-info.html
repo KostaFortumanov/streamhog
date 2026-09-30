@@ -1,0 +1,82 @@
+<div class="panel">
+  <div class="header">
+    <span>{{ transcoding() ? 'Transcoding' : 'Direct play' }}</span>
+    <button class="btn btn-icon" title="Close" (click)="close.emit()">
+      <svg lucideX></svg>
+    </button>
+  </div>
+
+  <dl>
+    @if (transcoding()) {
+      <dt>Reason</dt>
+      <dd>{{ reasons() }}</dd>
+    }
+
+    <dt>Container</dt>
+    <dd>{{ playback().container }}</dd>
+
+    <dt>Bitrate</dt>
+    <dd>{{ bitrate(playback().bitrate) }}</dd>
+
+    <dt>Video</dt>
+    <dd>
+      {{ videoSource(playback().video) }}
+      @if (videoTarget(playback().video); as target) {
+        → {{ target }}
+      }
+      @if (videoPipeline(playback().video); as pipeline) {
+        <span class="muted">{{ pipeline }}</span>
+      }
+    </dd>
+
+    @if (playback().audio; as audio) {
+      <dt>Audio</dt>
+      <dd>
+        {{ audioSource(audio) }}
+        @if (audioTarget(audio); as target) {
+          → {{ target }}
+        }
+      </dd>
+    }
+
+    @if (playback().video.burnInSubtitle; as subtitle) {
+      <dt>Subtitles</dt>
+      <dd>Burned in: {{ subtitle }}</dd>
+    }
+
+    @if (transcoding()) {
+      @if (status(); as status) {
+        <dt>Transcoder</dt>
+        <dd>
+          {{ state() }}
+          @if (status.progress; as progress) {
+            <span class="muted">{{ number(progress.speed, 1) }}x speed at {{ number(progress.fps, 0) }} fps</span>
+          }
+        </dd>
+
+        <dt>Transcoded</dt>
+        <dd>{{ finished() ? 'To end' : seconds(transcodedAhead()) + ' ahead' }}</dd>
+
+        <dt>Segments</dt>
+        <dd>
+          {{ status.completedSegments.length }} / {{ status.segmentCount }} ready
+          @if (status.jobStartSegment !== undefined) {
+            <span class="muted">Job started at #{{ status.jobStartSegment }}</span>
+          }
+        </dd>
+
+        @if (status.errors.length > 0) {
+          <dt>Errors</dt>
+          <dd class="errors">
+            @for (error of status.errors.slice(-3); track $index) {
+              <div>{{ error }}</div>
+            }
+          </dd>
+        }
+      } @else {
+        <dt>Transcoder</dt>
+        <dd class="muted">Loading…</dd>
+      }
+    }
+  </dl>
+</div>

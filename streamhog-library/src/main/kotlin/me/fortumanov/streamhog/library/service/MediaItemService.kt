@@ -74,6 +74,7 @@ class MediaItemService(
                     0
                 },
                 // TODO find best match from previous watch history
+                audioStreamId = watchHistory?.audioStream?.id,
                 subtitleStreamId = watchHistory?.subtitleStream?.id,
             )
         }
@@ -343,6 +344,7 @@ class MediaItemService(
                 "Forced".takeIf { !default && forced },
             ).joinToString(" - "),
             textStream = codec in setOf("subrip", "webvtt", "ass", "mov_text"),
+            imageStream = codec in PlaybackDecisionService.IMAGE_SUBTITLE_CODECS,
         )
     }
 
