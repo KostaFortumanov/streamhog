@@ -1,5 +1,7 @@
 package me.fortumanov.streamhog.library.repository
 
+import me.fortumanov.streamhog.library.domain.ImageTarget
+import me.fortumanov.streamhog.library.domain.ImageType
 import me.fortumanov.streamhog.library.domain.external.*
 
 interface VideoMetadataProvider {
@@ -13,4 +15,14 @@ interface VideoMetadataProvider {
     fun findTvEpisodeDetails(externalIds: ExternalIds, seasonNumber: Int, episodeNumber: Int): ExternalEpisode?
 
     fun findPersonDetails(externalIds: ExternalIds): ExternalPersonDetails?
+
+    fun findImages(
+        target: ImageTarget,
+        type: ImageType,
+        externalIds: ExternalIds,
+        seasonNumber: Int? = null,
+        episodeNumber: Int? = null,
+    ): List<ExternalImageCandidate> = emptyList()
+
+    fun imageHosts(): Set<String> = emptySet()
 }

@@ -49,4 +49,19 @@ class MovieMetadataService(
             }
         )
     }
+
+    @Transactional
+    fun replaceMovieRelatedItems(
+        movie: Movie,
+        externalGenres: List<String>,
+        externalKeywords: List<String>,
+        externalPeople: List<ExternalPerson>,
+        externalRatings: List<ExternalRating>,
+    ) {
+        movieGenreRepository.deleteByMovieId(movie.id)
+        movieKeywordRepository.deleteByMovieId(movie.id)
+        moviePersonRepository.deleteByMovieId(movie.id)
+        movieExternalRatingRepository.deleteByMovieId(movie.id)
+        importMovieRelatedItems(movie, externalGenres, externalKeywords, externalPeople, externalRatings)
+    }
 }

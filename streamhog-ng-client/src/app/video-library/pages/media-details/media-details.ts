@@ -1,8 +1,8 @@
 import { Component, ElementRef, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { map, of, startWith } from 'rxjs';
-import { LucideCheck, LucideChevronRight, LucideEllipsisVertical, LucidePlay } from '@lucide/angular';
+import { map, of } from 'rxjs';
+import { LucideChevronRight, LucidePlay, LucideRotateCcw } from '@lucide/angular';
 import { MediaService } from '../../../../api';
 import { Backdrop } from '../../../shared/backdrop/backdrop';
 import { HorizontalScroller } from '../../../shared/horizontal-scroller/horizontal-scroller';
@@ -11,6 +11,9 @@ import { EpisodeRow } from '../../../shared/episode-row/episode-row';
 import { NgOptimizedImage } from '@angular/common';
 import { Ratings } from '../../../shared/ratings/ratings';
 import { QuicklinkDirective } from 'ngx-quicklink';
+import { ItemActions } from '../../../shared/item-actions/item-actions';
+import { reloadOnItemActions } from '../../../shared/item-actions/reload-on-item-actions';
+import { staleWhileReloading } from '../../../shared/item-actions/stale-while-reloading';
 
 @Component({
     selector: 'streamhog-media-details',
@@ -18,8 +21,8 @@ import { QuicklinkDirective } from 'ngx-quicklink';
         RouterLink,
         QuicklinkDirective,
         LucidePlay,
-        LucideCheck,
-        LucideEllipsisVertical,
+        LucideRotateCcw,
+        ItemActions,
         Backdrop,
         HorizontalScroller,
         CastCard,
@@ -37,17 +40,21 @@ export class MediaDetails {
     host = inject(ElementRef<HTMLElement>);
 
     mediaId = toSignal(this.route.params.pipe(map(params => +params['id'])));
+    private load = staleWhileReloading();
     mediaInfo = rxResource({
         params: () => ({ mediaId: this.mediaId() }),
         stream: ({ params }) => {
             if (params.mediaId) {
-                this.scrollToTop();
-                return this.mediaService.getMediaDetails(params.mediaId).pipe(startWith(undefined));
+                return this.load(params, this.mediaService.getMediaDetails(params.mediaId), () => this.scrollToTop());
             }
 
             return of(null);
         },
     });
+
+    constructor() {
+        reloadOnItemActions(this.mediaInfo);
+    }
 
     private scrollToTop() {
         const scroller = this.host.nativeElement.closest('main');

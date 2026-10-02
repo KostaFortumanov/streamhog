@@ -8,12 +8,21 @@
   background-color: rgba(0, 0, 0, 0.3);
   z-index: 9999;
   cursor: pointer;
+}
 
-  svg {
-    width: 48px;
-    height: 48px;
-    animation: spin 1s infinite linear;
-  }
+.inline {
+  display: grid;
+  place-items: center;
+  padding: var(--loading-padding, var(--spacing-4));
+}
+
+.overlay svg,
+.inline svg {
+  width: var(--loading-size, 48px);
+  height: var(--loading-size, 48px);
+  fill: none;
+  color: var(--loading-color, var(--text-primary));
+  animation: spin 1s infinite linear;
 }
 
 @keyframes spin {

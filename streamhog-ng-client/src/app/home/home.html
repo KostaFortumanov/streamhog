@@ -8,6 +8,7 @@
       <streamhog-item-card [image]="library.imageUrl"
                            [overlayText]="library.title"
                            [imageLink]="`library/${library.slug}`"
+                           [actionTarget]="{ type: 'LIBRARY', id: library.id, customImage: library.customImage }"
                            [priority]="true"/>
     }
   </streamhog-horizontal-scroller>
@@ -24,7 +25,8 @@
                            [imageLink]="'/media/' + item.mediaItemId"
                            [titleLink]="item.tvShowId != null ? ('/tv_show/' + item.tvShowId) : ('/media/' + item.mediaItemId)"
                            [subTitleLink]="item.tvShowId != null ? ('/media/' + item.mediaItemId) : null"
-                           [playLink]="'/video/' + item.mediaItemId"/>
+                           [playLink]="'/video/' + item.mediaItemId"
+                           [actionTarget]="{ type: item.type, id: item.mediaItemId }"/>
     }
   </streamhog-horizontal-scroller>
 }
@@ -38,7 +40,8 @@
                            [imageLink]="'/media/' + item.mediaItemId"
                            [titleLink]="item.tvShowId != null ? ('/tv_show/' + item.tvShowId) : ('/media/' + item.mediaItemId)"
                            [subTitleLink]="item.tvShowId != null ? ('/media/' + item.mediaItemId) : null"
-                           [playLink]="'/video/' + item.mediaItemId"/>
+                           [playLink]="'/video/' + item.mediaItemId"
+                           [actionTarget]="{ type: item.type, id: item.mediaItemId }"/>
     }
   </streamhog-horizontal-scroller>
 }
@@ -55,6 +58,7 @@
                                [imageLink]="'/tv_show/' + item.id"
                                [titleLink]="'/tv_show/' + item.id"
                                [playLink]="item.playMediaItemId != null ? ('/video/' + item.playMediaItemId) : null"
+                               [actionTarget]="{ type: 'TV_SHOW', id: item.id }"
                                imageType="POSTER"/>
         } @else {
           <streamhog-item-card [image]="item.posterUrl"
@@ -63,6 +67,7 @@
                                [imageLink]="item.playMediaItemId != null ? ('/media/' + item.playMediaItemId) : null"
                                [titleLink]="item.playMediaItemId != null ? ('/media/' + item.playMediaItemId) : null"
                                [playLink]="item.playMediaItemId != null ? ('/video/' + item.playMediaItemId) : null"
+                               [actionTarget]="item.playMediaItemId != null ? { type: 'MOVIE', id: item.playMediaItemId } : null"
                                imageType="POSTER"/>
         }
       }

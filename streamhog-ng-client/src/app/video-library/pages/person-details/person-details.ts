@@ -16,6 +16,7 @@ import { HorizontalScroller } from '../../../shared/horizontal-scroller/horizont
 import { ItemCard } from '../../../shared/thumbnail/item-card';
 import { DateFormatPipe } from '../../../shared/pipes/date-format-pipe';
 import { QuicklinkDirective } from 'ngx-quicklink';
+import { reloadOnItemActions } from '../../../shared/item-actions/reload-on-item-actions';
 
 @Component({
     selector: 'streamhog-person-details',
@@ -51,6 +52,10 @@ export class PersonDetails {
                 : of(null);
         },
     });
+
+    constructor() {
+        reloadOnItemActions(this.person);
+    }
 
     overviewExpanded = signal(false);
     shouldTruncateOverview = computed(() => (this.person.value()?.overview?.length ?? 0) > this.overviewLimit);

@@ -3,6 +3,7 @@ package me.fortumanov.streamhog.library.repository
 import me.fortumanov.streamhog.library.domain.EpisodePerson
 import me.fortumanov.streamhog.library.domain.api.PersonCreditResponse
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 
@@ -41,4 +42,8 @@ interface EpisodePersonRepository : JpaRepository<EpisodePerson, Long> {
         """
     )
     fun findTvCreditsByPerson(personId: Long): List<PersonCreditResponse>
+
+    @Modifying
+    @Query("delete from EpisodePerson x where x.episode.id = :episodeId")
+    fun deleteByEpisodeId(episodeId: Long): Int
 }

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { booleanAttribute, Component, input } from '@angular/core';
 import { LucideLoaderCircle } from '@lucide/angular';
 
 @Component({
@@ -10,5 +10,5 @@ import { LucideLoaderCircle } from '@lucide/angular';
     styleUrl: './loading.scss',
 })
 export class Loading {
-
+    inline = input(false, { transform: booleanAttribute });
 }

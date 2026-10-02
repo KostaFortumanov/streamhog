@@ -1,0 +1,15 @@
+@if (canMarkWatched()) {
+  <button type="button" class="btn btn-icon watched-toggle"
+          [class.active]="watchedState()"
+          [class.pending]="pending()"
+          [style.--undo-duration.ms]="commitDelayMs"
+          [attr.aria-pressed]="watchedState()"
+          [attr.aria-label]="pending() ? 'Undo' : watchedState() ? 'Mark unwatched' : 'Mark watched'"
+          [title]="pending() ? 'Undo' : watchedState() ? 'Mark unwatched' : 'Mark watched'"
+          (click)="toggleWatched($event)">
+    <svg lucideCheck></svg>
+  </button>
+}
+@if (isAdmin()) {
+  <streamhog-action-menu [items]="menuItems()" (selected)="onAction($event)"/>
+}

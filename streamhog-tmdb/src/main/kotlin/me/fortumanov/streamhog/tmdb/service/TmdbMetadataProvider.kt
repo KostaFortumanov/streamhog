@@ -1,17 +1,11 @@
 package me.fortumanov.streamhog.tmdb.service
 
 import me.fortumanov.streamhog.commons.util.loggerFor
-import me.fortumanov.streamhog.library.domain.EpisodePersonType
-import me.fortumanov.streamhog.library.domain.ExternalIdType
-import me.fortumanov.streamhog.library.domain.ExternalRatingType
-import me.fortumanov.streamhog.library.domain.ImageType
+import me.fortumanov.streamhog.library.domain.*
 import me.fortumanov.streamhog.library.domain.external.*
 import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
 import me.fortumanov.streamhog.omdb.service.OmdbMetadataProvider
-import me.fortumanov.streamhog.tmdb.domain.TmdbCast
-import me.fortumanov.streamhog.tmdb.domain.TmdbCredits
-import me.fortumanov.streamhog.tmdb.domain.TmdbIds
-import me.fortumanov.streamhog.tmdb.domain.TmdbImages
+import me.fortumanov.streamhog.tmdb.domain.*
 import me.fortumanov.streamhog.tmdb.repository.TmdbApi
 import org.springframework.core.annotation.Order
 import org.springframework.stereotype.Service
@@ -152,6 +146,52 @@ class TmdbMetadataProvider(
         }
     }
 
+    override fun findImages(
+        target: ImageTarget,
+        type: ImageType,
+        externalIds: ExternalIds,
+        seasonNumber: Int?,
+        episodeNumber: Int?,
+    ): List<ExternalImageCandidate> {
+        val tmdbId = externalIds[ExternalIdType.TMDB] ?: return emptyList()
+        val images = when (target) {
+            ImageTarget.MOVIE -> tmdbApi.findMovieImages(tmdbId)
+            ImageTarget.TV_SHOW -> tmdbApi.findTvShowImages(tmdbId)
+            ImageTarget.SEASON -> seasonNumber?.let { tmdbApi.findTvSeasonImages(tmdbId, it) }
+            ImageTarget.EPISODE -> if (seasonNumber != null && episodeNumber != null) {
+                tmdbApi.findTvEpisodeImages(tmdbId, seasonNumber, episodeNumber)
+            } else {
+                null
+            }
+        } ?: return emptyList()
+
+        val candidates = when (type) {
+            ImageType.POSTER -> images.posters
+            ImageType.BACKDROP -> images.backdrops.sortedBy { it.iso6391 != null }
+            ImageType.THUMBNAIL -> if (target == ImageTarget.EPISODE) {
+                images.stills
+            } else {
+                images.backdrops.sortedBy { it.iso6391 == null }
+            }
+
+            ImageType.LOGO -> images.logos
+        }
+
+        return candidates.map { toImageCandidate(it, type) }
+    }
+
+    override fun imageHosts(): Set<String> = setOf(TmdbUrls.IMAGE_HOST)
+
+    private fun toImageCandidate(image: TmdbImage, type: ImageType) = ExternalImageCandidate(
+        url = image.url,
+        previewUrl = image.previewUrl,
+        type = type,
+        width = image.width,
+        height = image.height,
+        language = image.iso6391,
+        source = SOURCE,
+    )
+
     private fun parsePeople(credits: TmdbCredits): List<ExternalPerson> {
         val cast = parseCast(credits.cast, EpisodePersonType.MAIN_CAST)
         val guestStars = parseCast(credits.guestStars, EpisodePersonType.GUEST_STAR)
@@ -227,5 +267,6 @@ class TmdbMetadataProvider(
     companion object {
 
         private const val COMBINE_OMDB_RATINGS = true
+        private const val SOURCE = "TMDB"
     }
 }

@@ -93,5 +93,25 @@ class TmdbApi(
         null
     }
 
+    fun findMovieImages(tmdbId: String): TmdbImages? = findImages("/movie/$tmdbId/images")
+
+    fun findTvShowImages(tmdbId: String): TmdbImages? = findImages("/tv/$tmdbId/images")
+
+    fun findTvSeasonImages(tmdbId: String, seasonNumber: Int): TmdbImages? =
+        findImages("/tv/$tmdbId/season/$seasonNumber/images")
+
+    fun findTvEpisodeImages(tmdbId: String, seasonNumber: Int, episodeNumber: Int): TmdbImages? =
+        findImages("/tv/$tmdbId/season/$seasonNumber/episode/$episodeNumber/images")
+
+    private fun findImages(path: String): TmdbImages? = runCatching {
+        api.get()
+            .uri("$path?include_image_language=en,null")
+            .retrieve()
+            .body<TmdbImages>()
+    }.getOrElse {
+        logger.error("Find tmdb images [{}] failed with error [{}]", path, it.message, it)
+        null
+    }
+
     // TODO episode groups
 }

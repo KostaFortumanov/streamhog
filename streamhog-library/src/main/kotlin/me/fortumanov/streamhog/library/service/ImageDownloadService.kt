@@ -2,6 +2,7 @@ package me.fortumanov.streamhog.library.service
 
 import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.library.domain.Image
+import me.fortumanov.streamhog.library.domain.ImageType
 import me.fortumanov.streamhog.library.domain.external.ExternalImage
 import me.fortumanov.streamhog.library.event.*
 import me.fortumanov.streamhog.library.repository.ImageRepository
@@ -83,6 +84,29 @@ class ImageDownloadService(
         }
     }
 
+    fun downloadImage(directory: String, externalImage: ExternalImage): Image? =
+        downloadImage(metadataPath.resolve(directory), externalImage)
+
+    fun saveUploadedImage(directory: String, bytes: ByteArray, extension: String, type: ImageType): Image {
+        val destination = destinationPath(metadataPath.resolve(directory), type, extension)
+        Files.write(destination, bytes)
+        val [width, height] = readDimensions(destination)
+        return imageRepository.save(
+            Image(
+                id = 0L,
+                path = destination.absolutePathString(),
+                type = type,
+                width = width,
+                height = height,
+            )
+        )
+    }
+
+    fun deleteImage(image: Image) {
+        imageRepository.delete(image)
+        Files.deleteIfExists(Path.of(image.path))
+    }
+
     private fun downloadImage(parentPath: Path, externalImage: ExternalImage): Image? = runCatching {
         val destination = destinationPath(parentPath, externalImage)
         URI.create(externalImage.url).toURL().openStream().use {
@@ -112,10 +136,16 @@ class ImageDownloadService(
         0 to 0
     }
 
-    private fun destinationPath(parentPath: Path, externalImage: ExternalImage): Path {
-        val extension = externalImage.url.substringAfterLast(".").substringBefore("?")
+    private fun destinationPath(parentPath: Path, externalImage: ExternalImage): Path =
+        destinationPath(
+            parentPath = parentPath,
+            type = externalImage.type,
+            extension = externalImage.url.substringAfterLast(".").substringBefore("?"),
+        )
+
+    private fun destinationPath(parentPath: Path, type: ImageType, extension: String): Path {
         val fileName = "${UUID.randomUUID()}.$extension"
-        val path = parentPath.resolve(externalImage.type.name.lowercase())
+        val path = parentPath.resolve(type.name.lowercase())
         Files.createDirectories(path)
         return path.resolve(fileName)
     }

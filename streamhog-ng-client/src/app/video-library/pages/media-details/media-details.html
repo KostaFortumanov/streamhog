@@ -46,12 +46,14 @@
           <svg lucidePlay></svg>
           {{ info.progressPercentage > 0 ? 'Resume' : 'Play' }}
         </a>
-        <button class="btn btn-icon" title="Mark watched">
-          <svg lucideCheck></svg>
-        </button>
-        <button class="btn btn-icon" title="More">
-          <svg lucideEllipsisVertical></svg>
-        </button>
+        @if (info.progressPercentage > 0) {
+          <a class="btn btn-icon" [routerLink]="['/video', info.mediaItemId]" [queryParams]="{ startOver: true }"
+             title="Start over" aria-label="Start over">
+            <svg lucideRotateCcw></svg>
+          </a>
+        }
+        <streamhog-item-actions [target]="{ type: info.mediaItemType, id: info.mediaItemId }"
+                                [watched]="info.watched"/>
       </div>
 
       @if (info.progressPercentage > 0) {
@@ -106,6 +108,7 @@
                                [progress]="item.progressPercentage"
                                [watched]="item.watched"
                                [mediaLink]="'/media/' + item.mediaItemId"
+                               [mediaItemId]="item.mediaItemId"
                                [playLink]="'/video/' + item.mediaItemId"/>
       }
     </section>

@@ -10,7 +10,8 @@
                            [progress]="item.progressPercentage"
                            [imageLink]="'/tv_show/' + item.id"
                            [titleLink]="'/tv_show/' + item.id"
-                           [playLink]="item.playMediaItemId != null ? ('/video/' + item.playMediaItemId) : null"/>
+                           [playLink]="item.playMediaItemId != null ? ('/video/' + item.playMediaItemId) : null"
+                           [actionTarget]="{ type: 'TV_SHOW', id: item.id }"/>
     } @else {
       <streamhog-item-card imageType="POSTER"
                            [image]="item.posterUrl"
@@ -20,7 +21,8 @@
                            [progress]="item.progressPercentage"
                            [imageLink]="item.playMediaItemId != null ? ('/media/' + item.playMediaItemId) : null"
                            [titleLink]="item.playMediaItemId != null ? ('/media/' + item.playMediaItemId) : null"
-                           [playLink]="item.playMediaItemId != null ? ('/video/' + item.playMediaItemId) : null"/>
+                           [playLink]="item.playMediaItemId != null ? ('/video/' + item.playMediaItemId) : null"
+                           [actionTarget]="item.playMediaItemId != null ? { type: 'MOVIE', id: item.playMediaItemId } : null"/>
     }
   }
 </div>

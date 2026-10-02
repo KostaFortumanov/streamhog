@@ -12,6 +12,14 @@ export interface ErrorMessageResponse {
     message: string;
 }
 
+export interface ImageUrlRequest {
+    url: string;
+}
+
+export interface WatchedRequest {
+    watched: boolean;
+}
+
 export interface WatchProgressRequest {
     playbackPositionMillis: number;
     audioId?: number;
@@ -87,6 +95,11 @@ export interface LoginRequest {
 
 export interface TokenResponse {
     token: string;
+}
+
+export interface RefreshRequest {
+    replaceMetadata: boolean;
+    replaceImages: boolean;
 }
 
 export interface ChapterResponse {
@@ -184,6 +197,7 @@ export interface Library {
     paths: Array<string>;
     image?: Image;
     dateLastRefreshed?: string;
+    customImage: boolean;
     dateCreated: string;
 }
 
@@ -409,6 +423,7 @@ export interface MediaItemDetailsResponse {
     duration: string;
     remaining?: string;
     progressPercentage: number;
+    watched: boolean;
     parentalRating?: string;
     year?: string;
     genres: Array<string>;
@@ -448,6 +463,7 @@ export interface TvShowDetailsResponse {
     ratings: Array<RatingResponse>;
     nextUp?: MediaCardItemResponse;
     remaining?: string;
+    watched: boolean;
     seasons: Array<SeasonResponse>;
     cast: Array<CastResponse>;
 }
@@ -470,6 +486,7 @@ export interface LibraryResponse {
     slug: string;
     type: 'MOVIES' | 'TV_SHOWS';
     imageUrl?: string;
+    customImage: boolean;
 }
 
 export interface RecentlyAddedSectionResponse {
@@ -488,6 +505,15 @@ export interface AuthenticationResponse {
     id: number;
     username: string;
     role: 'ADMIN' | 'USER';
+}
+
+export interface ImageCandidateResponse {
+    url: string;
+    previewUrl: string;
+    width?: number;
+    height?: number;
+    language?: string;
+    source: string;
 }
 
 /** Request Options for Angular HttpClient requests */

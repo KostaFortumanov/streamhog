@@ -23,15 +23,17 @@ class MovieService(
 
     fun saveMovie(movie: Movie): Movie = repository.save(movie)
 
+    fun findMoviesByLibraryId(libraryId: Long): List<Movie> = repository.findByMediaItemLibraryId(libraryId)
+
     @Transactional
     fun updateMovieImages(movie: Movie, images: List<Image>) {
         val imagesByType = images.associateBy { it.type }
         repository.updateImages(
             id = movie.id,
-            poster = imagesByType[ImageType.POSTER],
-            backdrop = imagesByType[ImageType.BACKDROP],
-            thumbnail = imagesByType[ImageType.THUMBNAIL],
-            logo = imagesByType[ImageType.LOGO],
+            poster = imagesByType[ImageType.POSTER] ?: movie.poster,
+            backdrop = imagesByType[ImageType.BACKDROP] ?: movie.backdrop,
+            thumbnail = imagesByType[ImageType.THUMBNAIL] ?: movie.thumbnail,
+            logo = imagesByType[ImageType.LOGO] ?: movie.logo,
         )
     }
 

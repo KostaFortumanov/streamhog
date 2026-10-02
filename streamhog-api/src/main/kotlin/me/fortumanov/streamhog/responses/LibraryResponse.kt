@@ -8,4 +8,5 @@ data class LibraryResponse(
     val slug: String,
     val type: LibraryType,
     val imageUrl: String?,
+    val customImage: Boolean,
 )

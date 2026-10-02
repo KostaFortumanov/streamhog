@@ -1,0 +1,44 @@
+:host {
+  display: contents;
+}
+
+.watched-toggle {
+  opacity: var(--action-opacity, 1);
+
+  svg {
+    color: var(--action-icon-color, var(--text-primary));
+  }
+
+  &.active svg {
+    color: var(--primary);
+  }
+
+  // Ring draining while the change can still be undone
+  &.pending {
+    position: relative;
+    opacity: 1;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(var(--primary) var(--undo-progress), transparent 0);
+      mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+      animation: undoCountdown var(--undo-duration) linear forwards;
+      pointer-events: none;
+    }
+  }
+}
+
+@property --undo-progress {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+
+@keyframes undoCountdown {
+  to {
+    --undo-progress: 0%;
+  }
+}

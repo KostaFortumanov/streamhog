@@ -34,6 +34,7 @@ class TvShowService(
         val nextUp = nextUpItem?.let(mapper::toMediaCardItemResponse)
         val cast = tvShowPersonRepository.findByTvShowIdOrderBySort(tvShow.id)
             .map { mapper.toCastResponse(it.person, it.role) }
+        val seasons = findTvShowSeasons(tvShow, userId)
 
         return TvShowDetailsResponse(
             id = tvShow.id,
@@ -48,7 +49,8 @@ class TvShowService(
             ratings = mapper.toRatingResponse(findExternalRatingsByTvShowId(tvShow.id)),
             nextUp = nextUp,
             remaining = nextUpItem?.let(mapper::remaining),
-            seasons = findTvShowSeasons(tvShow, userId),
+            watched = seasons.isNotEmpty() && seasons.all { it.unwatchedEpisodeCount == 0 },
+            seasons = seasons,
             cast = cast,
         )
     }
@@ -109,10 +111,10 @@ class TvShowService(
         val imagesByType = images.associateBy { it.type }
         repository.updateImages(
             id = tvShow.id,
-            poster = imagesByType[ImageType.POSTER],
-            backdrop = imagesByType[ImageType.BACKDROP],
-            thumbnail = imagesByType[ImageType.THUMBNAIL],
-            logo = imagesByType[ImageType.LOGO],
+            poster = imagesByType[ImageType.POSTER] ?: tvShow.poster,
+            backdrop = imagesByType[ImageType.BACKDROP] ?: tvShow.backdrop,
+            thumbnail = imagesByType[ImageType.THUMBNAIL] ?: tvShow.thumbnail,
+            logo = imagesByType[ImageType.LOGO] ?: tvShow.logo,
         )
     }
 
@@ -128,6 +130,18 @@ class TvShowService(
         seasonRepository.findByTvShowIdAndNumberIn(tvShow.id, seasonNumbers)
 
     fun saveSeason(season: Season): Season = seasonRepository.save(season)
+
+    fun findSeasonsByTvShowId(tvShowId: Long): List<Season> = seasonRepository.findByTvShowId(tvShowId)
+
+    fun findEpisodesBySeasonId(seasonId: Long): List<Episode> = episodeRepository.findBySeasonId(seasonId)
+
+    fun findMediaItemIdsBySeasonId(seasonId: Long): List<Long> = episodeRepository.findMediaItemIdsBySeasonId(seasonId)
+
+    fun findMediaItemIdsByTvShowId(tvShowId: Long): List<Long> = episodeRepository.findMediaItemIdsByTvShowId(tvShowId)
+
+    fun findLibraryByTvShowId(tvShowId: Long): Library? = episodeRepository.findLibraryByTvShowId(tvShowId)
+
+    fun findTvShowsByLibraryId(libraryId: Long): List<TvShow> = episodeRepository.findTvShowsByLibraryId(libraryId)
 
     fun saveEpisode(episode: Episode): Episode = episodeRepository.save(episode)
 

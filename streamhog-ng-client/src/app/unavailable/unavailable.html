@@ -1,0 +1,16 @@
+<section class="unavailable-section">
+  <div class="unavailable-card">
+    <div class="header">
+      <img ngSrc="logo.svg" width="100" height="100" priority alt="logo">
+      <h1>502</h1>
+    </div>
+    <div class="message">
+      <svg lucideServerOff></svg>
+      <p>The server is not reachable right now. Please try again in a moment.</p>
+    </div>
+    <button class="btn btn-primary" [disabled]="retrying()" (click)="retry()">
+      <svg lucideRefreshCw></svg>
+      Retry
+    </button>
+  </div>
+</section>

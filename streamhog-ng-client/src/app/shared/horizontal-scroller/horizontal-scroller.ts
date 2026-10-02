@@ -1,4 +1,5 @@
 import { AfterViewInit, Component, ElementRef, input, OnDestroy, signal, viewChild } from '@angular/core';
+import { CdkScrollable } from '@angular/cdk/scrolling';
 import { LucideArrowLeft, LucideArrowRight } from '@lucide/angular';
 import { RestoreScrollDirective } from '../directives/restore-scroll.directive';
 
@@ -8,6 +9,7 @@ import { RestoreScrollDirective } from '../directives/restore-scroll.directive';
         LucideArrowLeft,
         LucideArrowRight,
         RestoreScrollDirective,
+        CdkScrollable,
     ],
     templateUrl: './horizontal-scroller.html',
     styleUrl: './horizontal-scroller.scss',

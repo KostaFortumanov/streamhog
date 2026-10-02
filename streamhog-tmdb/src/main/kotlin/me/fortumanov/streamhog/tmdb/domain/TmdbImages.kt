@@ -40,4 +40,7 @@ data class TmdbImage(
 
     val url: String
         get() = "${TmdbUrls.BASE_IMAGE_URL}$filePath"
+
+    val previewUrl: String
+        get() = "${TmdbUrls.PREVIEW_IMAGE_URL}$filePath"
 }

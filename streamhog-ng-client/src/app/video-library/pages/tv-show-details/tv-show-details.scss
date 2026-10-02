@@ -9,6 +9,10 @@ h1 {
   flex-wrap: wrap;
   gap: var(--spacing-2);
   margin-top: var(--spacing-3);
+
+  .btn-icon svg {
+    color: var(--text-primary);
+  }
 }
 
 .watch-progress {

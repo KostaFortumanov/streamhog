@@ -3,6 +3,7 @@ package me.fortumanov.streamhog.omdb.service
 import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.library.domain.ExternalIdType
 import me.fortumanov.streamhog.library.domain.ExternalRatingType
+import me.fortumanov.streamhog.library.domain.ImageTarget
 import me.fortumanov.streamhog.library.domain.ImageType
 import me.fortumanov.streamhog.library.domain.external.*
 import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
@@ -94,6 +95,41 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
 
     override fun findPersonDetails(externalIds: ExternalIds): ExternalPersonDetails? = null
 
+    override fun findImages(
+        target: ImageTarget,
+        type: ImageType,
+        externalIds: ExternalIds,
+        seasonNumber: Int?,
+        episodeNumber: Int?,
+    ): List<ExternalImageCandidate> {
+        val imdbId = externalIds[ExternalIdType.IMDB] ?: return emptyList()
+        val poster = when (target) {
+            in listOf(ImageTarget.MOVIE, ImageTarget.TV_SHOW) if type == ImageType.POSTER ->
+                omdbApi.findByImdbId(imdbId)?.poster
+
+            ImageTarget.EPISODE if type == ImageType.THUMBNAIL && seasonNumber != null && episodeNumber != null ->
+                omdbApi.findTvEpisodeDetails(imdbId, seasonNumber, episodeNumber)?.poster
+
+            else -> null
+        }
+
+        return listOfNotNull(
+            poster?.ifNotNA()?.let {
+                ExternalImageCandidate(
+                    url = it,
+                    previewUrl = it,
+                    type = type,
+                    width = null,
+                    height = null,
+                    language = null,
+                    source = SOURCE,
+                )
+            }
+        )
+    }
+
+    override fun imageHosts(): Set<String> = setOf("m.media-amazon.com", "ia.media-imdb.com")
+
     fun findRatings(externalIds: ExternalIds): List<ExternalRating> = externalIds[ExternalIdType.IMDB]?.let { imdbId ->
         omdbApi.findByImdbId(imdbId)?.let {
             parseRatings(it)
@@ -146,4 +182,9 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
 
     private fun <T> String.ifNotNA(map: (String) -> T) =
         takeIf { it.isNotBlank() && it != "N/A" }?.let { map(it) }
+
+    companion object {
+
+        private const val SOURCE = "OMDB"
+    }
 }

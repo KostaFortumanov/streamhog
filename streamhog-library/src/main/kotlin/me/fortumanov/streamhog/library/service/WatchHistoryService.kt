@@ -5,13 +5,16 @@ import me.fortumanov.streamhog.library.domain.MediaItem
 import me.fortumanov.streamhog.library.domain.MediaStreamType
 import me.fortumanov.streamhog.library.domain.WatchHistory
 import me.fortumanov.streamhog.library.domain.api.MediaCardItemResponse
+import me.fortumanov.streamhog.library.repository.MediaItemRepository
 import me.fortumanov.streamhog.library.repository.MediaItemStreamRepository
 import me.fortumanov.streamhog.library.repository.WatchHistoryRepository
 import me.fortumanov.streamhog.security.domain.StreamhogUser
 import org.springframework.stereotype.Service
+import java.time.LocalDateTime
 
 @Service
 class WatchHistoryService(
+    private val mediaItemRepository: MediaItemRepository,
     private val mediaItemStreamRepository: MediaItemStreamRepository,
     private val watchHistoryRepository: WatchHistoryRepository,
     private val mapper: Mapper,
@@ -64,6 +67,39 @@ class WatchHistoryService(
                     subtitleStream = subtitleStream,
                 )
             )
+        }
+    }
+
+    @Transactional
+    fun setWatched(mediaItemIds: Collection<Long>, user: StreamhogUser, watched: Boolean) {
+        mediaItemIds.forEach { mediaItemId ->
+            val existing = watchHistoryRepository.findByMediaItemIdAndUserId(mediaItemId, user.id)
+            if (existing != null) {
+                watchHistoryRepository.updateProgress(
+                    id = existing.id,
+                    playbackPositionMillis = 0,
+                    watched = watched,
+                    continueWatching = false,
+                    playCount = existing.playCount + if (watched && !existing.watched) 1 else 0,
+                    audioStream = existing.audioStream,
+                    subtitleStream = existing.subtitleStream,
+                    lastPlayed = if (watched) LocalDateTime.now() else existing.lastPlayed,
+                )
+            } else if (watched) {
+                watchHistoryRepository.save(
+                    WatchHistory(
+                        id = 0L,
+                        mediaItem = mediaItemRepository.getReferenceById(mediaItemId),
+                        user = user,
+                        playbackPositionMillis = 0,
+                        watched = true,
+                        continueWatching = false,
+                        playCount = 1,
+                        audioStream = null,
+                        subtitleStream = null,
+                    )
+                )
+            }
         }
     }
 

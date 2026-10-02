@@ -1,8 +1,9 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ItemCard } from '../thumbnail/item-card';
 import { DateFormatPipe } from '../pipes/date-format-pipe';
 import { QuicklinkDirective } from 'ngx-quicklink';
+import { ItemActionTarget } from '../item-actions/item-action-target';
 
 @Component({
     selector: 'streamhog-episode-row',
@@ -26,4 +27,11 @@ export class EpisodeRow {
 
     mediaLink = input<string | null>(null);
     playLink = input<string | null>(null);
+
+    mediaItemId = input<number | null>(null);
+
+    actionTarget = computed<ItemActionTarget | null>(() => {
+        const mediaItemId = this.mediaItemId();
+        return mediaItemId != null ? { type: 'EPISODE', id: mediaItemId } : null;
+    });
 }

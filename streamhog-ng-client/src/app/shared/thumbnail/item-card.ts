@@ -1,8 +1,10 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, linkedSignal } from '@angular/core';
 import { LowerCasePipe, NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { LucideCheck, LucideEllipsisVertical, LucidePlay } from '@lucide/angular';
+import { LucideCheck, LucidePlay } from '@lucide/angular';
 import { QuicklinkDirective } from 'ngx-quicklink';
+import { ItemActions } from '../item-actions/item-actions';
+import { ItemActionTarget, targetKey } from '../item-actions/item-action-target';
 
 @Component({
     selector: 'streamhog-item-card',
@@ -12,8 +14,8 @@ import { QuicklinkDirective } from 'ngx-quicklink';
         QuicklinkDirective,
         LucidePlay,
         LucideCheck,
-        LucideEllipsisVertical,
         LowerCasePipe,
+        ItemActions,
     ],
     templateUrl: './item-card.html',
     styleUrl: './item-card.scss',
@@ -35,7 +37,14 @@ export class ItemCard {
     watched = input(false);
     numItems = input(0);
 
+    actionTarget = input<ItemActionTarget | null>(null);
+
     numItemsText = computed(() => this.numItems() > 99 ? '99+' : this.numItems());
+
+    watchedState = linkedSignal({
+        source: () => ({ watched: this.watched(), key: targetKey(this.actionTarget()) }),
+        computation: source => source.watched,
+    });
 
     protected readonly placeholder = 'placeholder.svg';
 }

@@ -1,0 +1,82 @@
+<streamhog-modal [heading]="heading()" size="large" (closed)="closed.emit()">
+  @if (imageTypes().length > 1) {
+    <div ngTabs>
+      <ul ngTabList class="image-tabs" selectionMode="follow"
+          [selectedTab]="selectedType()" (selectedTabChange)="onTabChange($event)">
+        @for (type of imageTypes(); track type) {
+          <li ngTab class="image-tab" [value]="type">{{ typeLabels[type] }}</li>
+        }
+      </ul>
+      @for (type of imageTypes(); track type) {
+        <div ngTabPanel class="image-panel" [value]="type">
+          <ng-template ngTabContent>
+            <ng-container [ngTemplateOutlet]="panel"/>
+          </ng-template>
+        </div>
+      }
+    </div>
+  } @else {
+    <ng-container [ngTemplateOutlet]="panel"/>
+  }
+
+  <div modal-actions class="dialog-actions">
+    <button type="button" class="btn btn-link" (click)="cancel()">Cancel</button>
+    <button type="button" class="btn btn-primary" [disabled]="!canSave()" (click)="save()">
+      @if (saving()) {
+        <streamhog-loading inline class="button-loading"/>
+      }
+      Save
+    </button>
+  </div>
+</streamhog-modal>
+
+<ng-template #panel>
+  <div class="upload-row">
+    <label class="btn btn-secondary upload-button">
+      <svg lucideUpload></svg>
+      Upload image
+      <input type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden"
+             (change)="onFileSelected($event)">
+    </label>
+    @if (upload(); as upload) {
+      <span class="text-small-muted upload-name">{{ upload.file.name }}</span>
+    }
+  </div>
+
+  @if (upload(); as upload) {
+    <div class="upload-preview" [class]="selectedType() | lowercase">
+      <img [src]="upload.previewUrl" [alt]="'Uploaded ' + typeLabels[selectedType()]">
+    </div>
+  }
+
+  @if (externalImages()) {
+    @if (candidates.isLoading()) {
+      <streamhog-loading inline/>
+    } @else if (candidates.error()) {
+      <p class="text-subtext">Failed loading images from metadata providers.</p>
+    } @else if (!candidates.value()?.length) {
+      <p class="text-subtext">No {{ typeLabels[selectedType()].toLowerCase() }} images found on metadata providers.</p>
+    } @else {
+      <ul ngListbox class="candidates" [class]="selectedType() | lowercase"
+          orientation="horizontal" selectionMode="explicit"
+          [attr.aria-label]="typeLabels[selectedType()] + ' images'"
+          [value]="selectedValues()" (valueChange)="onCandidateChange($event)">
+        @for (candidate of candidates.value(); track candidate.url) {
+          <li ngOption class="candidate" [value]="candidate.url"
+              [label]="candidate.source + (candidate.width ? ' ' + candidate.width + '×' + candidate.height : '')">
+            <img [src]="candidate.previewUrl" alt="" loading="lazy">
+            <span class="candidate-info">
+              <span class="chip">{{ candidate.source }}</span>
+              @if (candidate.width) {
+                <span>{{ candidate.width }}×{{ candidate.height }}</span>
+              }
+              @if (candidate.language) {
+                <span>{{ candidate.language | uppercase }}</span>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  }
+</ng-template>

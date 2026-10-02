@@ -33,6 +33,9 @@ data class Library(
     @Column(name = "date_last_refreshed")
     val dateLastRefreshed: LocalDateTime?,
 
+    @Column(name = "custom_image")
+    val customImage: Boolean = false,
+
     @Column(name = "date_created")
     val dateCreated: LocalDateTime = LocalDateTime.now(),
 )

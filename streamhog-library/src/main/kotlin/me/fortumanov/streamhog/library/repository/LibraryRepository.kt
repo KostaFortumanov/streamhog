@@ -63,6 +63,16 @@ interface LibraryRepository : JpaRepository<Library, Long> {
     @Query("update Library l set l.image = :image, l.dateLastRefreshed = current_timestamp where l.id =:id")
     fun updateThumbnailAndDateRefreshed(image: Image?, id: Long): Int
 
+    @Modifying
+    @Transactional
+    @Query("update Library l set l.image = :image, l.customImage = :customImage where l.id = :id")
+    fun updateImage(id: Long, image: Image?, customImage: Boolean): Int
+
+    @Modifying
+    @Transactional
+    @Query("update Library l set l.image = :replacement where l.image = :replaced")
+    fun replaceImage(replaced: Image, replacement: Image): Int
+
     @Query(
         """select count(*) from Movie m
         join Image i on m.backdrop.id = i.id 

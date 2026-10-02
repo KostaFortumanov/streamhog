@@ -6,6 +6,7 @@ import { LucideChevronRight } from '@lucide/angular';
 import { PeopleService } from '../../../../api';
 import { EpisodeRow } from '../../../shared/episode-row/episode-row';
 import { QuicklinkDirective } from 'ngx-quicklink';
+import { reloadOnItemActions } from '../../../shared/item-actions/reload-on-item-actions';
 
 @Component({
     selector: 'streamhog-person-tv-show-episodes',
@@ -31,4 +32,8 @@ export class PersonTvShowEpisodes {
             ? this.peopleService.getPersonTvShowEpisodes(params.personId, params.tvShowId)
             : of(null),
     });
+
+    constructor() {
+        reloadOnItemActions(this.details);
+    }
 }

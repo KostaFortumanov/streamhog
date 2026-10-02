@@ -59,7 +59,8 @@
                              [subText]="movie.role ?? null"
                              [imageLink]="'/media/' + movie.libraryItem.playMediaItemId"
                              [titleLink]="'/media/' + movie.libraryItem.playMediaItemId"
-                             [playLink]="'/video/' + movie.libraryItem.playMediaItemId"/>
+                             [playLink]="'/video/' + movie.libraryItem.playMediaItemId"
+                             [actionTarget]="movie.libraryItem.playMediaItemId != null ? { type: 'MOVIE', id: movie.libraryItem.playMediaItemId } : null"/>
       }
     </streamhog-horizontal-scroller>
   }
@@ -76,7 +77,8 @@
                              [subText]="tvShow.role ?? null"
                              [imageLink]="'/tv_show/' + tvShow.libraryItem.id"
                              [titleLink]="'/tv_show/' + tvShow.libraryItem.id"
-                             [playLink]="'/video/' + tvShow.libraryItem.playMediaItemId"/>
+                             [playLink]="'/video/' + tvShow.libraryItem.playMediaItemId"
+                             [actionTarget]="{ type: 'TV_SHOW', id: tvShow.libraryItem.id }"/>
       }
     </streamhog-horizontal-scroller>
   }

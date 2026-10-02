@@ -1,4 +1,6 @@
 .image-button {
+  --action-opacity: 0;
+
   .centered {
     color: var(--text-primary);
     text-shadow: var(--bg-primary) 2px 0;
@@ -56,6 +58,10 @@
     right: var(--spacing-1);
     display: flex;
     gap: var(--spacing-1);
+
+    &:has([aria-expanded='true']) {
+      --action-opacity: 1;
+    }
   }
 
   .progress {
@@ -66,11 +72,19 @@
 
 .image-button:hover,
 .image-button:focus-within {
+  --action-opacity: 1;
+
   .watch-state {
     filter: brightness(60%);
   }
 
   .btn-icon {
     opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .image-button {
+    --action-opacity: 1;
   }
 }

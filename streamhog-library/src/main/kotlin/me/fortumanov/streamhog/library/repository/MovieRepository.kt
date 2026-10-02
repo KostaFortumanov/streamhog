@@ -12,6 +12,8 @@ interface MovieRepository : JpaRepository<Movie, Long> {
 
     fun findMovieByMediaItemId(mediaItemId: Long): Movie?
 
+    fun findByMediaItemLibraryId(libraryId: Long): List<Movie>
+
     @Modifying
     @Query(
         """update Movie m set 

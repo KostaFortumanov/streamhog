@@ -31,20 +31,23 @@
 
       <streamhog-ratings [ratings]="show.ratings"/>
 
-      @if (show.nextUp; as next) {
-        <div class="actions">
+      <div class="actions">
+        @if (show.nextUp; as next) {
           <a class="btn btn-primary" [routerLink]="['/video', next.mediaItemId]">
             <svg lucidePlay></svg>
             {{ next.progressPercentage > 0 ? 'Resume' : 'Play' }}
           </a>
-          <button class="btn btn-icon" title="Mark watched">
-            <svg lucideCheck></svg>
-          </button>
-          <button class="btn btn-icon" title="More">
-            <svg lucideEllipsisVertical></svg>
-          </button>
-        </div>
+          @if (next.progressPercentage > 0) {
+            <a class="btn btn-icon" [routerLink]="['/video', next.mediaItemId]" [queryParams]="{ startOver: true }"
+               title="Start over" aria-label="Start over">
+              <svg lucideRotateCcw></svg>
+            </a>
+          }
+        }
+        <streamhog-item-actions [target]="{ type: 'TV_SHOW', id: show.id }" [watched]="show.watched"/>
+      </div>
 
+      @if (show.nextUp; as next) {
         @if (next.progressPercentage > 0) {
           <div class="watch-progress">
             <div class="progress" [style.--progress.%]="next.progressPercentage"></div>
@@ -76,6 +79,7 @@
                                [progress]="next.progressPercentage"
                                [watched]="next.watched"
                                [mediaLink]="'/media/' + next.mediaItemId"
+                               [mediaItemId]="next.mediaItemId"
                                [playLink]="'/video/' + next.mediaItemId"/>
       </div>
     </section>
@@ -90,7 +94,8 @@
                              [numItems]="season.unwatchedEpisodeCount"
                              [watched]="season.unwatchedEpisodeCount === 0"
                              [imageLink]="'/tv_show/' + show.id + '/season/' + season.number"
-                             [titleLink]="'/tv_show/' + show.id + '/season/' + season.number"/>
+                             [titleLink]="'/tv_show/' + show.id + '/season/' + season.number"
+                             [actionTarget]="{ type: 'SEASON', id: season.id }"/>
       }
     </streamhog-horizontal-scroller>
   }

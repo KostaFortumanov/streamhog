@@ -1,0 +1,15 @@
+<dialog #dialog class="modal" [class]="size()" [attr.aria-labelledby]="headingId"
+        (close)="closed.emit()" (click)="onBackdropClick($event)">
+  <header class="modal-header">
+    <h2 [id]="headingId">{{ heading() }}</h2>
+    <button type="button" class="btn btn-icon" aria-label="Close" (click)="close()">
+      <svg lucideX></svg>
+    </button>
+  </header>
+  <div class="modal-body">
+    <ng-content/>
+  </div>
+  <footer class="modal-footer">
+    <ng-content select="[modal-actions]"/>
+  </footer>
+</dialog>

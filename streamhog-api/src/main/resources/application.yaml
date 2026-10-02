@@ -19,6 +19,11 @@ spring:
     virtual:
       enabled: true
 
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
 springdoc:
   api-docs:
     path: /api-docs

@@ -1,9 +1,9 @@
 import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
 import { AuthProvider } from '../service/auth-provider';
-import { map } from 'rxjs';
+import { catchError, map, of } from 'rxjs';
 
-export const notAuthenticatedGuard: CanActivateFn = (route, _1) => {
+export const notAuthenticatedGuard: CanActivateFn = (route, state) => {
     const router = inject(Router);
     const authProvider = inject(AuthProvider);
 
@@ -16,5 +16,6 @@ export const notAuthenticatedGuard: CanActivateFn = (route, _1) => {
                 return true;
             }
         }),
+        catchError(() => of(router.createUrlTree(['/unavailable'], { queryParams: { returnUrl: state.url } }))),
     );
 };

@@ -1,0 +1,21 @@
+<button type="button" class="btn btn-icon action-menu-trigger"
+        ngMenuTrigger #trigger="ngMenuTrigger" #origin
+        [menu]="menu()" [attr.aria-label]="label()"
+        (click)="$event.preventDefault(); $event.stopPropagation()">
+  <svg lucideEllipsisVertical></svg>
+</button>
+
+<ng-template [cdkConnectedOverlay]="{ origin, usePopover: 'inline' }"
+             [cdkConnectedOverlayOpen]="trigger.expanded()"
+             [cdkConnectedOverlayPositions]="positions"
+             [cdkConnectedOverlayScrollStrategy]="scrollStrategy"
+             (overlayOutsideClick)="onOutsideClick($event)"
+             (detach)="trigger.close()">
+  <div class="action-menu-panel" (click)="$event.preventDefault(); $event.stopPropagation()">
+    <div ngMenu #menu="ngMenu" class="action-menu" (itemSelected)="onItemSelected($event)">
+      @for (item of items(); track item.value) {
+        <div ngMenuItem class="action-menu-item" [value]="item.value">{{ item.label }}</div>
+      }
+    </div>
+  </div>
+</ng-template>

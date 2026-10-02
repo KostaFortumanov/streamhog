@@ -1,6 +1,7 @@
 package me.fortumanov.streamhog.library.service
 
 import me.fortumanov.streamhog.commons.util.formatDuration
+import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.commons.util.progress
 import me.fortumanov.streamhog.library.domain.Image
 import me.fortumanov.streamhog.library.domain.Library
@@ -22,8 +23,11 @@ import kotlin.time.Duration.Companion.milliseconds
 class LibraryService(
     private val repository: LibraryRepository,
     private val imageUrlService: ImageUrlService,
+    private val imageDownloadService: ImageDownloadService,
     private val mapper: Mapper,
 ) {
+
+    private val logger = loggerFor<LibraryService>()
 
     fun findAllLibraries(): List<Library> = repository.findAll()
 
@@ -58,30 +62,53 @@ class LibraryService(
         }
 
     @Transactional
-    fun updateThumbnailAndDateRefreshed(library: Library) {
+    fun updateThumbnailAndDateRefreshed(library: Library, forceImageUpdate: Boolean = false) {
         // TODO config days
-        val shouldUpdateImage = library.image == null
-                || library.dateLastRefreshed?.isBefore(LocalDateTime.now().minusDays(7)) ?: true
+        // custom images are only changed by uploading or removing them, never by a refresh
+        val hasCustomImage = library.customImage && library.image != null
+        val shouldUpdateImage = !hasCustomImage && (forceImageUpdate || library.image == null
+                || library.dateLastRefreshed?.isBefore(LocalDateTime.now().minusDays(7)) ?: true)
 
-        val image = if (shouldUpdateImage) {
-            when (library.type) {
-                LibraryType.MOVIES -> findRandomImage(
-                    library = library,
-                    count = repository::countMovieBackdropImagesForLibrary,
-                    findImage = repository::findMovieBackdropsForLibrary,
-                )
-
-                LibraryType.TV_SHOWS -> findRandomImage(
-                    library = library,
-                    count = repository::countTvShowBackdropImagesForLibrary,
-                    findImage = repository::findTvShowBackdropsForLibrary,
-                )
-            }
-        } else {
-            library.image
-        }
+        val image = if (shouldUpdateImage) findRandomBackdrop(library) else library.image
 
         repository.updateThumbnailAndDateRefreshed(image, library.id)
+        if (library.customImage && !hasCustomImage) {
+            repository.updateImage(library.id, image, customImage = false)
+        }
+    }
+
+    fun updateLibraryImage(library: Library, image: Image) {
+        repository.updateImage(library.id, image, customImage = true)
+    }
+
+    fun replaceImage(replaced: Image, replacement: Image) {
+        repository.replaceImage(replaced, replacement)
+    }
+
+    fun resetLibraryImage(library: Library) {
+        if (!library.customImage) return
+        repository.updateImage(library.id, findRandomBackdrop(library), customImage = false)
+        library.image?.let(::deleteCustomImage)
+    }
+
+    private fun deleteCustomImage(image: Image) {
+        runCatching { imageDownloadService.deleteImage(image) }.onFailure {
+            logger.error("Deleting custom library image [{}] failed with error [{}]", image.path, it.message, it)
+        }
+    }
+
+    private fun findRandomBackdrop(library: Library): Image? = when (library.type) {
+        LibraryType.MOVIES -> findRandomImage(
+            library = library,
+            count = repository::countMovieBackdropImagesForLibrary,
+            findImage = repository::findMovieBackdropsForLibrary,
+        )
+
+        LibraryType.TV_SHOWS -> findRandomImage(
+            library = library,
+            count = repository::countTvShowBackdropImagesForLibrary,
+            findImage = repository::findTvShowBackdropsForLibrary,
+        )
     }
 
     private fun findRandomImage(

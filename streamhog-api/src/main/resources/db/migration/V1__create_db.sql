@@ -17,7 +17,8 @@ create table libraries
     paths               text array                  not null default array [],
     date_created        timestamp without time zone not null default current_timestamp,
     image_id            bigint references images (id),
-    date_last_refreshed timestamp without time zone
+    date_last_refreshed timestamp without time zone,
+    custom_image        boolean                     not null default false
 );
 
 create table media_items

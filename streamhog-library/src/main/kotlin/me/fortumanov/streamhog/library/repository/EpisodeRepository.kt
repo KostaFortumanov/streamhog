@@ -1,9 +1,6 @@
 package me.fortumanov.streamhog.library.repository
 
-import me.fortumanov.streamhog.library.domain.Episode
-import me.fortumanov.streamhog.library.domain.Image
-import me.fortumanov.streamhog.library.domain.MediaItemWithWatchHistory
-import me.fortumanov.streamhog.library.domain.SeasonUnwatchedCount
+import me.fortumanov.streamhog.library.domain.*
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
@@ -14,6 +11,21 @@ import org.springframework.transaction.annotation.Transactional
 interface EpisodeRepository : JpaRepository<Episode, Long> {
 
     fun findByMediaItemId(mediaItemId: Long): Episode?
+
+    @Query("select e from Episode e join fetch e.season join fetch e.mediaItem where e.season.id = :seasonId order by e.number")
+    fun findBySeasonId(seasonId: Long): List<Episode>
+
+    @Query("select e.mediaItem.id from Episode e where e.season.id = :seasonId")
+    fun findMediaItemIdsBySeasonId(seasonId: Long): List<Long>
+
+    @Query("select e.mediaItem.id from Episode e where e.season.tvShow.id = :tvShowId")
+    fun findMediaItemIdsByTvShowId(tvShowId: Long): List<Long>
+
+    @Query("select e.mediaItem.library from Episode e where e.season.tvShow.id = :tvShowId limit 1")
+    fun findLibraryByTvShowId(tvShowId: Long): Library?
+
+    @Query("select distinct e.season.tvShow from Episode e where e.mediaItem.library.id = :libraryId")
+    fun findTvShowsByLibraryId(libraryId: Long): List<TvShow>
 
     @Query(
         """select new me.fortumanov.streamhog.library.domain.SeasonUnwatchedCount(

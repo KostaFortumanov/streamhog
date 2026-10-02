@@ -1,6 +1,7 @@
-import { inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { AuthenticationResponse, AuthService, LoginRequest } from '../../api';
-import { catchError, Observable, of, shareReplay, switchMap } from 'rxjs';
+import { catchError, Observable, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable({
     providedIn: 'root',
@@ -11,6 +12,10 @@ export class AuthProvider {
     private authentication$: Observable<AuthenticationResponse | null> = of(null);
     private checked = false;
 
+    private readonly authentication = signal<AuthenticationResponse | null>(null);
+
+    readonly isAdmin = computed(() => this.authentication()?.role === 'ADMIN');
+
     getAuthentication(forceReload: boolean = false): Observable<AuthenticationResponse | null> {
         if (forceReload) {
             this.checked = false;
@@ -20,9 +25,13 @@ export class AuthProvider {
             this.checked = true;
             this.authentication$ = this.authService.authenticated().pipe(
                 catchError(error => {
-                    console.error(error);
-                    return of(null);
+                    if (error instanceof HttpErrorResponse && (error.status === 401 || error.status === 403)) {
+                        return of(null);
+                    }
+                    this.checked = false;
+                    return throwError(() => error);
                 }),
+                tap(authentication => this.authentication.set(authentication)),
                 shareReplay(1),
             );
         }

@@ -176,10 +176,23 @@ export class VideoPlayer implements OnInit, OnDestroy {
                     info.subtitleStreamId ?? this.textSubtitleStreams().find(it => it.default)?.id,
                 );
                 this.loadSubtitle(this.selectedSubtitleId());
-                this.startPlayback(info.playbackPositionMillis / 1000);
+                this.startPlayback(this.consumeStartOver() ? 0 : info.playbackPositionMillis / 1000);
             },
             error: () => this.onLoadError(),
         });
+    }
+
+    private consumeStartOver(): boolean {
+        const startOver = this.route.snapshot.queryParamMap.get('startOver') === 'true';
+        if (startOver) {
+            this.router.navigate([], {
+                relativeTo: this.route,
+                queryParams: { startOver: null },
+                queryParamsHandling: 'merge',
+                replaceUrl: true,
+            }).then();
+        }
+        return startOver;
     }
 
     togglePlay() {

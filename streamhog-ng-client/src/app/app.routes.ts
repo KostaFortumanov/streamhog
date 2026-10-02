@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { MainNavigation } from './layout/main-navigation/main-navigation';
 import { basicAuthGuard } from './guards/basic-auth.guard';
 import { notAuthenticatedGuard } from './guards/not-authenticated.guard';
+import { serverUnavailableGuard } from './guards/server-unavailable.guard';
 
 export const routes: Routes = [{
     path: '',
@@ -31,11 +32,16 @@ export const routes: Routes = [{
     }],
 }, {
     path: 'video/:id',
+    canActivate: [basicAuthGuard],
     loadComponent: () => import('./video-library/pages/video-player/video-player').then(m => m.VideoPlayer),
 }, {
     path: 'login',
     canActivate: [notAuthenticatedGuard],
     loadComponent: () => import('./login/login').then(m => m.Login),
+}, {
+    path: 'unavailable',
+    canActivate: [serverUnavailableGuard],
+    loadComponent: () => import('./unavailable/unavailable').then(m => m.Unavailable),
 }, {
     path: '**',
     redirectTo: '',

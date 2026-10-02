@@ -1,0 +1,35 @@
+<streamhog-modal heading="Refresh metadata" (closed)="closed.emit()">
+  <p class="text-subtext mb-3">
+    Scans {{ scopeLabel() }} for new files and fills in missing images.
+  </p>
+
+  <label class="switch-field">
+    <input type="checkbox" role="switch" class="switch"
+           [checked]="replaceMetadata()"
+           (change)="replaceMetadata.set($any($event.target).checked)">
+    <span>
+      <span class="switch-label">Replace metadata</span>
+      <span class="text-small-muted">Fetch titles, overviews, cast, genres and ratings again.</span>
+    </span>
+  </label>
+
+  <label class="switch-field">
+    <input type="checkbox" role="switch" class="switch"
+           [checked]="replaceImages()"
+           (change)="replaceImages.set($any($event.target).checked)">
+    <span>
+      <span class="switch-label">Replace images</span>
+      <span class="text-small-muted">Replace existing images, including ones you changed manually.</span>
+    </span>
+  </label>
+
+  <div modal-actions class="dialog-actions">
+    <button type="button" class="btn btn-link" (click)="cancel()">Cancel</button>
+    <button type="button" class="btn btn-primary" [disabled]="submitting()" (click)="submit()">
+      @if (submitting()) {
+        <streamhog-loading inline class="button-loading"/>
+      }
+      Refresh
+    </button>
+  </div>
+</streamhog-modal>

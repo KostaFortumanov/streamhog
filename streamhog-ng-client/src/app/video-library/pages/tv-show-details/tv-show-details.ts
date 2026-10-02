@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { map, of, startWith } from 'rxjs';
-import { LucideCheck, LucideEllipsisVertical, LucidePlay } from '@lucide/angular';
+import { map, of } from 'rxjs';
+import { LucidePlay, LucideRotateCcw } from '@lucide/angular';
 import { NgOptimizedImage } from '@angular/common';
 import { MediaService } from '../../../../api';
 import { Backdrop } from '../../../shared/backdrop/backdrop';
@@ -12,6 +12,9 @@ import { EpisodeRow } from '../../../shared/episode-row/episode-row';
 import { ItemCard } from '../../../shared/thumbnail/item-card';
 import { Ratings } from '../../../shared/ratings/ratings';
 import { QuicklinkDirective } from 'ngx-quicklink';
+import { ItemActions } from '../../../shared/item-actions/item-actions';
+import { reloadOnItemActions } from '../../../shared/item-actions/reload-on-item-actions';
+import { staleWhileReloading } from '../../../shared/item-actions/stale-while-reloading';
 
 @Component({
     selector: 'streamhog-tv-show-details',
@@ -19,8 +22,8 @@ import { QuicklinkDirective } from 'ngx-quicklink';
         RouterLink,
         QuicklinkDirective,
         LucidePlay,
-        LucideCheck,
-        LucideEllipsisVertical,
+        LucideRotateCcw,
+        ItemActions,
         NgOptimizedImage,
         Backdrop,
         HorizontalScroller,
@@ -37,14 +40,19 @@ export class TvShowDetails {
     mediaService = inject(MediaService);
 
     tvShowId = toSignal(this.route.params.pipe(map(params => +params['id'])));
+    private load = staleWhileReloading();
     info = rxResource({
         params: () => ({ id: this.tvShowId() }),
         stream: ({ params }) => {
             if (params.id) {
-                return this.mediaService.getTvShowDetails(params.id).pipe(startWith(undefined));
+                return this.load(params, this.mediaService.getTvShowDetails(params.id));
             }
 
             return of(null);
         },
     });
+
+    constructor() {
+        reloadOnItemActions(this.info);
+    }
 }

@@ -50,6 +50,21 @@ class TvShowMetadataService(
     }
 
     @Transactional
+    fun replaceTvShowRelatedItems(
+        tvShow: TvShow,
+        externalGenres: List<String>,
+        externalKeywords: List<String>,
+        externalPeople: List<ExternalPerson>,
+        externalRatings: List<ExternalRating>,
+    ) {
+        tvShowGenreRepository.deleteByTvShowId(tvShow.id)
+        tvShowKeywordRepository.deleteByTvShowId(tvShow.id)
+        tvShowPersonRepository.deleteByTvShowId(tvShow.id)
+        tvShowExternalRatingRepository.deleteByTvShowId(tvShow.id)
+        importTvShowRelatedItems(tvShow, externalGenres, externalKeywords, externalPeople, externalRatings)
+    }
+
+    @Transactional
     fun importEpisodeRelatedItems(
         episode: Episode,
         externalPeople: List<ExternalPerson>,
@@ -71,5 +86,16 @@ class TvShowMetadataService(
                 )
             }
         )
+    }
+
+    @Transactional
+    fun replaceEpisodeRelatedItems(
+        episode: Episode,
+        externalPeople: List<ExternalPerson>,
+        externalRatings: List<ExternalRating>,
+    ) {
+        episodePersonRepository.deleteByEpisodeId(episode.id)
+        episodeExternalRatingRepository.deleteByEpisodeId(episode.id)
+        importEpisodeRelatedItems(episode, externalPeople, externalRatings)
     }
 }

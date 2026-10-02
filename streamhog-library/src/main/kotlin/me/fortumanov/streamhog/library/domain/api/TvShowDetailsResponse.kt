@@ -13,6 +13,7 @@ data class TvShowDetailsResponse(
     val ratings: List<RatingResponse>,
     val nextUp: MediaCardItemResponse?,
     val remaining: String?,
+    val watched: Boolean,
     val seasons: List<SeasonResponse>,
     val cast: List<CastResponse>,
 )

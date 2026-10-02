@@ -10,6 +10,7 @@ data class MediaItemDetailsResponse(
     val duration: String,
     val remaining: String?,
     val progressPercentage: Int,
+    val watched: Boolean,
     val parentalRating: String?,
     val year: String?,
     val genres: List<String>,

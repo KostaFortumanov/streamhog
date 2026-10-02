@@ -30,7 +30,8 @@ class LibraryController(
             title = it.title,
             slug = it.slug,
             type = it.type,
-            imageUrl = imageUrlService.libraryImageUrl(it)
+            imageUrl = imageUrlService.libraryImageUrl(it),
+            customImage = it.customImage,
         )
     }
 

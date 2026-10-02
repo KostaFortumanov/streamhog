@@ -3,9 +3,9 @@
     <a class="image-link" [routerLink]="imageLink()">
       <img [ngSrc]="image() ?? placeholder" fill [alt]="overlayText()" [priority]="priority()">
     </a>
-    @if (watched() || numItems() > 0) {
+    @if (watchedState() || numItems() > 0) {
       <div class="watch-state">
-        @if (watched()) {
+        @if (watchedState()) {
           <svg lucideCheck></svg>
         } @else {
           {{ numItemsText() }}
@@ -21,14 +21,11 @@
       </a>
     }
 
-    <div class="actions">
-      <button class="btn btn-icon">
-        <svg lucideCheck></svg>
-      </button>
-      <button class="btn btn-icon">
-        <svg lucideEllipsisVertical></svg>
-      </button>
-    </div>
+    @if (actionTarget(); as target) {
+      <div class="actions">
+        <streamhog-item-actions [target]="target" [watched]="watched()" (watchedChange)="watchedState.set($event)"/>
+      </div>
+    }
 
     @if (progress() > 0) {
       <div class="progress" [style.--progress.%]="progress()"></div>
