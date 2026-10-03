@@ -12,7 +12,10 @@ import kotlin.time.Duration.Companion.milliseconds
 @Service
 class Mapper(private val imageUrlService: ImageUrlService) {
 
-    fun toMediaCardItemResponse(item: MediaItemWithWatchHistory) = with(item) {
+    fun toMediaCardItemResponse(
+        item: MediaItemWithWatchHistory,
+        preferEpisodeThumbnail: Boolean = true,
+    ) = with(item) {
         val title = when (type) {
             MediaItemType.EPISODE -> tvShowTitle
             MediaItemType.MOVIE -> movieTitle
@@ -43,7 +46,7 @@ class Mapper(private val imageUrlService: ImageUrlService) {
                     null
                 }
 
-                if (PREFER_EPISODE_THUMBNAIL) {
+                if (preferEpisodeThumbnail) {
                     episodeImageUrl ?: tvShowImageUrl
                 } else {
                     tvShowImageUrl ?: episodeImageUrl
@@ -105,11 +108,5 @@ class Mapper(private val imageUrlService: ImageUrlService) {
         ExternalRatingType.ROTTEN_TOMATOES -> "Rotten Tomatoes"
         ExternalRatingType.META_CRITIC -> "Metacritic"
         ExternalRatingType.COMMUNITY -> "Community"
-    }
-
-    // TODO configs
-    companion object {
-
-        private const val PREFER_EPISODE_THUMBNAIL = true
     }
 }

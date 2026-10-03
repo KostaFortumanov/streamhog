@@ -8,11 +8,3 @@ spring:
 
 directories:
   metadata: ./data/metadata
-
-transcoding:
-  video:
-    hardware-acceleration: vaapi
-    encoder: h264_vaapi
-    encoder-args: [ -qp, "23", -profile:v, high ]
-    tone-mapping:
-      mode: libplacebo

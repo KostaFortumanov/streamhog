@@ -6,13 +6,12 @@ import me.fortumanov.streamhog.library.domain.api.LibraryItemResponse
 import me.fortumanov.streamhog.library.domain.api.RecentlyAddedSectionResponse
 import me.fortumanov.streamhog.library.service.ImageUrlService
 import me.fortumanov.streamhog.library.service.LibraryService
+import me.fortumanov.streamhog.requests.LibraryOrderRequest
 import me.fortumanov.streamhog.responses.LibraryResponse
 import me.fortumanov.streamhog.security.service.StreamhogUserService
+import org.springframework.http.HttpStatus
 import org.springframework.security.core.Authentication
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 
 @RestController
 @Tag(name = "library")
@@ -24,16 +23,27 @@ class LibraryController(
 ) {
 
     @GetMapping
-    fun findAll(): List<LibraryResponse> = libraryService.findAllLibraries().map {
-        LibraryResponse(
-            id = it.id,
-            title = it.title,
-            slug = it.slug,
-            type = it.type,
-            imageUrl = imageUrlService.libraryImageUrl(it),
-            customImage = it.customImage,
-        )
-    }
+    fun findAll(authentication: Authentication): List<LibraryResponse> =
+        libraryService.findLibrariesForUser(currentUser(authentication).id).map {
+            LibraryResponse(
+                id = it.id,
+                title = it.title,
+                slug = it.slug,
+                type = it.type,
+                imageUrl = imageUrlService.libraryImageUrl(it),
+                customImage = it.customImage,
+            )
+        }
+
+    @PutMapping("/order")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun saveLibraryOrder(@RequestBody request: LibraryOrderRequest, authentication: Authentication) =
+        libraryService.saveUserLibraryOrder(currentUser(authentication).id, request.ids)
+
+    @DeleteMapping("/order")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun resetLibraryOrder(authentication: Authentication) =
+        libraryService.resetUserLibraryOrder(currentUser(authentication).id)
 
     @GetMapping("/featured")
     fun findFeaturedItems(authentication: Authentication): List<LibraryItemResponse> =

@@ -1,6 +1,8 @@
 package me.fortumanov.streamhog.library.service
 
 import jakarta.transaction.Transactional
+import me.fortumanov.streamhog.configuration.service.PlaybackConfiguration
+import me.fortumanov.streamhog.configuration.service.UserHomeConfiguration
 import me.fortumanov.streamhog.library.domain.MediaItem
 import me.fortumanov.streamhog.library.domain.MediaStreamType
 import me.fortumanov.streamhog.library.domain.WatchHistory
@@ -18,13 +20,24 @@ class WatchHistoryService(
     private val mediaItemStreamRepository: MediaItemStreamRepository,
     private val watchHistoryRepository: WatchHistoryRepository,
     private val mapper: Mapper,
+    private val playbackConfiguration: PlaybackConfiguration,
+    private val homeConfiguration: UserHomeConfiguration,
 ) {
 
-    fun findContinueWatching(user: StreamhogUser): List<MediaCardItemResponse> =
-        watchHistoryRepository.findContinueWatching(user.id).map(mapper::toMediaCardItemResponse)
+    fun findContinueWatching(user: StreamhogUser): List<MediaCardItemResponse> {
+        val preferEpisodeThumbnail = preferEpisodeThumbnail(user.id)
+        return watchHistoryRepository.findContinueWatching(user.id)
+            .map { mapper.toMediaCardItemResponse(it, preferEpisodeThumbnail) }
+    }
 
-    fun findNextUp(user: StreamhogUser): List<MediaCardItemResponse> =
-        watchHistoryRepository.findNextUp(user.id).map(mapper::toMediaCardItemResponse)
+    fun findNextUp(user: StreamhogUser): List<MediaCardItemResponse> {
+        val preferEpisodeThumbnail = preferEpisodeThumbnail(user.id)
+        return watchHistoryRepository.findNextUp(user.id)
+            .map { mapper.toMediaCardItemResponse(it, preferEpisodeThumbnail) }
+    }
+
+    fun preferEpisodeThumbnail(userId: Long): Boolean =
+        homeConfiguration.preferEpisodeThumbnail(userId)
 
     @Transactional
     fun updateWatchProgress(
@@ -103,26 +116,21 @@ class WatchHistoryService(
         }
     }
 
-    private fun isFullyWatched(durationMillis: Long, positionMillis: Long): Boolean =
-        if (durationMillis <= SHORT_VIDEO_THRESHOLD_MILLIS) {
-            positionMillis >= MIN_WATCHED_MILLIS
+    private fun isFullyWatched(durationMillis: Long, positionMillis: Long): Boolean = with(playbackConfiguration) {
+        if (durationMillis <= shortVideoThreshold.toMillis()) {
+            positionMillis >= minWatched.toMillis()
         } else {
-            positionMillis >= durationMillis - (durationMillis * WATCH_THRESHOLD_FRACTION)
+            positionMillis >= durationMillis - (durationMillis * watchThresholdFraction)
         }
+    }
 
     private fun includeInContinueWatching(durationMillis: Long, positionMillis: Long): Boolean =
-        if (durationMillis <= SHORT_VIDEO_THRESHOLD_MILLIS) {
-            false
-        } else {
-            val buffer = (durationMillis * WATCH_THRESHOLD_FRACTION).toLong()
-            positionMillis >= buffer && positionMillis < durationMillis - buffer
+        with(playbackConfiguration) {
+            if (durationMillis <= shortVideoThreshold.toMillis()) {
+                false
+            } else {
+                val buffer = (durationMillis * watchThresholdFraction).toLong()
+                positionMillis >= buffer && positionMillis < durationMillis - buffer
+            }
         }
-
-    // TODO configs
-    companion object {
-
-        private const val SHORT_VIDEO_THRESHOLD_MILLIS = 300_000L
-        private const val MIN_WATCHED_MILLIS = 30_000L
-        private const val WATCH_THRESHOLD_FRACTION = 0.05
-    }
 }

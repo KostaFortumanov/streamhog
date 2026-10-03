@@ -1,24 +1,24 @@
 package me.fortumanov.streamhog.library.service
 
-import me.fortumanov.streamhog.library.configuration.TranscodingProperties
+import me.fortumanov.streamhog.configuration.service.TranscodingConfiguration
 import me.fortumanov.streamhog.library.domain.playback.SegmentPlan
 import org.springframework.stereotype.Service
-import java.util.Locale
+import java.util.*
 import kotlin.math.ceil
 
 @Service
-class HlsPlaylistService(private val properties: TranscodingProperties) {
+class HlsPlaylistService(private val transcodingConfiguration: TranscodingConfiguration) {
 
     fun fixedSegments(durationMillis: Long): SegmentPlan {
         val duration = durationMillis / 1000.0
-        val length = properties.segmentLengthSeconds
+        val length = transcodingConfiguration.segmentLengthSeconds
         val starts = generateSequence(0.0) { it + length }.takeWhile { it < duration }.toList()
         return SegmentPlan(mergeShortTail(starts + duration))
     }
 
     fun keyframeSegments(keyframes: List<Double>, durationMillis: Long): SegmentPlan {
         val duration = durationMillis / 1000.0
-        val length = properties.segmentLengthSeconds
+        val length = transcodingConfiguration.segmentLengthSeconds
         val boundaries = mutableListOf(0.0)
         keyframes.filter { it < duration }.forEach { keyframe ->
             if (keyframe - boundaries.last() >= length) {

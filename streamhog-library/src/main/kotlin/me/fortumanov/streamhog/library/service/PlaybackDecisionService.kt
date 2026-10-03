@@ -1,6 +1,6 @@
 package me.fortumanov.streamhog.library.service
 
-import me.fortumanov.streamhog.library.configuration.TranscodingProperties
+import me.fortumanov.streamhog.configuration.service.TranscodingConfiguration
 import me.fortumanov.streamhog.library.domain.MediaItem
 import me.fortumanov.streamhog.library.domain.MediaItemStream
 import me.fortumanov.streamhog.library.domain.MediaStreamType
@@ -12,7 +12,7 @@ import kotlin.io.path.extension
 @Service
 class PlaybackDecisionService(
     private val conditionEvaluator: CapabilityConditionEvaluator,
-    private val properties: TranscodingProperties,
+    private val transcodingConfiguration: TranscodingConfiguration,
 ) {
 
     fun decide(
@@ -53,8 +53,8 @@ class PlaybackDecisionService(
 
         val transcode = reasons.isNotEmpty() && capabilities.hls
         val copyVideo = videoSupported && bitrateSupported && burnInSubtitleStream == null &&
-                videoStream.codec in properties.copyVideoCodecs
-        val copyAudio = audioSupported && audioStream?.codec in properties.copyAudioCodecs
+                videoStream.codec in transcodingConfiguration.copyVideoCodecs
+        val copyAudio = audioSupported && audioStream?.codec in transcodingConfiguration.copyAudioCodecs
 
         return PlaybackDecision(
             method = if (transcode) PlaybackMethod.TRANSCODE else PlaybackMethod.DIRECT,

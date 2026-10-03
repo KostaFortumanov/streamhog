@@ -4,7 +4,6 @@ import jakarta.transaction.Transactional
 import me.fortumanov.streamhog.library.domain.Library
 import me.fortumanov.streamhog.library.domain.Movie
 import me.fortumanov.streamhog.library.event.MovieSavedEvent
-import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import java.nio.file.Path
@@ -13,7 +12,7 @@ import java.nio.file.Path
 class MovieScanService(
     private val movieService: MovieService,
     private val movieMetadataService: MovieMetadataService,
-    private val videoMetadataProviders: List<VideoMetadataProvider>,
+    private val metadataProviders: MetadataProviders,
     private val nameParser: NameParser,
     private val mediaItemService: MediaItemService,
     private val eventPublisher: ApplicationEventPublisher,
@@ -24,7 +23,7 @@ class MovieScanService(
         val mediaItem = mediaItemService.scanAndSaveMediaItem(moviePath, subtitlePaths, library)
         if (mediaItem != null) {
             val (title, year) = nameParser.parseNameAndYear(moviePath, library.paths)
-            val externalMovie = videoMetadataProviders.firstNotNullOfOrNull { provider ->
+            val externalMovie = metadataProviders.ordered().firstNotNullOfOrNull { provider ->
                 provider.identifyMovie(title = title, year = year, externalIds = emptyMap())
             }
 

@@ -1,6 +1,7 @@
 package me.fortumanov.streamhog.omdb.service
 
 import me.fortumanov.streamhog.commons.util.loggerFor
+import me.fortumanov.streamhog.configuration.domain.ConfigKeys
 import me.fortumanov.streamhog.library.domain.ExternalIdType
 import me.fortumanov.streamhog.library.domain.ExternalRatingType
 import me.fortumanov.streamhog.library.domain.ImageTarget
@@ -10,12 +11,12 @@ import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
 import me.fortumanov.streamhog.omdb.domain.OmdbItemResponse
 import me.fortumanov.streamhog.omdb.domain.OmdbType
 import me.fortumanov.streamhog.omdb.repository.OmdbApi
-import org.springframework.core.annotation.Order
 import org.springframework.stereotype.Service
 
 @Service
-@Order(1)
 class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider {
+
+    override val name = ConfigKeys.Metadata.OMDB
 
     private val logger = loggerFor<OmdbMetadataProvider>()
 

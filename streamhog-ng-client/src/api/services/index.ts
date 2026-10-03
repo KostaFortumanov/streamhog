@@ -9,11 +9,14 @@
 */
 export { ActionsService } from "./actions.service";
 export { AdminActionsService } from "./adminActions.service";
+export { AdminLibrariesService } from "./adminLibraries.service";
+export { AdminSettingsService } from "./adminSettings.service";
 export { AuthService } from "./auth.service";
 export { ImageService } from "./image.service";
 export { LibraryService } from "./library.service";
 export { MediaService } from "./media.service";
 export { PeopleService } from "./people.service";
+export { SettingsService } from "./settings.service";
 export { TestControllerService } from "./testController.service";
 export { TranscodeService } from "./transcode.service";
 export { VideoService } from "./video.service";

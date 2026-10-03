@@ -7,7 +7,6 @@ import me.fortumanov.streamhog.library.domain.ImageOwner
 import me.fortumanov.streamhog.library.domain.ImageType
 import me.fortumanov.streamhog.library.domain.api.ImageCandidateResponse
 import me.fortumanov.streamhog.library.domain.external.ExternalImage
-import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
 import org.springframework.stereotype.Service
 import java.net.URI
 
@@ -17,7 +16,7 @@ class ImageManagementService(
     private val movieService: MovieService,
     private val tvShowService: TvShowService,
     private val imageDownloadService: ImageDownloadService,
-    private val videoMetadataProviders: List<VideoMetadataProvider>,
+    private val metadataProviders: MetadataProviders,
 ) {
 
     private val logger = loggerFor<ImageManagementService>()
@@ -39,7 +38,7 @@ class ImageManagementService(
             else -> null to null
         }
 
-        return videoMetadataProviders.flatMap { provider ->
+        return metadataProviders.ordered().flatMap { provider ->
             runCatching {
                 provider.findImages(target, type, owner.externalIds, seasonNumber, episodeNumber)
             }.getOrElse {
@@ -63,7 +62,7 @@ class ImageManagementService(
         require(owner.imageTarget != null) { "Only uploaded images are supported" }
 
         val uri = runCatching { URI.create(url) }.getOrNull()
-        val allowedHosts = videoMetadataProviders.flatMap { it.imageHosts() }.toSet()
+        val allowedHosts = metadataProviders.ordered().flatMap { it.imageHosts() }.toSet()
         require(uri != null && uri.scheme in listOf("http", "https") && uri.host in allowedHosts) {
             "Image url [$url] isn't from a supported provider"
         }

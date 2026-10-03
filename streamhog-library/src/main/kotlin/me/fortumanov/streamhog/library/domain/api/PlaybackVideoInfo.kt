@@ -1,7 +1,7 @@
 package me.fortumanov.streamhog.library.domain.api
 
-import me.fortumanov.streamhog.library.configuration.HardwareAcceleration
-import me.fortumanov.streamhog.library.configuration.ToneMappingMode
+import me.fortumanov.streamhog.configuration.domain.HardwareAcceleration
+import me.fortumanov.streamhog.configuration.domain.ToneMappingMode
 import me.fortumanov.streamhog.library.domain.playback.StreamAction
 
 data class PlaybackVideoInfo(

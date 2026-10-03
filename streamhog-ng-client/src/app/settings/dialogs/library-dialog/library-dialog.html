@@ -1,0 +1,48 @@
+<streamhog-modal [heading]="library() ? 'Edit library' : 'Add library'" (closed)="closed.emit()">
+  <form id="library-form" class="library-form" (submit)="$event.preventDefault(); submit()">
+    <label class="field">
+      <span class="field-label">Title</span>
+      <input class="form-control" type="text" required [value]="title()"
+             (input)="title.set($any($event.target).value)">
+    </label>
+
+    <div class="field">
+      <span class="field-label">Type</span>
+      <streamhog-select [options]="typeOptions" bindLabel="label" [disabled]="!!library()"
+                        [value]="type()" (change)="type.set($event)"/>
+      @if (library()) {
+        <span class="text-small-muted">The type can't change after a library is created.</span>
+      }
+    </div>
+
+    <div class="field">
+      <span class="field-label">Folders</span>
+      <ul class="paths">
+        @for (path of paths(); track path) {
+          <li class="path">
+            <span>{{ path }}</span>
+            <button type="button" class="btn btn-icon" [attr.aria-label]="'Remove ' + path" (click)="removePath(path)">
+              <svg lucideX></svg>
+            </button>
+          </li>
+        } @empty {
+          <li class="text-small-muted">No folders added yet</li>
+        }
+      </ul>
+      <button type="button" class="btn btn-link add-folder" (click)="browse()">
+        <svg lucideFolderPlus></svg>
+        Add folder
+      </button>
+    </div>
+  </form>
+
+  <div modal-actions class="dialog-actions">
+    <button type="button" class="btn btn-link" (click)="cancel()">Cancel</button>
+    <button type="submit" form="library-form" class="btn btn-primary" [disabled]="!valid() || submitting()">
+      @if (submitting()) {
+        <streamhog-loading inline class="button-loading"/>
+      }
+      {{ library() ? 'Save' : 'Add' }}
+    </button>
+  </div>
+</streamhog-modal>

@@ -3,7 +3,7 @@ package me.fortumanov.streamhog.library.service
 import jakarta.annotation.PostConstruct
 import jakarta.annotation.PreDestroy
 import me.fortumanov.streamhog.commons.util.loggerFor
-import me.fortumanov.streamhog.library.configuration.TranscodingProperties
+import me.fortumanov.streamhog.configuration.service.TranscodingConfiguration
 import me.fortumanov.streamhog.library.domain.playback.PlaybackDecision
 import me.fortumanov.streamhog.library.domain.playback.StreamAction
 import me.fortumanov.streamhog.library.transcode.*
@@ -18,7 +18,7 @@ import kotlin.io.path.writeText
 
 @Service
 class TranscodeSessionService(
-    private val properties: TranscodingProperties,
+    private val transcodingConfiguration: TranscodingConfiguration,
     private val keyframeService: KeyframeService,
     private val playlistService: HlsPlaylistService,
     private val commandBuilder: FfMpegCommandBuilder,
@@ -26,7 +26,7 @@ class TranscodeSessionService(
 
     private val logger = loggerFor<TranscodeSessionService>()
     private val sessions = ConcurrentHashMap<UUID, TranscodeSession>()
-    private val sessionsDirectory: Path get() = properties.directory.resolve("sessions")
+    private val sessionsDirectory: Path get() = transcodingConfiguration.directory.resolve("sessions")
 
     @PostConstruct
     fun cleanUpLeftovers() {
@@ -83,7 +83,7 @@ class TranscodeSessionService(
         require(segment in 0 until session.plan.count) { "Segment [$segment] out of range" }
 
         val request = session.nextSegmentRequest()
-        val deadline = Instant.now().plus(properties.segmentTimeout)
+        val deadline = Instant.now().plus(transcodingConfiguration.segmentTimeout)
         while (true) {
             session.collectCompletedSegments()
             session.segments[segment]?.let { return it }
@@ -130,7 +130,7 @@ class TranscodeSessionService(
 
     @Scheduled(fixedDelay = 30_000)
     fun removeIdleSessions() {
-        val idleSince = Instant.now().minus(properties.idleTimeout)
+        val idleSince = Instant.now().minus(transcodingConfiguration.idleTimeout)
         sessions.values.filter { it.lastAccess.isBefore(idleSince) }.forEach { remove(it.id) }
     }
 
@@ -140,15 +140,15 @@ class TranscodeSessionService(
         }
         val secondsAhead = session.plan.start(segment) - job.positionSeconds()
         val speed = maxOf(job.speed() ?: 1.0, 1.0)
-        return secondsAhead / speed <= properties.restartThreshold.toSeconds()
+        return secondsAhead / speed <= transcodingConfiguration.restartThreshold.toSeconds()
     }
 
     private fun startJob(session: TranscodeSession, segment: Int) {
         check(!session.closed) { "Transcode session [${session.id}] is closed" }
         session.job?.stop()
         val runningJobs = sessions.values.count { it.id != session.id && it.job?.running == true }
-        if (runningJobs >= properties.maxConcurrentJobs) {
-            throw TranscodeLimitExceededException("Maximum of [${properties.maxConcurrentJobs}] transcodes reached")
+        if (runningJobs >= transcodingConfiguration.maxConcurrentJobs) {
+            throw TranscodeLimitExceededException("Maximum of [${transcodingConfiguration.maxConcurrentJobs}] transcodes reached")
         }
 
         val directory = session.nextJobDirectory().createDirectories()

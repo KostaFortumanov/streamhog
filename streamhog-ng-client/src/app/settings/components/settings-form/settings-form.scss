@@ -1,0 +1,140 @@
+:host {
+  display: block;
+}
+
+.settings-group {
+  margin-bottom: var(--spacing-5);
+
+  h2 {
+    font-size: 1.15rem;
+    margin-bottom: var(--spacing-3);
+    padding-bottom: var(--spacing-2);
+    border-bottom: 1px solid var(--bg-tertiary);
+  }
+}
+
+.setting {
+  max-width: 640px;
+  margin-bottom: var(--spacing-3);
+  padding-left: var(--spacing-2);
+  border-left: 2px solid transparent;
+
+  &.changed {
+    border-left-color: var(--primary);
+  }
+}
+
+.setting-label {
+  display: block;
+  font-weight: 600;
+}
+
+.setting-control {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-1);
+
+  > :first-child {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .btn-icon svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1);
+  padding: var(--spacing-1) var(--spacing-2);
+
+  &:focus-within {
+    outline: 2px solid var(--secondary);
+    outline-offset: -2px;
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px var(--spacing-1) 2px var(--spacing-2);
+  border-radius: 999px;
+  background-color: var(--bg-tertiary);
+  font-size: 0.85rem;
+  font-family: monospace;
+}
+
+.chip-remove {
+  display: inline-flex;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+
+  svg {
+    width: 0.9rem;
+    height: 0.9rem;
+    color: var(--text-subtext);
+  }
+}
+
+.chip-input {
+  flex: 1;
+  min-width: 8rem;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  padding: var(--spacing-1);
+}
+
+.color-control {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.color-swatch {
+  width: 2.5rem;
+  height: 2rem;
+  padding: 0;
+  border: 2px solid var(--border-color);
+  border-radius: 0.5rem;
+  background: none;
+  cursor: pointer;
+}
+
+.save-bar {
+  position: sticky;
+  bottom: calc(var(--spacing-3) + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  max-width: 660px;
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: 1rem;
+  background-color: var(--bg-tertiary);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.4);
+}
+
+@media (max-width: 900px) {
+  :host(.dirty) {
+    padding-bottom: 6rem;
+  }
+
+  .save-bar {
+    position: fixed;
+    left: var(--spacing-3);
+    right: var(--spacing-3);
+    z-index: 500;
+    max-width: none;
+  }
+}

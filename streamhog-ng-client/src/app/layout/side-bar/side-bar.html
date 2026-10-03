@@ -30,13 +30,15 @@
 
   <nav class="bottom-nav">
     <ul>
-      <li>
-        <a class="nav-item" [routerLink]="['settings', 'tv-shows']" routerLinkActive="active"
-           (click)="closeMobile.emit()">
-          <svg lucideSettings></svg>
-          <span class="nav-item-text">Settings</span>
-        </a>
-      </li>
+      @if (isAdmin()) {
+        <li>
+          <a class="nav-item" [routerLink]="['settings']" routerLinkActive="active"
+             (click)="closeMobile.emit()">
+            <svg lucideSettings></svg>
+            <span class="nav-item-text">Server settings</span>
+          </a>
+        </li>
+      }
       <li>
         <a class="nav-item" href="https://github.com/KostaFortumanov/streamhog" target="_blank">
           <img ngSrc="GitHub_Invertocat_White_Clearspace.png" width="24" height="24" alt="github-logo">

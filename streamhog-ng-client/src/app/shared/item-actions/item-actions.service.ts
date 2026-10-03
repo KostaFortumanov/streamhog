@@ -74,7 +74,7 @@ export class ItemActionsService {
         this.notifyChanged();
     }
 
-    private notifyChanged() {
+    notifyChanged() {
         this._version.update(version => version + 1);
     }
 }

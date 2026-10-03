@@ -2,6 +2,7 @@ package me.fortumanov.streamhog.library.service
 
 import jakarta.transaction.Transactional
 import me.fortumanov.streamhog.commons.util.*
+import me.fortumanov.streamhog.configuration.service.UserSubtitlesConfiguration
 import me.fortumanov.streamhog.library.domain.*
 import me.fortumanov.streamhog.library.domain.api.MediaItemDetailsResponse
 import me.fortumanov.streamhog.library.domain.api.StreamResponse
@@ -34,6 +35,7 @@ class MediaItemService(
     private val tvShowService: TvShowService,
     private val mapper: Mapper,
     private val subtitleService: SubtitleService,
+    private val subtitlesConfiguration: UserSubtitlesConfiguration,
 ) {
 
     fun findMediaItemDetails(mediaItemId: Long, user: StreamhogUser): MediaItemDetailsResponse? =
@@ -46,7 +48,8 @@ class MediaItemService(
 
     fun findVideoMediaItemInfo(mediaItemId: Long, user: StreamhogUser): VideoMediaItemInfoResponse? =
         videoMediaItemInfoViewRepository.findByIdOrNull(mediaItemId)?.let { info ->
-            val streams = mediaItemStreamRepository.findByMediaItemId(mediaItemId).map(::toStreamResponse)
+            val mediaStreams = mediaItemStreamRepository.findByMediaItemId(mediaItemId)
+            val streams = mediaStreams.map(::toStreamResponse)
             val chapters = mediaItemChapterRepository.findByMediaItemId(mediaItemId)
             val backdropUrl = mediaItemBackdropUrl(info)
             val watchHistory = watchHistoryRepository.findByMediaItemIdAndUserId(mediaItemId, user.id)
@@ -75,7 +78,7 @@ class MediaItemService(
                 },
                 // TODO find best match from previous watch history
                 audioStreamId = watchHistory?.audioStream?.id,
-                subtitleStreamId = watchHistory?.subtitleStream?.id,
+                subtitleStreamId = initialSubtitleStreamId(info, mediaStreams, watchHistory, user.id),
             )
         }
 
@@ -328,6 +331,42 @@ class MediaItemService(
         )
     }
 
+    private fun initialSubtitleStreamId(
+        info: VideoMediaItemInfoView,
+        streams: List<MediaItemStream>,
+        watchHistory: WatchHistory?,
+        userId: Long,
+    ): Long? {
+        val subtitles = streams.filter { it.type == MediaStreamType.SUBTITLE }
+        if (watchHistory != null && (watchHistory.audioStream != null || watchHistory.subtitleStream != null)) {
+            return watchHistory.subtitleStream?.id
+        }
+
+        val previousEpisode = info.tvShowId?.let { watchHistoryRepository.findLastPlayedInTvShow(userId, it, info.id) }
+        if (previousEpisode != null) {
+            val previousSubtitle = previousEpisode.subtitleStream ?: return null
+            subtitleInLanguage(
+                subtitles,
+                previousSubtitle.language?.let(LanguageCodes::isO3Language)
+            )?.let { return it }
+        }
+
+        return subtitleInLanguage(subtitles, subtitlesConfiguration.preferredLanguage(userId))
+            ?: subtitles.firstOrNull { it.default && it.codec in TEXT_SUBTITLE_CODECS }?.id
+    }
+
+    private fun subtitleInLanguage(subtitles: List<MediaItemStream>, language: String?): Long? = language?.let {
+        subtitles
+            .filter { it.language?.let(LanguageCodes::isO3Language) == language }
+            .sortedWith(
+                compareBy<MediaItemStream> { it.forced }
+                    .thenBy { it.hearingImpaired }
+                    .thenByDescending { it.default }
+                    .thenBy { it.codec in PlaybackDecisionService.IMAGE_SUBTITLE_CODECS }
+            )
+            .firstOrNull()?.id
+    }
+
     private fun toStreamResponse(stream: MediaItemStream) = with(stream) {
         val displayLanguage = language?.let { LanguageCodes.displayLanguage(it) }
         StreamResponse(
@@ -345,7 +384,7 @@ class MediaItemService(
                 "Default".takeIf { default },
                 "Forced".takeIf { !default && forced },
             ).joinToString(" - "),
-            textStream = codec in setOf("subrip", "webvtt", "ass", "mov_text"),
+            textStream = codec in TEXT_SUBTITLE_CODECS,
             imageStream = codec in PlaybackDecisionService.IMAGE_SUBTITLE_CODECS,
         )
     }
@@ -370,4 +409,9 @@ class MediaItemService(
         } else {
             null
         }
+
+    companion object {
+
+        private val TEXT_SUBTITLE_CODECS = setOf("subrip", "webvtt", "ass", "mov_text")
+    }
 }

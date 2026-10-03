@@ -2,12 +2,12 @@ package me.fortumanov.streamhog.library.service
 
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
-import me.fortumanov.streamhog.library.configuration.TranscodingProperties
 import me.fortumanov.streamhog.library.domain.playback.SegmentPlan
+import me.fortumanov.streamhog.library.service.TranscodingFixtures.transcodingConfiguration
 
 class HlsPlaylistServiceTest : FunSpec({
 
-    val service = HlsPlaylistService(TranscodingProperties(segmentLengthSeconds = 6.0))
+    val service = HlsPlaylistService(transcodingConfiguration(segmentLengthSeconds = 6.0))
 
     test("should split into fixed segments with partial last segment") {
         service.fixedSegments(20_000).boundaries shouldBe listOf(0.0, 6.0, 12.0, 18.0, 20.0)

@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import me.fortumanov.streamhog.commons.util.authToken
 import me.fortumanov.streamhog.commons.util.userAgent
+import me.fortumanov.streamhog.configuration.service.SecurityConfiguration
 import me.fortumanov.streamhog.requests.LoginRequest
 import me.fortumanov.streamhog.responses.AuthenticationResponse
 import me.fortumanov.streamhog.responses.TokenResponse
@@ -25,6 +26,7 @@ class AuthController(
     val userService: StreamhogUserService,
     val sessionService: SessionService,
     val authenticationManager: AuthenticationManager,
+    val securityConfiguration: SecurityConfiguration,
 ) {
 
     @GetMapping("/authenticated")
@@ -55,8 +57,7 @@ class AuthController(
 
             response.addCookie(Cookie("AUTH_TOKEN", token).apply {
                 isHttpOnly = true
-                // TODO config for secure
-                secure = false
+                secure = securityConfiguration.secureAuthCookie
                 path = "/"
                 maxAge = Duration.ofDays(9999).seconds.toInt()
             })

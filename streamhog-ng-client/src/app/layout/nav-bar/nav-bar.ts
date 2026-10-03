@@ -1,11 +1,12 @@
 import { Component, output } from '@angular/core';
-import { LucideCircleUserRound, LucideMenu } from '@lucide/angular';
+import { LucideMenu } from '@lucide/angular';
+import { UserMenu } from '../user-menu/user-menu';
 import { NgOptimizedImage } from '@angular/common';
 
 @Component({
     selector: 'streamhog-nav-bar',
     imports: [
-        LucideCircleUserRound,
+        UserMenu,
         NgOptimizedImage,
         LucideMenu,
     ],

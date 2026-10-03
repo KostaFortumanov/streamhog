@@ -1,4 +1,4 @@
-package me.fortumanov.streamhog.library.configuration
+package me.fortumanov.streamhog.configuration.domain
 
 enum class ToneMappingMode {
     NONE,

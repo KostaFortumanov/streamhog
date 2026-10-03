@@ -1,34 +1,34 @@
 drop view if exists v_next_up;
 create view v_next_up as
-select ne.watch_history_id,
-       ne.user_id,
-       ne.tv_show_id,
-       ne.media_item_id
-from (select wh.id                        as watch_history_id,
-             wh.user_id,
-             s.tv_show_id                 as tv_show_id,
+select lw.watch_history_id,
+       lw.user_id,
+       lw.tv_show_id,
+       lw.media_item_id
+from (select last.watch_history_id,
+             last.user_id,
+             last.tv_show_id,
              (select e1.media_item_id
               from seasons s1
                        join episodes e1 on s1.id = e1.season_id
-              where s1.tv_show_id = s.tv_show_id
-                and s1.number >= s.number
-                and (s1.number, e1.number) > (s.number, e.number)
+              where s1.tv_show_id = last.tv_show_id
+                and (s1.number > last.season_number
+                  or (s1.number = last.season_number and e1.number > last.episode_number))
               order by s1.number, e1.number
                   fetch first 1 row only) as media_item_id
-      from watch_history wh
-               join episodes e on wh.media_item_id = e.media_item_id
-               join seasons s on e.season_id = s.id
-      where wh.watched = true
-        and s.number != 0
-        and not exists (select 1
-                        from watch_history wh2
-                                 join episodes e2 on wh2.media_item_id = e2.media_item_id
-                                 join seasons s2 on e2.season_id = s2.id
-                        where wh2.user_id = wh.user_id
-                          and wh2.watched = true
-                          and s2.tv_show_id = s.tv_show_id
-                          and (s2.number, e2.number) > (s.number, e.number))) ne
-where ne.media_item_id is not null;
+      from (select wh.id                                      as watch_history_id,
+                   wh.user_id,
+                   s.tv_show_id,
+                   s.number                                   as season_number,
+                   e.number                                   as episode_number,
+                   row_number() over (partition by wh.user_id, s.tv_show_id
+                       order by s.number desc, e.number desc) as position
+            from watch_history wh
+                     join episodes e on wh.media_item_id = e.media_item_id
+                     join seasons s on e.season_id = s.id
+            where wh.watched = true
+              and s.number != 0) last
+      where last.position = 1) lw
+where lw.media_item_id is not null;
 
 drop view if exists v_library_item;
 create view v_library_item as
@@ -79,49 +79,73 @@ select t.user_id,
        (select cast(json_objectagg(tser.type: tser.rating) as varchar)
         from tv_show_external_ratings tser
         where tser.tv_show_id = t.id)           as ratings
-from (select u.id                                        as user_id,
-             ts.id                                       as id,
-             ts.title                                    as title,
-             ts.sort_title                               as sort_title,
-             ts.release_date                             as release_date,
-             ts.poster_image_id                          as image_id,
-             ts.backdrop_image_id                        as backdrop_image_id,
-             ts.logo_image_id                            as logo_image_id,
-             (select mi2.library_id
-              from episodes e
-                       join media_items mi2 on e.media_item_id = mi2.id
-                       join seasons s on e.season_id = s.id
-              where s.tv_show_id = ts.id
-                  fetch first 1 row only)                as library_id,
-             (select max(mi2.date_created)
-              from episodes e
-                       join media_items mi2 on e.media_item_id = mi2.id
-                       join seasons s on e.season_id = s.id
-              where s.tv_show_id = ts.id)                as date_added,
-             (select count(*)
-              from episodes e
-                       join seasons s on e.season_id = s.id
-              where s.tv_show_id = ts.id
-                and not exists (select 1
-                                from watch_history w
-                                where w.media_item_id = e.media_item_id
-                                  and w.user_id = u.id
-                                  and w.watched = true)) as remaining_items,
+from (select lw.user_id,
+             lw.id,
+             lw.title,
+             lw.sort_title,
+             lw.release_date,
+             lw.image_id,
+             lw.backdrop_image_id,
+             lw.logo_image_id,
+             lw.library_id,
+             lw.date_added,
+             lw.remaining_items,
              coalesce(
-                     (select nu.media_item_id
-                      from v_next_up nu
-                      where nu.user_id = u.id
-                        and nu.tv_show_id = ts.id),
+                     (select e1.media_item_id
+                      from seasons s1
+                               join episodes e1 on s1.id = e1.season_id
+                      where s1.tv_show_id = lw.id
+                        and s1.number * 100000 + e1.number > lw.last_watched_position
+                      order by s1.number, e1.number
+                          fetch first 1 row only),
                      (select e.media_item_id
                       from episodes e
                                join seasons s on e.season_id = s.id
-                      where s.tv_show_id = ts.id
+                      where s.tv_show_id = lw.id
                         and e.media_item_id is not null
                         and s.number != 0
                       order by s.number, e.number
                           fetch first 1 row only)
-             )                                           as play_media_item_id
-      from tv_shows ts
-               cross join users u) t
+             ) as play_media_item_id
+      from (select u.id                                        as user_id,
+                   ts.id                                       as id,
+                   ts.title                                    as title,
+                   ts.sort_title                               as sort_title,
+                   ts.release_date                             as release_date,
+                   ts.poster_image_id                          as image_id,
+                   ts.backdrop_image_id                        as backdrop_image_id,
+                   ts.logo_image_id                            as logo_image_id,
+                   (select mi2.library_id
+                    from episodes e
+                             join media_items mi2 on e.media_item_id = mi2.id
+                             join seasons s on e.season_id = s.id
+                    where s.tv_show_id = ts.id
+                        fetch first 1 row only)                as library_id,
+                   (select max(mi2.date_created)
+                    from episodes e
+                             join media_items mi2 on e.media_item_id = mi2.id
+                             join seasons s on e.season_id = s.id
+                    where s.tv_show_id = ts.id)                as date_added,
+                   (select count(*)
+                    from episodes e
+                             join seasons s on e.season_id = s.id
+                    where s.tv_show_id = ts.id
+                      and not exists (select 1
+                                      from watch_history w
+                                      where w.media_item_id = e.media_item_id
+                                        and w.user_id = u.id
+                                        and w.watched = true)) as remaining_items,
+                   (select max(s.number * 100000 + e.number)
+                    from seasons s
+                             join episodes e on e.season_id = s.id
+                    where s.tv_show_id = ts.id
+                      and s.number != 0
+                      and exists (select 1
+                                  from watch_history w
+                                  where w.media_item_id = e.media_item_id
+                                    and w.user_id = u.id
+                                    and w.watched = true))     as last_watched_position
+            from tv_shows ts
+                     cross join users u) lw) t
          left join media_items pmi on pmi.id = t.play_media_item_id
          left join watch_history wh on wh.media_item_id = t.play_media_item_id and wh.user_id = t.user_id;

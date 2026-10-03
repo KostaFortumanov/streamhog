@@ -16,6 +16,18 @@ interface WatchHistoryRepository : JpaRepository<WatchHistory, Long> {
     fun findByMediaItemIdAndUserId(mediaItemId: Long, userId: Long): WatchHistory?
 
     @Query(
+        """select wh from WatchHistory wh
+            join Episode e on e.mediaItem.id = wh.mediaItem.id
+            where wh.user.id = :userId
+              and e.season.tvShow.id = :tvShowId
+              and wh.mediaItem.id <> :mediaItemId
+              and (wh.audioStream is not null or wh.subtitleStream is not null)
+            order by wh.lastPlayed desc
+            limit 1"""
+    )
+    fun findLastPlayedInTvShow(userId: Long, tvShowId: Long, mediaItemId: Long): WatchHistory?
+
+    @Query(
         """select new me.fortumanov.streamhog.library.domain.MediaItemWithWatchHistory(
             wh.mediaItem.id,
             wh.mediaItem.type,

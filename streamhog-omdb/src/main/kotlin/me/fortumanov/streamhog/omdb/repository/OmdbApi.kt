@@ -3,17 +3,14 @@ package me.fortumanov.streamhog.omdb.repository
 import me.fortumanov.streamhog.commons.config.RequestInterceptor
 import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.commons.util.queryParamIfPresent
+import me.fortumanov.streamhog.configuration.service.MetadataConfiguration
 import me.fortumanov.streamhog.omdb.domain.*
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Repository
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
 
 @Repository
-class OmdbApi(
-    // TODO use later implemented config
-    @Value($$"${omdb.api-key}") val apiKey: String,
-) {
+class OmdbApi(private val metadataConfiguration: MetadataConfiguration) {
 
     private val logger = loggerFor<OmdbApi>()
 
@@ -21,6 +18,9 @@ class OmdbApi(
         .requestInterceptor(RequestInterceptor())
         .baseUrl("https://www.omdbapi.com/")
         .build()
+
+    private val apiKey: String
+        get() = metadataConfiguration.omdbApiKey
 
     fun search(title: String, year: String?, type: OmdbType): OmdbSearchResponse? = runCatching {
         api.get()

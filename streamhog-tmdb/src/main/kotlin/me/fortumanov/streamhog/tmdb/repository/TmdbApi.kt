@@ -2,24 +2,24 @@ package me.fortumanov.streamhog.tmdb.repository
 
 import me.fortumanov.streamhog.commons.config.RequestInterceptor
 import me.fortumanov.streamhog.commons.util.loggerFor
+import me.fortumanov.streamhog.configuration.service.MetadataConfiguration
 import me.fortumanov.streamhog.tmdb.domain.*
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Repository
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
 
 @Repository
-class TmdbApi(
-    // TODO use later implemented config
-    @Value($$"${tmdb.read-access-token}") val token: String,
-) {
+class TmdbApi(private val metadataConfiguration: MetadataConfiguration) {
 
     private val logger = loggerFor<TmdbApi>()
 
     private val api = RestClient.builder()
         .requestInterceptor(RequestInterceptor())
         .baseUrl(TmdbUrls.BASE_URL)
-        .defaultHeaders { it.setBearerAuth(token) }
+        .requestInterceptor { request, body, execution ->
+            request.headers.setBearerAuth(metadataConfiguration.tmdbReadAccessToken)
+            execution.execute(request, body)
+        }
         .build()
 
     fun searchMovie(query: String, year: String? = null): TmdbResultsListResponse<TmdbMovie>? = runCatching {

@@ -1,17 +1,18 @@
 package me.fortumanov.streamhog.library.service
 
-import me.fortumanov.streamhog.library.configuration.HardwareAcceleration
-import me.fortumanov.streamhog.library.configuration.ToneMappingMode
-import me.fortumanov.streamhog.library.configuration.TranscodingProperties
+import me.fortumanov.streamhog.configuration.domain.HardwareAcceleration
+import me.fortumanov.streamhog.configuration.domain.ToneMappingMode
+import me.fortumanov.streamhog.configuration.service.TranscodingAudioConfiguration
+import me.fortumanov.streamhog.configuration.service.TranscodingVideoConfiguration
 import me.fortumanov.streamhog.library.domain.VideoRange
-import me.fortumanov.streamhog.library.domain.api.PlaybackResponse
 import me.fortumanov.streamhog.library.domain.api.PlaybackAudioInfo
+import me.fortumanov.streamhog.library.domain.api.PlaybackResponse
 import me.fortumanov.streamhog.library.domain.api.PlaybackVideoInfo
-import me.fortumanov.streamhog.library.domain.playback.PlaybackDecision
-import me.fortumanov.streamhog.library.domain.playback.StreamAction
 import me.fortumanov.streamhog.library.domain.api.TranscodeStatusResponse
 import me.fortumanov.streamhog.library.domain.playback.ClientCapabilities
+import me.fortumanov.streamhog.library.domain.playback.PlaybackDecision
 import me.fortumanov.streamhog.library.domain.playback.PlaybackMethod
+import me.fortumanov.streamhog.library.domain.playback.StreamAction
 import me.fortumanov.streamhog.library.repository.MediaItemRepository
 import me.fortumanov.streamhog.library.repository.MediaItemStreamRepository
 import me.fortumanov.streamhog.library.transcode.TranscodeSession
@@ -28,7 +29,8 @@ class PlaybackService(
     private val decisionService: PlaybackDecisionService,
     private val transcodeSessionService: TranscodeSessionService,
     private val commandBuilder: FfMpegCommandBuilder,
-    private val properties: TranscodingProperties,
+    private val videoConfiguration: TranscodingVideoConfiguration,
+    private val audioConfiguration: TranscodingAudioConfiguration,
 ) {
 
     fun createPlayback(
@@ -98,7 +100,7 @@ class PlaybackService(
     private fun videoInfo(decision: PlaybackDecision): PlaybackVideoInfo = with(decision.videoStream) {
         val transcode = decision.videoAction == StreamAction.TRANSCODE
         val outputSize = if (transcode) commandBuilder.outputSize(this) else width?.let { w -> height?.let { w to it } }
-        val vaapi = transcode && properties.video.hardwareAcceleration == HardwareAcceleration.VAAPI
+        val vaapi = transcode && videoConfiguration.hardwareAcceleration == HardwareAcceleration.VAAPI
 
         PlaybackVideoInfo(
             action = decision.videoAction,
@@ -108,10 +110,10 @@ class PlaybackService(
             height = height,
             bitDepth = bitDepth,
             hdr = videoRange == VideoRange.HDR,
-            encoder = properties.video.encoder.takeIf { transcode },
+            encoder = videoConfiguration.hardwareAcceleration.encoder.takeIf { transcode },
             outputWidth = outputSize?.first,
             outputHeight = outputSize?.second,
-            hardwareAcceleration = if (transcode) properties.video.hardwareAcceleration else HardwareAcceleration.NONE,
+            hardwareAcceleration = if (transcode) videoConfiguration.hardwareAcceleration else HardwareAcceleration.NONE,
             hardwareDecode = vaapi && commandBuilder.canDecodeInHardware(this),
             toneMapping = if (transcode) commandBuilder.toneMapping(this) else ToneMappingMode.NONE,
             burnInSubtitle = burnInSubtitle(decision)?.let { it.title ?: it.language ?: it.codec },
@@ -120,15 +122,15 @@ class PlaybackService(
 
     private fun audioInfo(decision: PlaybackDecision): PlaybackAudioInfo? = decision.audioStream?.let { stream ->
         val transcode = decision.audioAction == StreamAction.TRANSCODE
-        val maxChannels = properties.audio.maxChannels
+        val maxChannels = audioConfiguration.maxChannels
         PlaybackAudioInfo(
             action = decision.audioAction,
             codec = stream.codec,
             profile = stream.profile,
             channels = stream.channels,
-            encoder = properties.audio.encoder.takeIf { transcode },
+            encoder = audioConfiguration.encoder.takeIf { transcode },
             outputChannels = if (transcode) stream.channels?.coerceAtMost(maxChannels) else stream.channels,
-            bitrate = properties.audio.bitrate.takeIf { transcode },
+            bitrate = audioConfiguration.bitrate.takeIf { transcode },
         )
     }
 }

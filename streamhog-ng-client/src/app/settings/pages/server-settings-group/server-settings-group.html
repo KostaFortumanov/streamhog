@@ -1,0 +1,4 @@
+@if (groups(); as groups) {
+  <streamhog-settings-form [groups]="groups" [saving]="store.saving()" [showHeadings]="false"
+                           (save)="store.save($event)"/>
+}

@@ -3,28 +3,31 @@ package me.fortumanov.streamhog.library.service
 import me.fortumanov.streamhog.commons.util.formatDuration
 import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.commons.util.progress
-import me.fortumanov.streamhog.library.domain.Image
-import me.fortumanov.streamhog.library.domain.Library
-import me.fortumanov.streamhog.library.domain.LibraryItemView
-import me.fortumanov.streamhog.library.domain.LibraryType
+import me.fortumanov.streamhog.configuration.service.LibraryConfiguration
+import me.fortumanov.streamhog.library.domain.*
 import me.fortumanov.streamhog.library.domain.api.LibraryItemResponse
 import me.fortumanov.streamhog.library.domain.api.RecentlyAddedSectionResponse
 import me.fortumanov.streamhog.library.repository.LibraryRepository
+import me.fortumanov.streamhog.library.repository.UserLibraryOrderRepository
 import me.fortumanov.streamhog.security.domain.StreamhogUser
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.nio.file.Path
 import java.time.LocalDateTime
+import kotlin.io.path.isDirectory
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 
 @Service
 class LibraryService(
     private val repository: LibraryRepository,
+    private val userLibraryOrderRepository: UserLibraryOrderRepository,
     private val imageUrlService: ImageUrlService,
     private val imageDownloadService: ImageDownloadService,
     private val mapper: Mapper,
+    private val libraryConfiguration: LibraryConfiguration,
 ) {
 
     private val logger = loggerFor<LibraryService>()
@@ -33,7 +36,67 @@ class LibraryService(
 
     fun findLibraryById(id: Long): Library? = repository.findByIdOrNull(id)
 
+    fun findLibrariesForUser(userId: Long): List<Library> {
+        val userOrder = userLibraryOrderRepository.findByUserId(userId).associate { it.libraryId to it.sort }
+        return repository.findAll().sortedBy { userOrder[it.id] ?: Int.MAX_VALUE }
+    }
+
+    @Transactional
+    fun saveUserLibraryOrder(userId: Long, ids: List<Long>) {
+        require(ids.toSet() == repository.findAll().map { it.id }.toSet() && ids.size == ids.toSet().size) {
+            "Library order must contain every library once"
+        }
+        userLibraryOrderRepository.deleteByUserId(userId)
+        userLibraryOrderRepository.saveAll(
+            ids.mapIndexed { index, id -> UserLibraryOrder(userId = userId, libraryId = id, sort = index) }
+        )
+    }
+
+    @Transactional
+    fun resetUserLibraryOrder(userId: Long) {
+        userLibraryOrderRepository.deleteByUserId(userId)
+    }
+
     fun findLibraryBySlug(slug: String): Library? = repository.findBySlug(slug)
+
+    @Transactional
+    fun createLibrary(title: String, type: LibraryType, paths: List<String>): Library {
+        val trimmedTitle = validateLibrary(title, paths)
+        val slug = uniqueSlug(trimmedTitle, null)
+        logger.info("Creating library [{}] with paths {}", trimmedTitle, paths)
+        return repository.save(
+            Library(
+                id = 0L,
+                title = trimmedTitle,
+                slug = slug,
+                type = type,
+                sort = (repository.findAll().maxOfOrNull { it.sort } ?: -1) + 1,
+                paths = paths.map(String::trim).distinct(),
+                image = null,
+                dateLastRefreshed = null,
+            )
+        )
+    }
+
+    @Transactional
+    fun updateLibrary(library: Library, title: String, paths: List<String>): Library {
+        val trimmedTitle = validateLibrary(title, paths, library.id)
+        logger.info("Updating library [{}] with paths {}", trimmedTitle, paths)
+        return repository.save(
+            library.copy(
+                title = trimmedTitle,
+                slug = if (trimmedTitle == library.title) library.slug else uniqueSlug(trimmedTitle, library.id),
+                paths = paths.map(String::trim).distinct(),
+            )
+        )
+    }
+
+    @Transactional
+    fun reorderLibraries(ids: List<Long>) {
+        val libraries = repository.findAll().associateBy { it.id }
+        require(ids.toSet() == libraries.keys) { "Library order must contain every library once" }
+        ids.forEachIndexed { index, id -> repository.updateSort(id, index) }
+    }
 
     fun findFeaturedItems(user: StreamhogUser): List<LibraryItemResponse> =
         repository.findFeaturedItems(user.id).map(::mapToLibraryItemResponse)
@@ -52,7 +115,7 @@ class LibraryService(
     ).map(::mapToLibraryItemResponse)
 
     fun findRecentlyAdded(user: StreamhogUser): List<RecentlyAddedSectionResponse> =
-        repository.findAll().map { library ->
+        findLibrariesForUser(user.id).map { library ->
             RecentlyAddedSectionResponse(
                 libraryId = library.id,
                 libraryTitle = library.title,
@@ -63,11 +126,11 @@ class LibraryService(
 
     @Transactional
     fun updateThumbnailAndDateRefreshed(library: Library, forceImageUpdate: Boolean = false) {
-        // TODO config days
-        // custom images are only changed by uploading or removing them, never by a refresh
         val hasCustomImage = library.customImage && library.image != null
         val shouldUpdateImage = !hasCustomImage && (forceImageUpdate || library.image == null
-                || library.dateLastRefreshed?.isBefore(LocalDateTime.now().minusDays(7)) ?: true)
+                || library.dateLastRefreshed?.isBefore(
+            LocalDateTime.now().minusDays(libraryConfiguration.imageRefreshDays)
+        ) ?: true)
 
         val image = if (shouldUpdateImage) findRandomBackdrop(library) else library.image
 
@@ -148,5 +211,23 @@ class LibraryService(
             ratings = mapper.toRatingResponse(ratings),
             formattedDuration = formatDuration(durationMillis.milliseconds),
         )
+    }
+
+    private fun validateLibrary(title: String, paths: List<String>, id: Long? = null): String {
+        val trimmedTitle = title.trim()
+        require(trimmedTitle.isNotEmpty()) { "Title is required" }
+        require(repository.findAll().none { it.id != id && it.title.equals(trimmedTitle, ignoreCase = true) }) {
+            "Library [$trimmedTitle] already exists"
+        }
+        require(paths.isNotEmpty()) { "At least one path is required" }
+        paths.forEach { require(Path.of(it.trim()).isDirectory()) { "[$it] is not a directory" } }
+        return trimmedTitle
+    }
+
+    private fun uniqueSlug(title: String, id: Long?): String {
+        val base = title.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_').ifEmpty { "library" }
+        return generateSequence(1) { it + 1 }
+            .map { if (it == 1) base else "${base}_$it" }
+            .first { slug -> repository.findBySlug(slug)?.takeIf { it.id != id } == null }
     }
 }

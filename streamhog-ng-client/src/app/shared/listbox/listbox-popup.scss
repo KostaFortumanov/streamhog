@@ -14,20 +14,19 @@
   border: 2px solid var(--border-color);
   border-radius: 1rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-  transform-origin: top;
   animation: smoothPopupOpen 150ms ease-out forwards;
 }
 
 @keyframes smoothPopupOpen {
   0% {
-    max-height: 0;
+    clip-path: inset(0 0 100% 0);
     opacity: 0;
   }
   16.7% {
     opacity: 1;
   }
   100% {
-    max-height: 16rem;
+    clip-path: inset(0);
     opacity: 1;
   }
 }

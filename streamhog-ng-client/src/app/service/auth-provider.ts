@@ -14,6 +14,7 @@ export class AuthProvider {
 
     private readonly authentication = signal<AuthenticationResponse | null>(null);
 
+    readonly username = computed(() => this.authentication()?.username);
     readonly isAdmin = computed(() => this.authentication()?.role === 'ADMIN');
 
     getAuthentication(forceReload: boolean = false): Observable<AuthenticationResponse | null> {
@@ -37,6 +38,16 @@ export class AuthProvider {
         }
 
         return this.authentication$;
+    }
+
+    logout(): Observable<unknown> {
+        return this.authService.logout().pipe(
+            tap(() => {
+                this.authentication.set(null);
+                this.authentication$ = of(null);
+                this.checked = true;
+            }),
+        );
     }
 
     login(loginRequest: LoginRequest): Observable<AuthenticationResponse | null> {

@@ -65,6 +65,11 @@ interface LibraryRepository : JpaRepository<Library, Long> {
 
     @Modifying
     @Transactional
+    @Query("update Library l set l.sort = :sort where l.id = :id")
+    fun updateSort(id: Long, sort: Int): Int
+
+    @Modifying
+    @Transactional
     @Query("update Library l set l.image = :image, l.customImage = :customImage where l.id = :id")
     fun updateImage(id: Long, image: Image?, customImage: Boolean): Int
 

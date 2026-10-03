@@ -1,0 +1,23 @@
+<h1>{{ heading() }}</h1>
+
+@if (tabs(); as tabs) {
+  <div ngTabs>
+    <ul ngTabList class="settings-tabs" selectionMode="follow" [attr.aria-label]="heading() + ' sections'"
+        [selectedTab]="activeTab()" (selectedTabChange)="onTabChange($event)">
+      @for (tab of tabs; track tab.path) {
+        <li ngTab class="settings-tab" [value]="tab.path">{{ tab.label }}</li>
+      }
+    </ul>
+    @for (tab of tabs; track tab.path) {
+      <div ngTabPanel class="settings-panel" [value]="tab.path">
+        <ng-template ngTabContent>
+          @if (tab.path === activeTab()) {
+            <router-outlet/>
+          }
+        </ng-template>
+      </div>
+    }
+  </div>
+} @else {
+  <streamhog-loading inline/>
+}

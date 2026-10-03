@@ -1,0 +1,130 @@
+@for (group of groups(); track group.name) {
+  <section class="settings-group" [id]="group.name">
+    @if (showHeadings()) {
+      <h2>{{ group.label }}</h2>
+    }
+
+    @for (setting of group.settings; track setting.key) {
+      <div class="setting" [class.changed]="isChanged(setting)">
+        @if (setting.type === 'BOOLEAN') {
+          <label class="switch-field">
+            <input type="checkbox" role="switch" class="switch"
+                   [checked]="value(setting) === 'true'"
+                   (change)="set(setting, $any($event.target).checked ? 'true' : 'false')">
+            <span>
+              <span class="switch-label">{{ setting.label }}</span>
+              @if (setting.description) {
+                <span class="text-small-muted">{{ setting.description }}</span>
+              }
+            </span>
+          </label>
+        } @else {
+          <label class="setting-label" [for]="setting.key">{{ setting.label }}</label>
+          @if (setting.description) {
+            <p class="text-small-muted">{{ setting.description }}</p>
+          }
+
+          <div class="setting-control">
+            @switch (setting.type) {
+              @case ('PASSWORD') {
+                <input class="form-control" type="password" autocomplete="off" [id]="setting.key"
+                       [placeholder]="canReset(setting) ? 'Saved, type to replace' : 'Not set'"
+                       [value]="isChanged(setting) ? value(setting) : ''"
+                       (input)="set(setting, $any($event.target).value)">
+              }
+              @case ('ENUM') {
+                <streamhog-select [options]="setting.options" bindLabel="label"
+                                  [value]="enumOption(setting)"
+                                  (change)="set(setting, $event.value)"/>
+              }
+              @case ('LIST') {
+                <div class="chips form-control">
+                  @for (item of list(setting); track $index) {
+                    <span class="chip">
+                      {{ item }}
+                      <button type="button" class="chip-remove" [attr.aria-label]="'Remove ' + item"
+                              (click)="removeListItem(setting, $index)">
+                        <svg lucideX></svg>
+                      </button>
+                    </span>
+                  }
+                  <input #listInput class="chip-input" [id]="setting.key" placeholder="Add, press Enter"
+                         (keydown.enter)="$event.preventDefault(); addListItem(setting, listInput)"
+                         (blur)="addListItem(setting, listInput)">
+                </div>
+              }
+              @case ('ORDER') {
+                <ol class="order-list">
+                  @for (item of list(setting); track item; let index = $index, last = $last) {
+                    <li class="order-item">
+                      <span class="order-position">{{ index + 1 }}</span>
+                      <span class="order-label">{{ optionLabel(setting, item) }}</span>
+                      <button type="button" class="btn btn-icon"
+                              [attr.aria-label]="'Move ' + optionLabel(setting, item) + ' up'"
+                              [disabled]="index === 0" (click)="move(setting, index, -1)">
+                        <svg lucideArrowUp></svg>
+                      </button>
+                      <button type="button" class="btn btn-icon"
+                              [attr.aria-label]="'Move ' + optionLabel(setting, item) + ' down'"
+                              [disabled]="last" (click)="move(setting, index, 1)">
+                        <svg lucideArrowDown></svg>
+                      </button>
+                    </li>
+                  }
+                </ol>
+              }
+              @case ('COLOR') {
+                <div class="color-control">
+                  <input type="color" class="color-swatch" [id]="setting.key" [value]="value(setting)"
+                         (input)="set(setting, $any($event.target).value)">
+                  <span class="text-subtext">{{ value(setting) }}</span>
+                </div>
+              }
+              @case ('INTEGER') {
+                <input class="form-control" type="number" step="1" [id]="setting.key" [value]="value(setting)"
+                       [min]="setting.min ?? null" [max]="setting.max ?? null"
+                       (input)="set(setting, $any($event.target).value)">
+              }
+              @case ('LONG') {
+                <input class="form-control" type="number" step="1" [id]="setting.key" [value]="value(setting)"
+                       [min]="setting.min ?? null" [max]="setting.max ?? null"
+                       (input)="set(setting, $any($event.target).value)">
+              }
+              @case ('DOUBLE') {
+                <input class="form-control" type="number" step="any" [id]="setting.key" [value]="value(setting)"
+                       [min]="setting.min ?? null" [max]="setting.max ?? null"
+                       (input)="set(setting, $any($event.target).value)">
+              }
+              @default {
+                <input class="form-control" type="text" [id]="setting.key" [value]="value(setting)"
+                       (input)="set(setting, $any($event.target).value)">
+              }
+            }
+
+            @if (canReset(setting)) {
+              <button type="button" class="btn btn-icon" title="Reset to default"
+                      [attr.aria-label]="'Reset ' + setting.label + ' to default'" (click)="reset(setting)">
+                <svg lucideRotateCcw></svg>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </section>
+}
+
+@if (dirty()) {
+  <div class="save-bar">
+    <span>You have unsaved changes</span>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-link" [disabled]="saving()" (click)="discard()">Discard</button>
+      <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="submit()">
+        @if (saving()) {
+          <streamhog-loading inline class="button-loading"/>
+        }
+        Save
+      </button>
+    </div>
+  </div>
+}

@@ -6,8 +6,8 @@ object LanguageCodes {
 
     private val bibliographicByTerminological = mapOf(
         "sqi" to "alb", "hye" to "arm", "eus" to "baq", "bod" to "tib", "mya" to "bur", "ces" to "cze", "zho" to "chi",
-        "cym" to "wel", "deu" to "ger", "nld" to "dut", "ell" to "gre", "eus" to "baq", "fas" to "per", "fra" to "fre",
-        "kat" to "geo", "isl" to "ice", "mkd" to "mac", "mri" to "mao", "msa" to "may", "ron" to "rum", "slk" to "slo"
+        "cym" to "wel", "deu" to "ger", "nld" to "dut", "ell" to "gre", "fas" to "per", "fra" to "fre", "kat" to "geo",
+        "isl" to "ice", "mkd" to "mac", "mri" to "mao", "msa" to "may", "ron" to "rum", "slk" to "slo"
     )
 
     private val bibliographicLocaleMap = Locale.getISOLanguages().flatMap { code ->

@@ -8,7 +8,6 @@ import me.fortumanov.streamhog.library.event.PeopleSavedEvent
 import me.fortumanov.streamhog.library.repository.GenreRepository
 import me.fortumanov.streamhog.library.repository.KeywordRepository
 import me.fortumanov.streamhog.library.repository.PersonRepository
-import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
@@ -18,7 +17,7 @@ class CommonExternalMetadataImportService(
     private val genreRepository: GenreRepository,
     private val keywordRepository: KeywordRepository,
     private val personRepository: PersonRepository,
-    private val videoMetadataProviders: List<VideoMetadataProvider>,
+    private val metadataProviders: MetadataProviders,
     private val eventPublisher: ApplicationEventPublisher,
 ) {
 
@@ -64,7 +63,7 @@ class CommonExternalMetadataImportService(
     fun fetchExternalPersonDetailsIfMissing(person: Person): Person = if (person.hasExternalData) {
         person
     } else {
-        videoMetadataProviders.firstNotNullOfOrNull { it.findPersonDetails(person.externalIds) }?.let {
+        metadataProviders.ordered().firstNotNullOfOrNull { it.findPersonDetails(person.externalIds) }?.let {
             personRepository.save(
                 person.copy(
                     overview = it.overview,

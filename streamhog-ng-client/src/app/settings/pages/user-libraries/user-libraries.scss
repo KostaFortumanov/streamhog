@@ -1,0 +1,30 @@
+:host {
+  display: block;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  max-width: 640px;
+}
+
+.reset svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.order-list {
+  max-width: 640px;
+}
+
+.order-item {
+  background-color: var(--bg-primary);
+
+  svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+}

@@ -1,0 +1,27 @@
+.user-menu-trigger svg {
+  color: var(--primary);
+}
+
+.user-menu-header {
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-2) var(--spacing-3);
+  margin-bottom: var(--spacing-1);
+  border-bottom: 1px solid var(--bg-tertiary);
+}
+
+.user-menu-name {
+  font-weight: 600;
+}
+
+.user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+
+  svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--text-subtext);
+  }
+}

@@ -12,7 +12,7 @@ import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { BASE_PATH_STREAMHOGAPI, CLIENT_CONTEXT_TOKEN_STREAMHOGAPI } from "../tokens";
 import { HttpParamsBuilder } from "../utils/http-params-builder";
-import { RequestOptions, LibraryResponse, LibraryItemResponse, RecentlyAddedSectionResponse } from "../models";
+import { LibraryOrderRequest, RequestOptions, LibraryResponse, LibraryItemResponse, RecentlyAddedSectionResponse } from "../models";
 
 @Injectable({ providedIn: "root" })
 export class LibraryService {
@@ -23,6 +23,58 @@ export class LibraryService {
     private createContextWithClientId(existingContext?: HttpContext): HttpContext {
         const context = existingContext || new HttpContext();
         return context.set(this.clientContextToken, 'StreamHogApi');
+    }
+
+    saveLibraryOrder(libraryOrderRequest: LibraryOrderRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
+    saveLibraryOrder(libraryOrderRequest: LibraryOrderRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
+    saveLibraryOrder(libraryOrderRequest: LibraryOrderRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
+    saveLibraryOrder(libraryOrderRequest: LibraryOrderRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/api/library/order`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+        // Set Content-Type for JSON requests if not already set
+        if (!headers.has('Content-Type')) {
+            headers = headers.set('Content-Type', 'application/json');
+        }
+
+        const requestOptions: any = {
+            observe: observe as any,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        };
+
+        return this.httpClient.put(url, libraryOrderRequest, requestOptions);
+    }
+
+    resetLibraryOrder(observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
+    resetLibraryOrder(observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
+    resetLibraryOrder(observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
+    resetLibraryOrder(observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/api/library/order`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+
+        const requestOptions: any = {
+            observe: observe as any,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        };
+
+        return this.httpClient.delete(url, requestOptions);
     }
 
     findAll(observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<LibraryResponse>>;

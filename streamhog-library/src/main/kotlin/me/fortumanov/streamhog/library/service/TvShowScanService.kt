@@ -4,7 +4,6 @@ import me.fortumanov.streamhog.library.domain.*
 import me.fortumanov.streamhog.library.event.EpisodeSavedEvent
 import me.fortumanov.streamhog.library.event.SeasonSavedEvent
 import me.fortumanov.streamhog.library.event.TvShowSavedEvent
-import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -16,7 +15,7 @@ import kotlin.io.path.name
 class TvShowScanService(
     private val tvShowService: TvShowService,
     private val tvShowMetadataService: TvShowMetadataService,
-    private val videoMetadataProviders: List<VideoMetadataProvider>,
+    private val metadataProviders: MetadataProviders,
     private val nameParser: NameParser,
     private val mediaItemService: MediaItemService,
     private val eventPublisher: ApplicationEventPublisher,
@@ -26,7 +25,7 @@ class TvShowScanService(
     fun scanTvShow(tvShowPath: Path, library: Library): TvShow = tvShowService.findTvShowByPath(tvShowPath) ?: run {
         val (title, year) = nameParser.parseNameAndYear(tvShowPath, library.paths)
 
-        val externalTvShow = videoMetadataProviders.firstNotNullOfOrNull { provider ->
+        val externalTvShow = metadataProviders.ordered().firstNotNullOfOrNull { provider ->
             provider.identifyTvShow(title = title, year = year, externalIds = emptyMap())
         }
 
@@ -79,7 +78,7 @@ class TvShowScanService(
     ) {
         val mediaItem = mediaItemService.scanAndSaveMediaItem(episodePath, subtitlePaths, library)
         if (mediaItem != null) {
-            val externalEpisode = videoMetadataProviders.firstNotNullOfOrNull { provider ->
+            val externalEpisode = metadataProviders.ordered().firstNotNullOfOrNull { provider ->
                 provider.findTvEpisodeDetails(tvShow.externalIds, season.number, episodeNumber)
             }
             tvShowService.saveEpisode(
@@ -108,7 +107,7 @@ class TvShowScanService(
         episodePaths.associateWith { nameParser.parseSeasonAndEpisode(tvShowPath, it) }
 
     private fun scanSeason(tvShow: TvShow, seasonNumber: Int): Season {
-        val externalSeason = videoMetadataProviders.firstNotNullOfOrNull { provider ->
+        val externalSeason = metadataProviders.ordered().firstNotNullOfOrNull { provider ->
             provider.findTvSeasonDetails(tvShow.externalIds, seasonNumber)
         }
         return tvShowService.saveSeason(

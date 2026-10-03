@@ -1,23 +1,21 @@
 package me.fortumanov.streamhog.library.service
 
 import me.fortumanov.streamhog.commons.util.loggerFor
-import me.fortumanov.streamhog.library.configuration.TranscodingProperties
+import me.fortumanov.streamhog.configuration.service.TranscodingConfiguration
 import me.fortumanov.streamhog.library.domain.MediaItemStream
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import java.util.concurrent.TimeUnit
 import kotlin.io.path.*
 
 @Service
 class KeyframeService(
-    private val properties: TranscodingProperties,
-    @Value($$"${ffprobe.path}") private val ffProbePath: String,
+    private val transcodingConfiguration: TranscodingConfiguration,
 ) {
 
     private val logger = loggerFor<KeyframeService>()
 
     fun findKeyframes(videoStream: MediaItemStream): List<Double>? {
-        val cacheFile = properties.directory.resolve("keyframes").resolve("${videoStream.mediaItem.id}.txt")
+        val cacheFile = transcodingConfiguration.cacheDirectory.resolve("keyframes").resolve("${videoStream.mediaItem.id}.txt")
         if (cacheFile.exists()) {
             return cacheFile.readLines().mapNotNull { it.toDoubleOrNull() }
         }
@@ -30,7 +28,7 @@ class KeyframeService(
 
     private fun extractKeyframes(videoStream: MediaItemStream): List<Double>? {
         val process = ProcessBuilder(
-            ffProbePath,
+            transcodingConfiguration.ffprobePath,
             "-v", "error",
             "-select_streams", "${videoStream.index}",
             "-show_entries", "packet=pts_time,flags",
@@ -50,7 +48,7 @@ class KeyframeService(
             }
         }
 
-        val finished = process.waitFor(properties.keyframeTimeout.toMillis(), TimeUnit.MILLISECONDS)
+        val finished = process.waitFor(transcodingConfiguration.keyframeTimeout.toMillis(), TimeUnit.MILLISECONDS)
         if (!finished) {
             process.destroyForcibly()
             logger.warn("Keyframe extraction for [{}] timed out", videoStream.mediaItem.path)

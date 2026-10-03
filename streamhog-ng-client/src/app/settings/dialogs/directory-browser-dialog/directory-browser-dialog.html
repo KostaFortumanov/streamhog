@@ -1,0 +1,45 @@
+<streamhog-modal heading="Choose folder" (closed)="closed.emit()">
+  <p class="current-path">{{ listing.value()?.path ?? 'Roots' }}</p>
+
+  @if (listing.error()) {
+    <p class="text-subtext">Can't read this folder.</p>
+    <button type="button" class="btn btn-link" (click)="open(undefined)">Back to roots</button>
+  } @else if (listing.hasValue()) {
+    <ul class="directory-list">
+      @if (listing.value().parent; as parent) {
+        <li>
+          <button type="button" class="directory" (click)="open(parent)">
+            <svg lucideArrowUp></svg>
+            ..
+          </button>
+        </li>
+      } @else if (listing.value().path) {
+        <li>
+          <button type="button" class="directory" (click)="open(undefined)">
+            <svg lucideArrowUp></svg>
+            ..
+          </button>
+        </li>
+      }
+      @for (directory of listing.value().directories; track directory.path) {
+        <li>
+          <button type="button" class="directory" (click)="open(directory.path)">
+            <svg lucideFolder></svg>
+            {{ directory.name }}
+          </button>
+        </li>
+      } @empty {
+        <li class="text-small-muted">No sub folders</li>
+      }
+    </ul>
+  } @else {
+    <streamhog-loading inline/>
+  }
+
+  <div modal-actions class="dialog-actions">
+    <button type="button" class="btn btn-link" (click)="cancel()">Cancel</button>
+    <button type="button" class="btn btn-primary" [disabled]="!listing.value()?.path" (click)="select()">
+      Select folder
+    </button>
+  </div>
+</streamhog-modal>

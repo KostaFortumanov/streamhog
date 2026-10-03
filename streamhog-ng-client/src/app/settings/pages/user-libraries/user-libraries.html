@@ -1,0 +1,37 @@
+<div class="header mb-4">
+  <p class="text-subtext">Order of the libraries in your sidebar and home page.</p>
+  <button type="button" class="btn btn-link reset" (click)="reset()">
+    <svg lucideRotateCcw></svg>
+    Reset to server order
+  </button>
+</div>
+
+@if (libraries.hasValue()) {
+  <ol class="order-list">
+    @for (library of libraries.value(); track library.id; let index = $index, last = $last) {
+      <li class="order-item">
+        <span class="order-position">{{ index + 1 }}</span>
+        @if (library.type === 'TV_SHOWS') {
+          <svg lucideTv></svg>
+        } @else {
+          <svg lucideClapperboard></svg>
+        }
+        <span class="order-label">{{ library.title }}</span>
+        <button type="button" class="btn btn-icon" [attr.aria-label]="'Move ' + library.title + ' up'"
+                [disabled]="index === 0" (click)="move(index, -1)">
+          <svg lucideArrowUp></svg>
+        </button>
+        <button type="button" class="btn btn-icon" [attr.aria-label]="'Move ' + library.title + ' down'"
+                [disabled]="last" (click)="move(index, 1)">
+          <svg lucideArrowDown></svg>
+        </button>
+      </li>
+    } @empty {
+      <li class="text-subtext">No libraries yet.</li>
+    }
+  </ol>
+} @else if (libraries.error()) {
+  <p class="text-subtext">Failed loading libraries.</p>
+} @else {
+  <streamhog-loading inline/>
+}

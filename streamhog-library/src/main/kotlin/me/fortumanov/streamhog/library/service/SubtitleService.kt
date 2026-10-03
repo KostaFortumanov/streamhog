@@ -1,6 +1,6 @@
 package me.fortumanov.streamhog.library.service
 
-import me.fortumanov.streamhog.library.configuration.TranscodingProperties
+import me.fortumanov.streamhog.configuration.service.TranscodingConfiguration
 import me.fortumanov.streamhog.library.domain.MediaItem
 import me.fortumanov.streamhog.library.domain.MediaItemStream
 import me.fortumanov.streamhog.library.domain.MediaStreamType
@@ -13,7 +13,7 @@ import kotlin.io.path.*
 class SubtitleService(
     private val nameParser: NameParser,
     private val ffmpegService: FfMpegService,
-    private val properties: TranscodingProperties,
+    private val transcodingConfiguration: TranscodingConfiguration,
 ) {
 
     fun getSubtitleText(stream: MediaItemStream): String? {
@@ -27,7 +27,7 @@ class SubtitleService(
     }
 
     private fun extractSubtitles(stream: MediaItemStream): String? {
-        val cacheFile = properties.directory.resolve("subtitles").resolve("${stream.id}.vtt")
+        val cacheFile = transcodingConfiguration.cacheDirectory.resolve("subtitles").resolve("${stream.id}.vtt")
         if (cacheFile.exists()) {
             return cacheFile.readText()
         }

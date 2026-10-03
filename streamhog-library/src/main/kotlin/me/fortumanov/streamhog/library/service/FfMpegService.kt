@@ -1,7 +1,7 @@
 package me.fortumanov.streamhog.library.service
 
 import me.fortumanov.streamhog.commons.util.loggerFor
-import org.springframework.beans.factory.annotation.Value
+import me.fortumanov.streamhog.configuration.service.TranscodingConfiguration
 import org.springframework.stereotype.Service
 import java.nio.file.Path
 import kotlin.io.path.absolutePathString
@@ -9,7 +9,7 @@ import kotlin.io.path.absolutePathString
 @Service
 class FfMpegService(
     private val processRunner: ProcessRunner,
-    @Value($$"${ffmpeg.path}") val ffMpegPath: String,
+    private val transcodingConfiguration: TranscodingConfiguration,
 ) {
 
     val logger = loggerFor<FfMpegService>()
@@ -17,7 +17,7 @@ class FfMpegService(
     fun extractSubtitles(mediaPath: Path, index: Int): String? {
         val result = processRunner.run(
             listOf(
-                ffMpegPath,
+                transcodingConfiguration.ffmpegPath,
                 "-i", mediaPath.absolutePathString(),
                 "-map", "0:$index",
                 "-f", "webvtt",
@@ -36,7 +36,7 @@ class FfMpegService(
     fun convertSubtitle(path: Path): String? {
         val result = processRunner.run(
             listOf(
-                ffMpegPath,
+                transcodingConfiguration.ffmpegPath,
                 "-i", path.absolutePathString(),
                 "-f", "webvtt",
                 "-"

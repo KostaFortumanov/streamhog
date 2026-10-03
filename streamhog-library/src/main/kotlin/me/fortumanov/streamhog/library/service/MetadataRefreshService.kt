@@ -6,7 +6,6 @@ import me.fortumanov.streamhog.library.event.EpisodeSavedEvent
 import me.fortumanov.streamhog.library.event.MovieSavedEvent
 import me.fortumanov.streamhog.library.event.SeasonSavedEvent
 import me.fortumanov.streamhog.library.event.TvShowSavedEvent
-import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -17,7 +16,7 @@ class MetadataRefreshService(
     private val movieService: MovieService,
     private val tvShowMetadataService: TvShowMetadataService,
     private val movieMetadataService: MovieMetadataService,
-    private val videoMetadataProviders: List<VideoMetadataProvider>,
+    private val metadataProviders: MetadataProviders,
     private val nameParser: NameParser,
     private val eventPublisher: ApplicationEventPublisher,
 ) {
@@ -34,7 +33,7 @@ class MetadataRefreshService(
             return
         }
 
-        val external = videoMetadataProviders.firstNotNullOfOrNull {
+        val external = metadataProviders.ordered().firstNotNullOfOrNull {
             it.identifyTvShow(tvShow.title, tvShow.releaseDate?.year?.toString(), tvShow.externalIds)
         } ?: return
 
@@ -75,7 +74,7 @@ class MetadataRefreshService(
             return
         }
 
-        val external = videoMetadataProviders.firstNotNullOfOrNull {
+        val external = metadataProviders.ordered().firstNotNullOfOrNull {
             it.findTvSeasonDetails(season.tvShow.externalIds, season.number)
         } ?: return
 
@@ -102,7 +101,7 @@ class MetadataRefreshService(
             return
         }
 
-        val external = videoMetadataProviders.firstNotNullOfOrNull {
+        val external = metadataProviders.ordered().firstNotNullOfOrNull {
             it.findTvEpisodeDetails(episode.season.tvShow.externalIds, episode.season.number, episode.number)
         } ?: return
 
@@ -142,7 +141,7 @@ class MetadataRefreshService(
             return
         }
 
-        val external = videoMetadataProviders.firstNotNullOfOrNull {
+        val external = metadataProviders.ordered().firstNotNullOfOrNull {
             it.identifyMovie(movie.title, movie.releaseDate?.year?.toString(), movie.externalIds)
         } ?: return
 

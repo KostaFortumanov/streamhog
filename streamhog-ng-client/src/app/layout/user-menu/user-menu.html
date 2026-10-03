@@ -1,0 +1,29 @@
+<button type="button" class="btn btn-icon user-menu-trigger"
+        ngMenuTrigger #trigger="ngMenuTrigger" #origin
+        [menu]="menu()" aria-label="Account menu">
+  <svg lucideCircleUserRound size="32"></svg>
+</button>
+
+<ng-template [cdkConnectedOverlay]="{ origin, usePopover: 'inline' }"
+             [cdkConnectedOverlayOpen]="trigger.expanded()"
+             [cdkConnectedOverlayPositions]="positions"
+             [cdkConnectedOverlayScrollStrategy]="scrollStrategy"
+             (overlayOutsideClick)="onOutsideClick($event)"
+             (detach)="trigger.close()">
+  <div ngMenu #menu="ngMenu" class="action-menu" (itemSelected)="onItemSelected($event)">
+    @if (username(); as username) {
+      <div class="user-menu-header">
+        <span class="text-small-muted">Signed in as</span>
+        <span class="user-menu-name">{{ username }}</span>
+      </div>
+    }
+    <div ngMenuItem class="action-menu-item user-menu-item" value="settings">
+      <svg lucideSettings></svg>
+      Settings
+    </div>
+    <div ngMenuItem class="action-menu-item user-menu-item" value="logout">
+      <svg lucideLogOut></svg>
+      Log out
+    </div>
+  </div>
+</ng-template>

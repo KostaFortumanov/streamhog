@@ -1,0 +1,25 @@
+:host {
+  display: block;
+}
+
+.subtitle-preview {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  max-width: 640px;
+  aspect-ratio: 16 / 6;
+  margin-bottom: var(--spacing-4);
+  padding: var(--spacing-3);
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #3b4252, #6c7086 55%, #a6adc8);
+  overflow: hidden;
+}
+
+.subtitle-preview-cue {
+  font-size: calc(var(--subtitle-scale, 1) * 1.2rem);
+  color: var(--subtitle-color, #ffffff);
+  background-color: var(--subtitle-background, transparent);
+  text-shadow: var(--subtitle-edge, none);
+  text-align: center;
+  padding: 0 0.2em;
+}

@@ -3,16 +3,17 @@ package me.fortumanov.streamhog.library.service
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
-import me.fortumanov.streamhog.library.configuration.TranscodingProperties
+import me.fortumanov.streamhog.library.domain.MediaItemStream
 import me.fortumanov.streamhog.library.domain.MediaStreamType
 import me.fortumanov.streamhog.library.domain.playback.*
 import me.fortumanov.streamhog.library.service.PlaybackFixtures.h264
 import me.fortumanov.streamhog.library.service.PlaybackFixtures.mediaItem
 import me.fortumanov.streamhog.library.service.PlaybackFixtures.stream
+import me.fortumanov.streamhog.library.service.TranscodingFixtures.transcodingConfiguration
 
 class PlaybackDecisionServiceTest : FunSpec({
 
-    val service = PlaybackDecisionService(CapabilityConditionEvaluator(), TranscodingProperties())
+    val service = PlaybackDecisionService(CapabilityConditionEvaluator(), transcodingConfiguration())
     val mediaItem = mediaItem()
     val aac = stream(20, 1, MediaStreamType.AUDIO, "aac", mediaItem, channels = 2, default = true)
     val dts = stream(21, 2, MediaStreamType.AUDIO, "dts", mediaItem, channels = 6)
@@ -30,7 +31,13 @@ class PlaybackDecisionServiceTest : FunSpec({
         capabilities: ClientCapabilities,
         audioStreamId: Long? = null,
         subtitleStreamId: Long? = null,
-        streams: List<me.fortumanov.streamhog.library.domain.MediaItemStream> = listOf(h264(mediaItem), aac, dts, pgs, srt),
+        streams: List<MediaItemStream> = listOf(
+            h264(mediaItem),
+            aac,
+            dts,
+            pgs,
+            srt,
+        ),
     ) = service.decide(mediaItem, streams, capabilities, audioStreamId, subtitleStreamId)
 
     test("should direct play supported media") {
@@ -76,7 +83,8 @@ class PlaybackDecisionServiceTest : FunSpec({
 
     test("should remux supported non first audio track") {
         val secondAac = stream(22, 2, MediaStreamType.AUDIO, "aac", mediaItem)
-        val decision = decide(capabilities, audioStreamId = secondAac.id, streams = listOf(h264(mediaItem), aac, secondAac))
+        val decision =
+            decide(capabilities, audioStreamId = secondAac.id, streams = listOf(h264(mediaItem), aac, secondAac))
         decision.reasons shouldContainExactly setOf(TranscodeReason.AUDIO_TRACK_NOT_DEFAULT)
         decision.videoAction shouldBe StreamAction.COPY
         decision.audioAction shouldBe StreamAction.COPY

@@ -3,6 +3,7 @@ import { MainNavigation } from './layout/main-navigation/main-navigation';
 import { basicAuthGuard } from './guards/basic-auth.guard';
 import { notAuthenticatedGuard } from './guards/not-authenticated.guard';
 import { serverUnavailableGuard } from './guards/server-unavailable.guard';
+import { adminGuard } from './guards/admin.guard';
 
 export const routes: Routes = [{
     path: '',
@@ -29,6 +30,35 @@ export const routes: Routes = [{
     }, {
         path: 'person/:id/tv_show/:tvShowId',
         loadComponent: () => import('./video-library/pages/person-tv-show-episodes/person-tv-show-episodes').then(m => m.PersonTvShowEpisodes),
+    }, {
+        path: 'settings',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./settings/pages/admin-settings/admin-settings').then(m => m.AdminSettings),
+        children: [{
+            path: '',
+            pathMatch: 'full',
+            redirectTo: 'libraries',
+        }, {
+            path: 'libraries',
+            loadComponent: () => import('./settings/pages/libraries/libraries').then(m => m.LibrariesSettings),
+        }, {
+            path: ':group',
+            loadComponent: () => import('./settings/pages/server-settings-group/server-settings-group').then(m => m.ServerSettingsGroup),
+        }],
+    }, {
+        path: 'me/settings',
+        loadComponent: () => import('./settings/pages/user-settings/user-settings').then(m => m.UserSettings),
+        children: [{
+            path: '',
+            pathMatch: 'full',
+            redirectTo: 'home',
+        }, {
+            path: 'libraries',
+            loadComponent: () => import('./settings/pages/user-libraries/user-libraries').then(m => m.UserLibraries),
+        }, {
+            path: ':group',
+            loadComponent: () => import('./settings/pages/user-settings-group/user-settings-group').then(m => m.UserSettingsGroup),
+        }],
     }],
 }, {
     path: 'video/:id',

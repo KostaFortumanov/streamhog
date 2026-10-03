@@ -64,7 +64,8 @@
 }
 
 ::cue {
-  // TODO configurable style
-  background-color: transparent;
-  text-shadow: rgb(0, 0, 0) 0 0 7px;
+  font-size: calc(var(--subtitle-scale, 1) * 100%);
+  color: var(--subtitle-color, #ffffff);
+  background-color: var(--subtitle-background, transparent);
+  text-shadow: var(--subtitle-edge, rgb(0, 0, 0) 0 0 7px);
 }

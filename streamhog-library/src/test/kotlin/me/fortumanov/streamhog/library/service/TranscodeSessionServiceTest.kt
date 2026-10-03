@@ -5,7 +5,6 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
-import me.fortumanov.streamhog.library.configuration.TranscodingProperties
 import me.fortumanov.streamhog.library.domain.MediaStreamType
 import me.fortumanov.streamhog.library.domain.playback.PlaybackDecision
 import me.fortumanov.streamhog.library.domain.playback.PlaybackMethod
@@ -14,6 +13,9 @@ import me.fortumanov.streamhog.library.domain.playback.StreamAction
 import me.fortumanov.streamhog.library.service.PlaybackFixtures.h264
 import me.fortumanov.streamhog.library.service.PlaybackFixtures.mediaItem
 import me.fortumanov.streamhog.library.service.PlaybackFixtures.stream
+import me.fortumanov.streamhog.library.service.TranscodingFixtures.audioConfiguration
+import me.fortumanov.streamhog.library.service.TranscodingFixtures.transcodingConfiguration
+import me.fortumanov.streamhog.library.service.TranscodingFixtures.videoConfiguration
 import me.fortumanov.streamhog.library.transcode.SegmentRequestSupersededException
 import me.fortumanov.streamhog.library.transcode.TranscodeSessionClosedException
 import java.nio.file.Files
@@ -24,12 +26,12 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 class TranscodeSessionServiceTest : FunSpec({
 
-    val properties = TranscodingProperties(
+    val configuration = transcodingConfiguration(
         directory = Files.createTempDirectory("transcode-test"),
         segmentTimeout = Duration.ofSeconds(3),
     )
     val startedSegments = CopyOnWriteArrayList<Int>()
-    val commandBuilder = object : FfMpegCommandBuilder(properties, "ffmpeg") {
+    val commandBuilder = object : FfMpegCommandBuilder(configuration, videoConfiguration(), audioConfiguration()) {
         override fun build(
             decision: PlaybackDecision,
             plan: SegmentPlan,
@@ -39,9 +41,9 @@ class TranscodeSessionServiceTest : FunSpec({
         ): List<String> = listOf("sleep", "60").also { startedSegments += startSegment }
     }
     val service = TranscodeSessionService(
-        properties,
-        KeyframeService(properties, "ffprobe"),
-        HlsPlaylistService(properties),
+        configuration,
+        KeyframeService(configuration),
+        HlsPlaylistService(configuration),
         commandBuilder,
     )
 

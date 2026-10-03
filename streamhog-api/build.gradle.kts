@@ -1,5 +1,6 @@
 dependencies {
     implementation(project(":streamhog-commons"))
+    implementation(project(":streamhog-configuration"))
     implementation(project(":streamhog-library"))
     implementation(project(":streamhog-omdb"))
     implementation(project(":streamhog-security"))

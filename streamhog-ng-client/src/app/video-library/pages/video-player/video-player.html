@@ -12,6 +12,7 @@
   @if (mediaInfo(); as mediaInfo) {
     <video #video
            class="video"
+           [style]="subtitleStyle()"
            playsinline
            muted
            [poster]="mediaInfo.backdropUrl"
@@ -55,7 +56,8 @@
             <svg lucideSkipBack></svg>
           </button>
         }
-        <button class="btn btn-icon mobile-hidden" (click)="seek(-10)">
+        <button class="btn btn-icon mobile-hidden" [title]="'Back ' + seekBackSeconds() + 's'"
+                [attr.aria-label]="'Back ' + seekBackSeconds() + ' seconds'" (click)="seek(-seekBackSeconds())">
           <svg lucideRewind></svg>
         </button>
         <button class="btn btn-icon" (click)="togglePlay()">
@@ -65,7 +67,8 @@
             <svg lucidePlay></svg>
           }
         </button>
-        <button class="btn btn-icon mobile-hidden" (click)="seek(30)">
+        <button class="btn btn-icon mobile-hidden" [title]="'Forward ' + seekForwardSeconds() + 's'"
+                [attr.aria-label]="'Forward ' + seekForwardSeconds() + ' seconds'" (click)="seek(seekForwardSeconds())">
           <svg lucideFastForward></svg>
         </button>
         @if (mediaInfo()?.nextMediaItemId; as nextMediaItemId) {

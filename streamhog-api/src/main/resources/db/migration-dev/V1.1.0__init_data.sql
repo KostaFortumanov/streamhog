@@ -8,3 +8,8 @@ insert into libraries (title, type, slug, sort, paths, date_created)
 values ('Tv Shows', 'TV_SHOWS', 'tv_shows', 0, array ['/media/windows/Series'], now()),
        ('Movies', 'MOVIES', 'movies', 1, array ['/media/windows/Movies'], now()),
        ('Animation', 'TV_SHOWS', 'animation', 2, array ['/media/windows/Animation'], now());
+
+insert into app_configuration (config_key, config_value)
+values ('transcoding.directory', '/home/kosta/Videos'),
+       ('transcoding_video.hardware_acceleration', 'VAAPI'),
+       ('transcoding_video.tone_mapping_mode', 'LIBPLACEBO');

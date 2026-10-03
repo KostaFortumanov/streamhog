@@ -1,0 +1,10 @@
+@if (groups(); as groups) {
+  @if (groupName() === 'subtitles') {
+    <div class="subtitle-preview" [style]="subtitleStyle()" aria-label="Subtitle preview">
+      <span class="subtitle-preview-cue">The quick brown fox jumps over the lazy dog</span>
+    </div>
+  }
+
+  <streamhog-settings-form [groups]="groups" [saving]="store.saving()" [showHeadings]="false"
+                           (draftChange)="onDraftChange($event)" (save)="store.save($event)"/>
+}

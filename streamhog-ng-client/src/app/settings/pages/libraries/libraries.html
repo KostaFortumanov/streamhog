@@ -1,0 +1,71 @@
+<div class="header mb-4">
+  <p class="text-subtext">Folders scanned for movies and TV shows, shown in this order in the sidebar.</p>
+  <button type="button" class="btn btn-primary" (click)="add()">
+    <svg lucidePlus></svg>
+    Add library
+  </button>
+</div>
+
+@if (libraries.hasValue()) {
+  <ul class="libraries">
+    @for (library of libraries.value(); track library.id; let index = $index, last = $last) {
+      <li class="library">
+        <div class="library-image">
+          @if (library.imageUrl) {
+            <img [ngSrc]="library.imageUrl" fill alt="">
+          } @else if (library.type === 'TV_SHOWS') {
+            <svg lucideTv></svg>
+          } @else {
+            <svg lucideClapperboard></svg>
+          }
+        </div>
+
+        <div class="library-info">
+          <h2>{{ library.title }}</h2>
+          <div class="library-meta text-small-muted">
+            <span>{{ library.type === 'TV_SHOWS' ? 'TV shows' : 'Movies' }}</span>
+            @if (library.dateLastRefreshed) {
+              <span>Scanned {{ library.dateLastRefreshed | dateFormat: 'PPp' }}</span>
+            } @else {
+              <span>Not scanned yet</span>
+            }
+          </div>
+          <ul class="library-paths">
+            @for (path of library.paths; track path) {
+              <li>{{ path }}</li>
+            }
+          </ul>
+        </div>
+
+        <div class="library-actions">
+          <button type="button" class="btn btn-icon" title="Move up" aria-label="Move up"
+                  [disabled]="index === 0" (click)="move(index, -1)">
+            <svg lucideArrowUp></svg>
+          </button>
+          <button type="button" class="btn btn-icon" title="Move down" aria-label="Move down"
+                  [disabled]="last" (click)="move(index, 1)">
+            <svg lucideArrowDown></svg>
+          </button>
+          <button type="button" class="btn btn-icon" title="Scan" [attr.aria-label]="'Scan ' + library.title"
+                  (click)="scan(library)">
+            <svg lucideRefreshCw></svg>
+          </button>
+          <button type="button" class="btn btn-icon" title="Edit" [attr.aria-label]="'Edit ' + library.title"
+                  (click)="edit(library)">
+            <svg lucidePencil></svg>
+          </button>
+          <button type="button" class="btn btn-icon danger" title="Delete" [attr.aria-label]="'Delete ' + library.title"
+                  (click)="remove(library)">
+            <svg lucideTrash2></svg>
+          </button>
+        </div>
+      </li>
+    } @empty {
+      <li class="text-subtext">No libraries yet, add one to start.</li>
+    }
+  </ul>
+} @else if (libraries.error()) {
+  <p class="text-subtext">Failed loading libraries.</p>
+} @else {
+  <streamhog-loading inline/>
+}

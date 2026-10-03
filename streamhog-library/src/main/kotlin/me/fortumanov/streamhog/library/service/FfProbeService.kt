@@ -1,11 +1,12 @@
 package me.fortumanov.streamhog.library.service
 
 import me.fortumanov.streamhog.commons.util.getIfNotBlank
+import me.fortumanov.streamhog.configuration.service.LibraryConfiguration
+import me.fortumanov.streamhog.configuration.service.TranscodingConfiguration
 import me.fortumanov.streamhog.library.domain.MediaStreamType
 import me.fortumanov.streamhog.library.domain.VideoRange
 import me.fortumanov.streamhog.library.domain.VideoRangeType
 import me.fortumanov.streamhog.library.domain.ffprobe.*
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.module.kotlin.readValue
@@ -18,7 +19,8 @@ import kotlin.time.Duration.Companion.seconds
 class FfProbeService(
     private val processRunner: ProcessRunner,
     private val objectMapper: ObjectMapper,
-    @Value($$"${ffprobe.path}") val ffProbePath: String,
+    private val transcodingConfiguration: TranscodingConfiguration,
+    private val libraryConfiguration: LibraryConfiguration,
 ) {
 
     fun probeFile(filePath: Path): MediaInfo? {
@@ -155,9 +157,18 @@ class FfProbeService(
         }
     }
 
-    fun buildFfProbeCommand(filePath: Path): List<String> = listOf(
-        // TODO probe size, analyze duration configs
-        ffProbePath,
+    fun buildFfProbeCommand(filePath: Path): List<String> = buildList {
+        add(transcodingConfiguration.ffprobePath)
+        libraryConfiguration.ffprobeProbeSize?.let {
+            addAll(listOf("-probesize", it))
+        }
+        libraryConfiguration.ffprobeAnalyzeDuration?.let {
+            addAll(listOf("-analyzeduration", it))
+        }
+        addAll(commonArguments(filePath))
+    }
+
+    private fun commonArguments(filePath: Path): List<String> = listOf(
         "-i", filePath.absolutePathString(),
         "-threads", Runtime.getRuntime().availableProcessors().toString(),
         "-v", "warning",

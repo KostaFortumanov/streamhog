@@ -1,22 +1,24 @@
 package me.fortumanov.streamhog.tmdb.service
 
 import me.fortumanov.streamhog.commons.util.loggerFor
+import me.fortumanov.streamhog.configuration.domain.ConfigKeys
+import me.fortumanov.streamhog.configuration.service.MetadataConfiguration
 import me.fortumanov.streamhog.library.domain.*
 import me.fortumanov.streamhog.library.domain.external.*
 import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
 import me.fortumanov.streamhog.omdb.service.OmdbMetadataProvider
 import me.fortumanov.streamhog.tmdb.domain.*
 import me.fortumanov.streamhog.tmdb.repository.TmdbApi
-import org.springframework.core.annotation.Order
 import org.springframework.stereotype.Service
 
 @Service
-// TODO config ordering
-@Order(0)
 class TmdbMetadataProvider(
     private val tmdbApi: TmdbApi,
     private val omdbMetadataProvider: OmdbMetadataProvider,
+    private val metadataConfiguration: MetadataConfiguration,
 ) : VideoMetadataProvider {
+
+    override val name = ConfigKeys.Metadata.TMDB
 
     private val logger = loggerFor<TmdbMetadataProvider>()
 
@@ -253,7 +255,11 @@ class TmdbMetadataProvider(
             rating = String.format("%.1f", voteAverage),
             ratingType = ExternalRatingType.COMMUNITY
         ),
-    ) + if (COMBINE_OMDB_RATINGS) omdbMetadataProvider.findRatings(externalIds) else emptyList()
+    ) + if (metadataConfiguration.combineOmdbRatings) {
+        omdbMetadataProvider.findRatings(externalIds)
+    } else {
+        emptyList()
+    }
 
     private fun searchMovie(query: String, year: String?) = year?.let {
         tmdbApi.searchMovie(query, year)?.results?.firstOrNull()
@@ -263,10 +269,8 @@ class TmdbMetadataProvider(
         tmdbApi.searchTvShow(query, year)?.results?.firstOrNull()
     } ?: tmdbApi.searchTvShow(query)?.results?.firstOrNull()
 
-    // TODO configs
     companion object {
 
-        private const val COMBINE_OMDB_RATINGS = true
         private const val SOURCE = "TMDB"
     }
 }

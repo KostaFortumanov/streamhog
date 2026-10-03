@@ -1,0 +1,37 @@
+.current-path {
+  margin-bottom: var(--spacing-2);
+  font-family: monospace;
+  word-break: break-all;
+  color: var(--text-subtext);
+}
+
+.directory-list {
+  list-style: none;
+  padding: 0;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.directory {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: 100%;
+  padding: var(--spacing-2);
+  border: none;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+
+  svg {
+    flex-shrink: 0;
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  &:hover, &:focus-visible {
+    background-color: var(--bg-tertiary);
+  }
+}

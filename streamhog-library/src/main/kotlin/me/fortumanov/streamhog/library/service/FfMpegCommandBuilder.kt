@@ -1,14 +1,15 @@
 package me.fortumanov.streamhog.library.service
 
-import me.fortumanov.streamhog.library.configuration.HardwareAcceleration
-import me.fortumanov.streamhog.library.configuration.ToneMappingMode
-import me.fortumanov.streamhog.library.configuration.TranscodingProperties
+import me.fortumanov.streamhog.configuration.domain.HardwareAcceleration
+import me.fortumanov.streamhog.configuration.domain.ToneMappingMode
+import me.fortumanov.streamhog.configuration.service.TranscodingAudioConfiguration
+import me.fortumanov.streamhog.configuration.service.TranscodingConfiguration
+import me.fortumanov.streamhog.configuration.service.TranscodingVideoConfiguration
 import me.fortumanov.streamhog.library.domain.MediaItemStream
 import me.fortumanov.streamhog.library.domain.VideoRange
 import me.fortumanov.streamhog.library.domain.playback.PlaybackDecision
 import me.fortumanov.streamhog.library.domain.playback.SegmentPlan
 import me.fortumanov.streamhog.library.domain.playback.StreamAction
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import java.nio.file.Path
 import java.util.*
@@ -16,8 +17,9 @@ import kotlin.io.path.absolutePathString
 
 @Service
 class FfMpegCommandBuilder(
-    private val properties: TranscodingProperties,
-    @Value($$"${ffmpeg.path}") private val ffMpegPath: String,
+    private val transcodingConfiguration: TranscodingConfiguration,
+    private val videoConfiguration: TranscodingVideoConfiguration,
+    private val audioConfiguration: TranscodingAudioConfiguration,
 ) {
 
     fun build(
@@ -35,12 +37,12 @@ class FfMpegCommandBuilder(
         val audioStream = decision.audioStream
         val subtitleStream = decision.burnInSubtitleStream
 
-        val vaapi = !copyVideo && properties.video.hardwareAcceleration == HardwareAcceleration.VAAPI
+        val vaapi = !copyVideo && videoConfiguration.hardwareAcceleration == HardwareAcceleration.VAAPI
         val hardwareDecode = vaapi && canDecodeInHardware(videoStream)
 
-        addAll(listOf(ffMpegPath, "-hide_banner", "-nostats", "-loglevel", "error", "-progress", "pipe:1"))
+        addAll(listOf(transcodingConfiguration.ffmpegPath, "-hide_banner", "-nostats", "-loglevel", "error", "-progress", "pipe:1"))
         if (vaapi) {
-            addAll(listOf("-init_hw_device", "vaapi=va:${properties.video.vaapiDevice}", "-filter_hw_device", "va"))
+            addAll(listOf("-init_hw_device", "vaapi=va:${videoConfiguration.vaapiDevice}", "-filter_hw_device", "va"))
         }
         if (hardwareDecode) {
             addAll(listOf("-hwaccel", "vaapi", "-hwaccel_device", "va", "-hwaccel_output_format", "vaapi"))
@@ -62,8 +64,8 @@ class FfMpegCommandBuilder(
                 softwareFilterGraph(videoStream, subtitleInput)
             }
 
-            addAll(listOf("-filter_complex", filterGraph, "-map", "[vout]", "-c:v", properties.video.encoder))
-            addAll(properties.video.encoderArgs)
+            addAll(listOf("-filter_complex", filterGraph, "-map", "[vout]"))
+            addAll(videoEncoderArgs(if (vaapi) HardwareAcceleration.VAAPI else HardwareAcceleration.NONE))
             if (cutTimes.isNotEmpty()) {
                 addAll(listOf("-force_key_frames", cutTimes.joinToString(",")))
             }
@@ -76,9 +78,9 @@ class FfMpegCommandBuilder(
                 // -ss so audio doesn't start ahead of the (trimmed) video and shift the timeline of the player
                 addAll(listOf("-c:a", "copy", "-copypriorss:a", "0"))
             } else {
-                addAll(listOf("-c:a", properties.audio.encoder, "-b:a", properties.audio.bitrate))
-                if ((audioStream.channels ?: 0) > properties.audio.maxChannels) {
-                    addAll(listOf("-ac", "${properties.audio.maxChannels}"))
+                addAll(listOf("-c:a", audioConfiguration.encoder, "-b:a", audioConfiguration.bitrate))
+                if ((audioStream.channels ?: 0) > audioConfiguration.maxChannels) {
+                    addAll(listOf("-ac", "${audioConfiguration.maxChannels}"))
                 }
             }
         } else {
@@ -103,7 +105,7 @@ class FfMpegCommandBuilder(
     /** Scales (or tone maps) the video first, then burns in subtitles scaled to the output size. */
     private fun softwareFilterGraph(videoStream: MediaItemStream, subtitleInput: String?): String {
         val size = outputSize(videoStream)
-        val maxHeight = properties.video.maxHeight
+        val maxHeight = videoConfiguration.maxHeight
         val filters = if (toneMapping(videoStream) == ToneMappingMode.LIBPLACEBO) {
             libplacebo(size, "yuv420p")
         } else {
@@ -157,9 +159,25 @@ class FfMpegCommandBuilder(
         }
     }
 
+    /**
+     * The encoder follows the pipeline, software encoding takes a CRF and a preset, VAAPI a constant QP.
+     */
+    private fun videoEncoderArgs(acceleration: HardwareAcceleration): List<String> = buildList {
+        val quality = videoConfiguration.quality.toString()
+        addAll(listOf("-c:v", acceleration.encoder))
+        when (acceleration) {
+            HardwareAcceleration.NONE ->
+                addAll(listOf("-preset", videoConfiguration.softwarePreset.ffmpegName, "-crf", quality))
+
+            HardwareAcceleration.VAAPI -> addAll(listOf("-qp", quality))
+        }
+        addAll(listOf("-profile:v", "high"))
+        addAll(videoConfiguration.extraEncoderArgs)
+    }
+
     fun toneMapping(videoStream: MediaItemStream): ToneMappingMode {
-        val mode = properties.video.toneMapping.mode
-        val vaapi = properties.video.hardwareAcceleration == HardwareAcceleration.VAAPI
+        val mode = videoConfiguration.toneMappingMode
+        val vaapi = videoConfiguration.hardwareAcceleration == HardwareAcceleration.VAAPI
         return when {
             videoStream.videoRange != VideoRange.HDR -> ToneMappingMode.NONE
             mode == ToneMappingMode.VAAPI && !vaapi -> ToneMappingMode.NONE
@@ -168,7 +186,7 @@ class FfMpegCommandBuilder(
     }
 
     private fun libplacebo(size: Pair<Int, Int>?, format: String): String = listOfNotNull(
-        "libplacebo=tonemapping=${properties.video.toneMapping.algorithm}",
+        "libplacebo=tonemapping=${videoConfiguration.toneMappingAlgorithm}",
         size?.let { [width, height] -> "w=$width:h=$height" },
         "colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv:format=$format",
     ).joinToString(":")
@@ -181,14 +199,14 @@ class FfMpegCommandBuilder(
     fun canDecodeInHardware(videoStream: MediaItemStream): Boolean {
         val bitDepth = videoStream.bitDepth ?: 8
         val yuv420 = videoStream.pixelFormat?.let { "422" in it || "444" in it } != true
-        return videoStream.codec in properties.video.hardwareDecodeCodecs && yuv420 &&
+        return videoStream.codec in videoConfiguration.hardwareDecodeCodecs && yuv420 &&
                 bitDepth <= if (videoStream.codec == "h264") 8 else 10
     }
 
     fun outputSize(videoStream: MediaItemStream): Pair<Int, Int>? {
         val width = videoStream.width ?: return null
         val height = videoStream.height ?: return null
-        val maxHeight = properties.video.maxHeight
+        val maxHeight = videoConfiguration.maxHeight
         return if (height > maxHeight) {
             (width * maxHeight / height / 2 * 2) to maxHeight
         } else {

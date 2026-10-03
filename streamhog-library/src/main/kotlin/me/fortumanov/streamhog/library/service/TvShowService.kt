@@ -1,5 +1,6 @@
 package me.fortumanov.streamhog.library.service
 
+import me.fortumanov.streamhog.configuration.service.UserHomeConfiguration
 import me.fortumanov.streamhog.library.domain.*
 import me.fortumanov.streamhog.library.domain.api.MediaCardItemResponse
 import me.fortumanov.streamhog.library.domain.api.SeasonDetailsResponse
@@ -24,6 +25,7 @@ class TvShowService(
     private val watchHistoryRepository: WatchHistoryRepository,
     private val imageUrlService: ImageUrlService,
     private val mapper: Mapper,
+    private val homeConfiguration: UserHomeConfiguration,
 ) {
 
     fun findTvShowById(id: Long): TvShow? = repository.findByIdOrNull(id)
@@ -31,7 +33,8 @@ class TvShowService(
     fun findTvShowDetails(tvShow: TvShow, userId: Long): TvShowDetailsResponse {
         val nextUpItem = watchHistoryRepository.findNextUpForShow(userId, tvShow.id)
             ?: episodeRepository.findFirstInShow(tvShow.id, userId).takeIf { it?.watched == false }
-        val nextUp = nextUpItem?.let(mapper::toMediaCardItemResponse)
+        val preferEpisodeThumbnail = homeConfiguration.preferEpisodeThumbnail(userId)
+        val nextUp = nextUpItem?.let { mapper.toMediaCardItemResponse(it, preferEpisodeThumbnail) }
         val cast = tvShowPersonRepository.findByTvShowIdOrderBySort(tvShow.id)
             .map { mapper.toCastResponse(it.person, it.role) }
         val seasons = findTvShowSeasons(tvShow, userId)

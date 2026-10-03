@@ -12,8 +12,57 @@ export interface ErrorMessageResponse {
     message: string;
 }
 
+export interface SettingUpdateRequest {
+    key: string;
+    value?: string;
+}
+
+export interface SettingOptionResponse {
+    value: string;
+    label: string;
+}
+
+export interface SettingResponse {
+    key: string;
+    type: 'TEXT' | 'PASSWORD' | 'INTEGER' | 'LONG' | 'DOUBLE' | 'BOOLEAN' | 'ENUM' | 'LIST' | 'COLOR' | 'ORDER';
+    label: string;
+    description?: string;
+    value: string;
+    defaultValue: string;
+    options: Array<SettingOptionResponse>;
+    isDefault: boolean;
+    min?: number;
+    max?: number;
+}
+
+export interface SettingsGroupResponse {
+    name: string;
+    label: string;
+    settings: Array<SettingResponse>;
+}
+
+export interface LibraryOrderRequest {
+    ids: Array<number>;
+}
+
 export interface ImageUrlRequest {
     url: string;
+}
+
+export interface LibraryRequest {
+    title: string;
+    type: 'MOVIES' | 'TV_SHOWS';
+    paths: Array<string>;
+}
+
+export interface LibrarySettingsResponse {
+    id: number;
+    title: string;
+    slug: string;
+    type: 'MOVIES' | 'TV_SHOWS';
+    paths: Array<string>;
+    imageUrl?: string;
+    dateLastRefreshed?: string;
 }
 
 export interface WatchedRequest {
@@ -232,6 +281,17 @@ export interface Movie {
     backdrop?: Image;
     thumbnail?: Image;
     logo?: Image;
+}
+
+export interface ClientSettingsResponse {
+    progressReportIntervalSeconds: number;
+    seekBackSeconds: number;
+    seekForwardSeconds: number;
+    subtitleFontSize: 'SMALL' | 'MEDIUM' | 'LARGE' | 'EXTRA_LARGE';
+    subtitleTextColor: string;
+    subtitleBackgroundColor: string;
+    subtitleBackgroundOpacity: number;
+    subtitleEdgeStyle: 'NONE' | 'SHADOW' | 'OUTLINE';
 }
 
 export interface ExternalImage {
@@ -514,6 +574,17 @@ export interface ImageCandidateResponse {
     height?: number;
     language?: string;
     source: string;
+}
+
+export interface DirectoryListingResponse {
+    path?: string;
+    parent?: string;
+    directories: Array<DirectoryResponse>;
+}
+
+export interface DirectoryResponse {
+    name: string;
+    path: string;
 }
 
 /** Request Options for Angular HttpClient requests */

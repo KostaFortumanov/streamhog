@@ -6,6 +6,8 @@ import me.fortumanov.streamhog.library.domain.external.*
 
 interface VideoMetadataProvider {
 
+    val name: String
+
     fun identifyMovie(title: String, year: String?, externalIds: ExternalIds): ExternalMovie?
 
     fun identifyTvShow(title: String, year: String?, externalIds: ExternalIds): ExternalTvShow?

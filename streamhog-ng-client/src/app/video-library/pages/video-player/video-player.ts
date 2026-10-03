@@ -15,7 +15,14 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { concatMap, map, Subscription, tap } from 'rxjs';
 import Hls, { ErrorData, LoaderConfig } from 'hls.js';
 import { ToastService } from '../../../layout/toasts/toast.service';
-import { PlaybackResponse, TranscodeService, VideoMediaItemInfoResponse, VideoService } from '../../../../api';
+import {
+    PlaybackResponse,
+    SettingsService,
+    TranscodeService,
+    VideoMediaItemInfoResponse,
+    VideoService,
+} from '../../../../api';
+import { subtitleStyleProperties } from '../../../service/subtitle-style';
 import { DeviceCapabilities } from '../../../service/device-capabilities';
 import { Combobox } from '@angular/aria/combobox';
 import { OverlayModule } from '@angular/cdk/overlay';
@@ -40,6 +47,7 @@ import { Loading } from '../../../shared/loading/loading';
 import { RangeInput } from '../../components/range-input/range-input';
 import { PlaybackInfo } from '../../components/playback-info/playback-info';
 import { format } from 'date-fns';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { QuicklinkDirective } from 'ngx-quicklink';
 import { Location } from '@angular/common';
 
@@ -88,6 +96,7 @@ export class VideoPlayer implements OnInit, OnDestroy {
     transcodeService = inject(TranscodeService);
     deviceCapabilities = inject(DeviceCapabilities);
     injector = inject(Injector);
+    settingsService = inject(SettingsService);
 
     videoElement = viewChild.required<ElementRef<HTMLVideoElement>>('video');
 
@@ -145,10 +154,18 @@ export class VideoPlayer implements OnInit, OnDestroy {
 
         return '';
     });
-    pipSupported = computed(() => !!this.videoElement().nativeElement.requestPictureInPicture);
+    readonly pipSupported = signal(document.pictureInPictureEnabled);
 
-    // TODO config
-    private readonly reportIntervalSeconds = 10;
+    clientSettings = toSignal(this.settingsService.findClientSettings());
+    subtitleStyle = computed(() => {
+        const settings = this.clientSettings();
+        return settings ? subtitleStyleProperties(settings) : {};
+    });
+
+    private readonly reportIntervalSeconds = computed(() => this.clientSettings()?.progressReportIntervalSeconds ?? 10);
+    readonly seekBackSeconds = computed(() => this.clientSettings()?.seekBackSeconds ?? 10);
+    readonly seekForwardSeconds = computed(() => this.clientSettings()?.seekForwardSeconds ?? 30);
+
     private lastReportedSeconds: number | null = null;
 
     private hls?: Hls;
@@ -172,9 +189,7 @@ export class VideoPlayer implements OnInit, OnDestroy {
                 this.clearSubtitles();
                 this.mediaInfo.set(info);
                 this.selectedAudioId.set(info.audioStreamId);
-                this.selectedSubtitleId.set(
-                    info.subtitleStreamId ?? this.textSubtitleStreams().find(it => it.default)?.id,
-                );
+                this.selectedSubtitleId.set(info.subtitleStreamId);
                 this.loadSubtitle(this.selectedSubtitleId());
                 this.startPlayback(this.consumeStartOver() ? 0 : info.playbackPositionMillis / 1000);
             },
@@ -230,7 +245,7 @@ export class VideoPlayer implements OnInit, OnDestroy {
     onTimeUpdate() {
         const video = this.videoElement().nativeElement;
         this.currentTime.set(video.currentTime);
-        if (Math.abs(this.currentTime() - (this.lastReportedSeconds ?? 0)) >= this.reportIntervalSeconds) {
+        if (Math.abs(this.currentTime() - (this.lastReportedSeconds ?? 0)) >= this.reportIntervalSeconds()) {
             this.updateWatchProgress();
         }
     }
@@ -498,7 +513,7 @@ export class VideoPlayer implements OnInit, OnDestroy {
     keyboardSeekBack(event: Event): void {
         event.preventDefault();
         this.onShowControls();
-        this.seek(-10);
+        this.seek(-this.seekBackSeconds());
     }
 
     @HostListener('window:keydown.arrowright', ['$event'])
@@ -506,7 +521,7 @@ export class VideoPlayer implements OnInit, OnDestroy {
     keyboardSeekForward(event: Event): void {
         event.preventDefault();
         this.onShowControls();
-        this.seek(30);
+        this.seek(this.seekForwardSeconds());
     }
 
     @HostListener('window:keydown.f')
