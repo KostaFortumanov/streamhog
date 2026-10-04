@@ -43,6 +43,47 @@ interface LibraryCleanupRepository : JpaRepository<Library, Long> {
     )
     fun findTvShowImageIds(tvShowIds: Collection<Long>): List<Long>
 
+    @Query(
+        """select i.id from Image i
+        where exists (
+            select 1 from Movie m where m.mediaItem.id in :mediaItemIds
+            and i.id in (m.poster.id, m.backdrop.id, m.thumbnail.id, m.logo.id)
+        )
+        or exists (select 1 from Episode e where e.mediaItem.id in :mediaItemIds and e.image.id = i.id)
+    """
+    )
+    fun findMediaImageIdsByMediaItemIds(mediaItemIds: Collection<Long>): List<Long>
+
+    @Query("select distinct e.season.id from Episode e where e.mediaItem.id in :mediaItemIds")
+    fun findSeasonIdsByMediaItemIds(mediaItemIds: Collection<Long>): List<Long>
+
+    @Query("select distinct e.season.tvShow.id from Episode e where e.mediaItem.id in :mediaItemIds")
+    fun findTvShowIdsByMediaItemIds(mediaItemIds: Collection<Long>): List<Long>
+
+    @Query(
+        """select s.id from Season s where s.id in :seasonIds and not exists (
+            select 1 from Episode e where e.season.id = s.id and e.mediaItem is not null
+        )
+    """
+    )
+    fun findSeasonIdsWithoutMedia(seasonIds: Collection<Long>): List<Long>
+
+    @Query(
+        """select i.id from Image i
+        where exists (select 1 from Season s where s.id in :seasonIds and s.image.id = i.id)
+        or exists (select 1 from Episode e where e.season.id in :seasonIds and e.image.id = i.id)
+    """
+    )
+    fun findSeasonImageIds(seasonIds: Collection<Long>): List<Long>
+
+    @Modifying
+    @Query("delete from MediaItem mi where mi.id in :mediaItemIds")
+    fun deleteMediaItems(mediaItemIds: Collection<Long>): Int
+
+    @Modifying
+    @Query("delete from Season s where s.id in :seasonIds")
+    fun deleteSeasons(seasonIds: Collection<Long>): Int
+
     @Modifying
     @Query("delete from TvShow t where t.id in :tvShowIds")
     fun deleteTvShows(tvShowIds: Collection<Long>): Int

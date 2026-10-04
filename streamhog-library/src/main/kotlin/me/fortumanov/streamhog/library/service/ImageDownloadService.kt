@@ -1,13 +1,13 @@
 package me.fortumanov.streamhog.library.service
 
 import me.fortumanov.streamhog.commons.util.loggerFor
+import me.fortumanov.streamhog.configuration.service.LibraryConfiguration
 import me.fortumanov.streamhog.library.domain.Image
 import me.fortumanov.streamhog.library.domain.ImageType
 import me.fortumanov.streamhog.library.domain.external.ExternalImage
 import me.fortumanov.streamhog.library.event.*
 import me.fortumanov.streamhog.library.repository.ImageRepository
 import me.fortumanov.streamhog.library.repository.PersonRepository
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Service
 import org.springframework.transaction.event.TransactionPhase
@@ -22,7 +22,7 @@ import kotlin.io.path.absolutePathString
 
 @Service
 class ImageDownloadService(
-    @Value($$"${directories.metadata}") private val metadataDirectory: String,
+    private val libraryConfiguration: LibraryConfiguration,
     private val imageRepository: ImageRepository,
     private val tvShowService: TvShowService,
     private val movieService: MovieService,
@@ -31,7 +31,8 @@ class ImageDownloadService(
 
     private val logger = loggerFor<ImageDownloadService>()
 
-    private val metadataPath = Path.of(metadataDirectory)
+    private val metadataPath: Path
+        get() = libraryConfiguration.metadataDirectory
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)

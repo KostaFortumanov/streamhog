@@ -23,35 +23,73 @@ class LibraryDeletionService(
         logger.info("Deleting library [{}]", library.title)
         val imagePaths = transactionTemplate.execute { deleteInTransaction(library) }
 
-        imagePaths.forEach { path ->
-            runCatching { Files.deleteIfExists(Path.of(path)) }.onFailure {
-                logger.warn("Deleting image [{}] failed with error [{}]", path, it.message)
-            }
-        }
+        deleteImageFiles(imagePaths)
         logger.info("Deleted library [{}] and [{}] images", library.title, imagePaths.size)
+    }
+
+    @CacheEvict(CacheKeys.IMAGE_BY_ID, allEntries = true)
+    fun deleteMediaItems(mediaItemIds: Collection<Long>) {
+        if (mediaItemIds.isEmpty()) return
+
+        val imagePaths = mediaItemIds.chunked(CHUNK_SIZE).flatMap { chunk ->
+            transactionTemplate.execute { deleteMediaItemsInTransaction(chunk) }
+        }
+
+        deleteImageFiles(imagePaths)
+        logger.info("Deleted [{}] media items and [{}] images", mediaItemIds.size, imagePaths.size)
     }
 
     private fun deleteInTransaction(library: Library): List<String> = with(repository) {
         val libraryId = library.id
         val tvShowIds = findTvShowIds(libraryId)
-        val imageIds = findMediaImageIds(libraryId).toMutableSet()
-        library.image?.takeIf { library.customImage }?.let { imageIds += it.id }
+        val mediaImageIds = findMediaImageIds(libraryId)
+        val libraryImageIds = listOfNotNull(library.image?.takeIf { library.customImage }?.id)
 
         deleteLibrary(libraryId)
 
+        val tvShowImageIds = deleteTvShowsWithoutMedia(tvShowIds)
+        deleteImageRows((mediaImageIds + libraryImageIds + tvShowImageIds).toSet())
+    }
+
+    private fun deleteMediaItemsInTransaction(mediaItemIds: List<Long>): List<String> = with(repository) {
+        val seasonIds = findSeasonIdsByMediaItemIds(mediaItemIds)
+        val tvShowIds = findTvShowIdsByMediaItemIds(mediaItemIds)
+        val mediaImageIds = findMediaImageIdsByMediaItemIds(mediaItemIds)
+
+        deleteMediaItems(mediaItemIds)
+
+        val seasonImageIds = deleteSeasonsWithoutMedia(seasonIds)
+        val tvShowImageIds = deleteTvShowsWithoutMedia(tvShowIds)
+        deleteImageRows((mediaImageIds + seasonImageIds + tvShowImageIds).toSet())
+    }
+
+    private fun deleteSeasonsWithoutMedia(seasonIds: List<Long>): List<Long> = with(repository) {
+        val removedSeasonIds = if (seasonIds.isEmpty()) emptyList() else findSeasonIdsWithoutMedia(seasonIds)
+        if (removedSeasonIds.isEmpty()) return emptyList()
+
+        findSeasonImageIds(removedSeasonIds).also { deleteSeasons(removedSeasonIds) }
+    }
+
+    private fun deleteTvShowsWithoutMedia(tvShowIds: List<Long>): List<Long> = with(repository) {
         val removedTvShowIds = if (tvShowIds.isEmpty()) emptyList() else findTvShowIdsWithoutMedia(tvShowIds)
-        if (removedTvShowIds.isNotEmpty()) {
-            imageIds += findTvShowImageIds(removedTvShowIds)
-            deleteTvShows(removedTvShowIds)
+        if (removedTvShowIds.isEmpty()) return emptyList()
+
+        findTvShowImageIds(removedTvShowIds).also { deleteTvShows(removedTvShowIds) }
+    }
+
+    private fun deleteImageRows(imageIds: Collection<Long>): List<String> =
+        imageIds.chunked(CHUNK_SIZE).flatMap { chunk ->
+            repository.findImagePaths(chunk).also { repository.deleteImages(chunk) }
         }
 
-        imageIds.chunked(IMAGE_CHUNK_SIZE).flatMap { chunk ->
-            findImagePaths(chunk).also { deleteImages(chunk) }
+    private fun deleteImageFiles(imagePaths: List<String>) = imagePaths.forEach { path ->
+        runCatching { Files.deleteIfExists(Path.of(path)) }.onFailure {
+            logger.warn("Deleting image [{}] failed with error [{}]", path, it.message)
         }
     }
 
     companion object {
 
-        private const val IMAGE_CHUNK_SIZE = 500
+        private const val CHUNK_SIZE = 500
     }
 }

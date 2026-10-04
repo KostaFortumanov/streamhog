@@ -23,15 +23,16 @@ class MetadataRefreshService(
 
     @Transactional
     fun refreshTvShow(tvShow: TvShow, options: RefreshOptions) {
+        if (!options.shouldFetch) {
+            return
+        }
+
         val existingImages = mapOf(
             ImageType.POSTER to tvShow.poster,
             ImageType.BACKDROP to tvShow.backdrop,
             ImageType.THUMBNAIL to tvShow.thumbnail,
             ImageType.LOGO to tvShow.logo,
         )
-        if (!shouldFetch(options, existingImages.values)) {
-            return
-        }
 
         val external = metadataProviders.ordered().firstNotNullOfOrNull {
             it.identifyTvShow(tvShow.title, tvShow.releaseDate?.year?.toString(), tvShow.externalIds)
@@ -70,7 +71,7 @@ class MetadataRefreshService(
 
     @Transactional
     fun refreshSeason(season: Season, options: RefreshOptions) {
-        if (!shouldFetch(options, listOf(season.image))) {
+        if (!options.shouldFetch) {
             return
         }
 
@@ -97,7 +98,7 @@ class MetadataRefreshService(
 
     @Transactional
     fun refreshEpisode(episode: Episode, options: RefreshOptions) {
-        if (!shouldFetch(options, listOf(episode.image))) {
+        if (!options.shouldFetch) {
             return
         }
 
@@ -131,15 +132,16 @@ class MetadataRefreshService(
 
     @Transactional
     fun refreshMovie(movie: Movie, options: RefreshOptions) {
+        if (!options.shouldFetch) {
+            return
+        }
+
         val existingImages = mapOf(
             ImageType.POSTER to movie.poster,
             ImageType.BACKDROP to movie.backdrop,
             ImageType.THUMBNAIL to movie.thumbnail,
             ImageType.LOGO to movie.logo,
         )
-        if (!shouldFetch(options, existingImages.values)) {
-            return
-        }
 
         val external = metadataProviders.ordered().firstNotNullOfOrNull {
             it.identifyMovie(movie.title, movie.releaseDate?.year?.toString(), movie.externalIds)
@@ -175,9 +177,6 @@ class MetadataRefreshService(
             eventPublisher.publishEvent(MovieSavedEvent(updated, it))
         }
     }
-
-    private fun shouldFetch(options: RefreshOptions, existingImages: Collection<Image?>) =
-        options.replaceMetadata || options.replaceImages || existingImages.any { it == null }
 
     private fun selectImages(
         images: List<ExternalImage>,

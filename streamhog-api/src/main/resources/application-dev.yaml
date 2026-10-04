@@ -5,6 +5,3 @@ spring:
       - classpath:db/migration-dev
 #  jpa:
 #    show-sql: true
-
-directories:
-  metadata: ./data/metadata

@@ -46,6 +46,13 @@ object ConfigKeys {
 
     object Library : ConfigGroup("library", "Library scanning") {
 
+        val METADATA_DIRECTORY = key(
+            name = "metadata_directory",
+            type = ConfigType.TEXT,
+            default = "./data/metadata",
+            label = "Metadata directory",
+            description = "Downloaded and uploaded images of movies, tv shows and people",
+        )
         val IMAGE_REFRESH_DAYS = key(
             name = "image_refresh_days",
             type = ConfigType.INTEGER,
@@ -53,6 +60,15 @@ object ConfigKeys {
             label = "Library image refresh days",
             description = "How often a library picks a new random backdrop as its image",
             min = 0,
+        )
+        val SCAN_THREADS = key(
+            name = "scan_threads",
+            type = ConfigType.INTEGER,
+            default = "4",
+            label = "Library scan threads",
+            description = "How many files or tv shows are scanned in parallel",
+            min = 1,
+            max = 16,
         )
         val FFPROBE_PROBE_SIZE = key(
             name = "ffprobe_probe_size",

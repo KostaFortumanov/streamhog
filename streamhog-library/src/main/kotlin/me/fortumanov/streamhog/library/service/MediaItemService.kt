@@ -86,6 +86,9 @@ class MediaItemService(
 
     fun findMediaItemPathById(mediaItemId: Long): String? = repository.findPathById(mediaItemId)
 
+    fun findMediaItemPathsByLibraryId(libraryId: Long): List<MediaItemPath> =
+        repository.findPathsByLibraryId(libraryId)
+
     @Transactional
     fun scanAndSaveMediaItem(mediaItemPath: Path, subtitlePaths: List<Path>, library: Library): MediaItem? {
         val existingMediaItem = repository.findByPathAndLibraryId(mediaItemPath.absolutePathString(), library.id)
