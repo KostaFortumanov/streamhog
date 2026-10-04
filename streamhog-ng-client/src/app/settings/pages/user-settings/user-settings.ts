@@ -15,5 +15,6 @@ export class UserSettings {
     tabs = computed<SettingsTab[] | undefined>(() => this.store.groups.isLoading() ? undefined : [
         ...(this.store.groups.value() ?? []).map(group => ({ path: group.name, label: group.label })),
         { path: 'libraries', label: 'Libraries' },
+        { path: 'password', label: 'Password' },
     ]);
 }

@@ -8,4 +8,8 @@ import org.springframework.stereotype.Repository
 interface StreamhogUserRepository : JpaRepository<StreamhogUser, Long> {
 
     fun findByUsername(username: String): StreamhogUser?
+
+    fun findAllByOrderByIdAsc(): List<StreamhogUser>
+
+    fun existsByUsernameIgnoreCase(username: String): Boolean
 }

@@ -1,0 +1,54 @@
+<streamhog-modal [heading]="user() ? 'Edit user' : 'Add user'" (closed)="closed.emit()">
+  <form id="user-form" class="user-form" (submit)="$event.preventDefault(); submit()">
+    <label class="field">
+      <span class="field-label">Username</span>
+      <input class="form-control" type="text" required autocomplete="off" [disabled]="!!user()"
+             [value]="username()" (input)="username.set($any($event.target).value)">
+      @if (user()) {
+        <span class="text-small-muted">The username can't change after a user is created.</span>
+      }
+    </label>
+
+    <div class="field">
+      <span class="field-label">Role</span>
+      <streamhog-select [options]="roleOptions" bindLabel="label" [disabled]="isSelf()"
+                        [value]="role()" (change)="role.set($event)"/>
+      @if (isSelf()) {
+        <span class="text-small-muted">You can't change your own role.</span>
+      } @else {
+        <span class="text-small-muted">Admins can manage libraries, server settings and users.</span>
+      }
+    </div>
+
+    <label class="field">
+      <span class="field-label">{{ user() ? 'New password' : 'Password' }}</span>
+      <input class="form-control" type="password" autocomplete="new-password" [required]="!user()"
+             [placeholder]="user() ? 'Leave empty to keep the current password' : ''"
+             [value]="password()" (input)="password.set($any($event.target).value)">
+      @if (user()) {
+        <span class="text-small-muted">Resetting the password signs {{ user()!.username }} out on all devices.</span>
+      } @else {
+        <span class="text-small-muted">At least {{ minPasswordLength }} characters.</span>
+      }
+    </label>
+
+    <label class="field">
+      <span class="field-label">Confirm password</span>
+      <input class="form-control" type="password" autocomplete="new-password" [required]="!user()"
+             [value]="confirmPassword()" (input)="confirmPassword.set($any($event.target).value)">
+      @if (passwordError() && confirmPassword()) {
+        <span class="field-error">{{ passwordError() }}</span>
+      }
+    </label>
+  </form>
+
+  <div modal-actions class="dialog-actions">
+    <button type="button" class="btn btn-link" (click)="cancel()">Cancel</button>
+    <button type="submit" form="user-form" class="btn btn-primary" [disabled]="!valid() || submitting()">
+      @if (submitting()) {
+        <streamhog-loading inline class="button-loading"/>
+      }
+      {{ user() ? 'Save' : 'Add' }}
+    </button>
+  </div>
+</streamhog-modal>

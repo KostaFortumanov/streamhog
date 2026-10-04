@@ -42,6 +42,9 @@ export const routes: Routes = [{
             path: 'libraries',
             loadComponent: () => import('./settings/pages/libraries/libraries').then(m => m.LibrariesSettings),
         }, {
+            path: 'users',
+            loadComponent: () => import('./settings/pages/users/users').then(m => m.UsersSettings),
+        }, {
             path: ':group',
             loadComponent: () => import('./settings/pages/server-settings-group/server-settings-group').then(m => m.ServerSettingsGroup),
         }],
@@ -55,6 +58,9 @@ export const routes: Routes = [{
         }, {
             path: 'libraries',
             loadComponent: () => import('./settings/pages/user-libraries/user-libraries').then(m => m.UserLibraries),
+        }, {
+            path: 'password',
+            loadComponent: () => import('./settings/pages/user-password/user-password').then(m => m.UserPassword),
         }, {
             path: ':group',
             loadComponent: () => import('./settings/pages/user-settings-group/user-settings-group').then(m => m.UserSettingsGroup),

@@ -1,0 +1,56 @@
+<div class="header mb-4">
+  <p class="text-subtext">People who can sign in to this server.</p>
+  <button type="button" class="btn btn-primary" (click)="add()">
+    <svg lucideUserPlus></svg>
+    Add user
+  </button>
+</div>
+
+@if (users.hasValue()) {
+  <ul class="users">
+    @for (user of users.value(); track user.id) {
+      @let isSelf = user.username === currentUsername();
+      <li class="user">
+        <div class="user-icon">
+          @if (user.role === 'ADMIN') {
+            <svg lucideShieldUser></svg>
+          } @else {
+            <svg lucideUserRound></svg>
+          }
+        </div>
+
+        <div class="user-info">
+          <h2>
+            {{ user.username }}
+            @if (isSelf) {
+              <span class="text-small-muted">(you)</span>
+            }
+          </h2>
+          <div class="user-meta text-small-muted">
+            <span class="role"
+                  [class.admin]="user.role === 'ADMIN'">{{ user.role === 'ADMIN' ? 'Admin' : 'User' }}</span>
+            <span>Created {{ user.dateCreated | dateFormat: 'PP' }}</span>
+          </div>
+        </div>
+
+        <div class="user-actions">
+          <button type="button" class="btn btn-icon" title="Edit" [attr.aria-label]="'Edit ' + user.username"
+                  (click)="edit(user)">
+            <svg lucidePencil></svg>
+          </button>
+          @if (!isSelf) {
+            <button type="button" class="btn btn-icon danger" title="Delete"
+                    [attr.aria-label]="'Delete ' + user.username"
+                    (click)="remove(user)">
+              <svg lucideTrash2></svg>
+            </button>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+} @else if (users.error()) {
+  <p class="text-subtext">Failed loading users.</p>
+} @else {
+  <streamhog-loading inline/>
+}

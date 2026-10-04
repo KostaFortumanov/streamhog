@@ -49,6 +49,18 @@ export interface ImageUrlRequest {
     url: string;
 }
 
+export interface UpdateUserRequest {
+    role: 'ADMIN' | 'USER';
+    password?: string;
+}
+
+export interface UserResponse {
+    id: number;
+    username: string;
+    role: 'ADMIN' | 'USER';
+    dateCreated: string;
+}
+
 export interface LibraryRequest {
     title: string;
     type: 'MOVIES' | 'TV_SHOWS';
@@ -67,6 +79,11 @@ export interface LibrarySettingsResponse {
 
 export interface WatchedRequest {
     watched: boolean;
+}
+
+export interface ChangePasswordRequest {
+    currentPassword: string;
+    newPassword: string;
 }
 
 export interface WatchProgressRequest {
@@ -149,6 +166,12 @@ export interface TokenResponse {
 export interface RefreshRequest {
     replaceMetadata: boolean;
     replaceImages: boolean;
+}
+
+export interface CreateUserRequest {
+    username: string;
+    password: string;
+    role: 'ADMIN' | 'USER';
 }
 
 export interface ChapterResponse {

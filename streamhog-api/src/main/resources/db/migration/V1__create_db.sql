@@ -273,7 +273,7 @@ create table users
 create table sessions
 (
     id           bigint auto_increment primary key,
-    user_id      bigint                      not null references users (id),
+    user_id      bigint                      not null references users (id) on delete cascade,
     token        text                        not null,
     device_name  text                        not null,
     date_created timestamp without time zone not null default current_timestamp,
@@ -284,7 +284,7 @@ create table watch_history
 (
     id                       bigint auto_increment primary key,
     media_item_id            bigint                      not null references media_items (id) on delete cascade,
-    user_id                  bigint                      not null references users (id),
+    user_id                  bigint                      not null references users (id) on delete cascade,
     playback_position_millis bigint                      not null,
     watched                  boolean                     not null default false,
     continue_watching        boolean                     not null default false,
@@ -304,7 +304,7 @@ create table app_configuration
 create table user_configuration
 (
     id           bigint auto_increment primary key,
-    user_id      bigint not null references users (id),
+    user_id      bigint not null references users (id) on delete cascade,
     config_key   text   not null,
     config_value text   not null,
     unique (user_id, config_key)
@@ -313,7 +313,7 @@ create table user_configuration
 create table user_library_order
 (
     id         bigint auto_increment primary key,
-    user_id    bigint  not null references users (id),
+    user_id    bigint  not null references users (id) on delete cascade,
     library_id bigint  not null references libraries (id) on delete cascade,
     sort       integer not null,
     unique (user_id, library_id)

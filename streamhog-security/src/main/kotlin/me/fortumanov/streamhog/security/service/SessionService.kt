@@ -38,6 +38,18 @@ class SessionService(
     @CacheEvict(CacheKeys.SESSION_BY_TOKEN, key = "#token")
     fun revokeSession(username: String, token: String) {
         logger.info("Revoking session for user [{}]", username)
-        repository.deleteByUserUsernameAndToken(username, token)
+        repository.deleteByUserUsernameAndToken(username, tokenService.hashSHA256(token))
+    }
+
+    @CacheEvict(CacheKeys.SESSION_BY_TOKEN, allEntries = true)
+    fun revokeAllSessions(user: StreamhogUser) {
+        logger.info("Revoking all sessions for user [{}]", user.username)
+        repository.deleteByUserId(user.id)
+    }
+
+    @CacheEvict(CacheKeys.SESSION_BY_TOKEN, allEntries = true)
+    fun revokeOtherSessions(user: StreamhogUser, currentToken: String) {
+        logger.info("Revoking other sessions for user [{}]", user.username)
+        repository.deleteByUserIdAndTokenNot(user.id, tokenService.hashSHA256(currentToken))
     }
 }
