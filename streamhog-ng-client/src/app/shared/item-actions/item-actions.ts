@@ -17,9 +17,16 @@ import { RefreshMetadataDialog } from '../dialogs/refresh-metadata-dialog/refres
 import { ChangeImagesDialog } from '../dialogs/change-images-dialog/change-images-dialog';
 import { ItemActionsService } from './item-actions.service';
 import { AuthProvider } from '../../service/auth-provider';
-import { allowedImageTypes, canMarkWatched, ItemActionTarget, targetKey } from './item-action-target';
+import {
+    allowedImageTypes,
+    canMarkWatched,
+    ItemActionTarget,
+    supportsSubtitles,
+    targetKey,
+} from './item-action-target';
+import { SubtitlesDialog } from '../dialogs/subtitles-dialog/subtitles-dialog';
 
-type ItemAction = 'refresh' | 'images' | 'remove-image';
+type ItemAction = 'refresh' | 'images' | 'remove-image' | 'subtitles';
 
 const WATCHED_COMMIT_DELAY_MS = 1500;
 
@@ -63,6 +70,7 @@ export class ItemActions {
         { value: 'refresh', label: 'Refresh metadata' },
         { value: 'images', label: allowedImageTypes(this.target()).length > 1 ? 'Change images' : 'Change image' },
         ...(this.target().customImage ? [{ value: 'remove-image' as const, label: 'Remove custom image' }] : []),
+        ...(supportsSubtitles(this.target()) ? [{ value: 'subtitles' as const, label: 'Manage subtitles' }] : []),
     ]);
 
     constructor() {
@@ -100,6 +108,9 @@ export class ItemActions {
                 break;
             case 'images':
                 this.modalService.open(ChangeImagesDialog, { target });
+                break;
+            case 'subtitles':
+                this.modalService.open(SubtitlesDialog, { target });
                 break;
             case 'remove-image':
                 this.itemActionsService.removeImage(target, allowedImageTypes(target)[0]).subscribe();

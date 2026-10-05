@@ -44,6 +44,30 @@ object ConfigKeys {
         )
     }
 
+    object OpenSubtitles : ConfigGroup("opensubtitles", "OpenSubtitles") {
+
+        val API_KEY = key(
+            name = "api_key",
+            type = ConfigType.PASSWORD,
+            default = "",
+            label = "API key",
+            description = "API consumer key from opensubtitles.com, used to search and download subtitles",
+        )
+        val USERNAME = key(
+            name = "username",
+            type = ConfigType.TEXT,
+            default = "",
+            label = "Username",
+            description = "Optional opensubtitles.com account, logged in downloads have a higher daily limit",
+        )
+        val PASSWORD = key(
+            name = "password",
+            type = ConfigType.PASSWORD,
+            default = "",
+            label = "Password",
+        )
+    }
+
     object Library : ConfigGroup("library", "Library scanning") {
 
         val METADATA_DIRECTORY = key(
@@ -314,6 +338,7 @@ object ConfigKeys {
 
     val groups: List<ConfigGroup> = listOf(
         Metadata,
+        OpenSubtitles,
         Library,
         Playback,
         Transcoding,

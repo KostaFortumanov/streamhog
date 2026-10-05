@@ -32,6 +32,10 @@ export function supportsExternalImages(target: ItemActionTarget): boolean {
     return target.type !== 'LIBRARY';
 }
 
+export function supportsSubtitles(target: ItemActionTarget): boolean {
+    return target.type === 'MOVIE' || target.type === 'EPISODE';
+}
+
 export function allowedImageTypes(target: ItemActionTarget): ImageType[] {
     switch (target.type) {
         case 'LIBRARY':

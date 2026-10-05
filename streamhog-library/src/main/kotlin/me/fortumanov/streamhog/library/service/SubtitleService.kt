@@ -76,6 +76,8 @@ class SubtitleService(
 
     private fun subtitleExtensionToCodec(path: Path): String = when (path.extension) {
         "srt" -> "subrip"
+        "vtt" -> "webvtt"
+        "ssa" -> "ass"
         else -> path.extension
     }
 

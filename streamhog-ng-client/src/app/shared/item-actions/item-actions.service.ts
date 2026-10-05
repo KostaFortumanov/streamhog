@@ -1,13 +1,23 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
-import { ActionsService, AdminActionsService, ImageCandidateResponse } from '../../../api';
+import {
+    ActionsService,
+    AdminActionsService,
+    AdminSubtitlesService,
+    ExternalSubtitleResponse,
+    ImageCandidateResponse,
+    SubtitleCandidateResponse,
+    SubtitleLanguagesResponse,
+} from '../../../api';
 import { ToastService } from '../../layout/toasts/toast.service';
+import { errorMessage } from '../../settings/error-message';
 import { apiActionTarget, ImageType, ItemActionTarget } from './item-action-target';
 
 @Injectable({ providedIn: 'root' })
 export class ItemActionsService {
     private actionsService = inject(ActionsService);
     private adminActionsService = inject(AdminActionsService);
+    private adminSubtitlesService = inject(AdminSubtitlesService);
     private toastService = inject(ToastService);
 
     private readonly _version = signal(0);
@@ -67,6 +77,62 @@ export class ItemActionsService {
                 error: () => this.toastService.error('Failed removing image'),
             }),
         );
+    }
+
+    findSubtitleLanguages(): Observable<SubtitleLanguagesResponse> {
+        return this.adminSubtitlesService.findSubtitleLanguages();
+    }
+
+    findExternalSubtitles(target: ItemActionTarget): Observable<ExternalSubtitleResponse[]> {
+        return this.adminSubtitlesService.findExternalSubtitles(target.id);
+    }
+
+    searchSubtitles(target: ItemActionTarget, language: string, query: string): Observable<SubtitleCandidateResponse[]> {
+        return this.adminSubtitlesService.searchSubtitles(target.id, [language], query || undefined);
+    }
+
+    downloadSubtitle(target: ItemActionTarget, candidate: SubtitleCandidateResponse): Observable<unknown> {
+        return this.adminSubtitlesService.downloadSubtitle(target.id, {
+            source: candidate.source,
+            fileId: candidate.fileId,
+            language: candidate.language,
+            forced: candidate.forced,
+            hearingImpaired: candidate.hearingImpaired,
+        }).pipe(
+            tap({
+                next: () => this.onSubtitlesChanged('Subtitle downloaded'),
+                error: error => this.toastService.error(errorMessage(error, 'Failed downloading subtitle')),
+            }),
+        );
+    }
+
+    uploadSubtitle(
+        target: ItemActionTarget,
+        file: File,
+        language: string,
+        forced: boolean,
+        hearingImpaired: boolean,
+    ): Observable<unknown> {
+        return this.adminSubtitlesService.uploadSubtitle(target.id, file, language || undefined, forced, hearingImpaired).pipe(
+            tap({
+                next: () => this.onSubtitlesChanged('Subtitle uploaded'),
+                error: error => this.toastService.error(errorMessage(error, 'Failed uploading subtitle')),
+            }),
+        );
+    }
+
+    deleteSubtitle(target: ItemActionTarget, subtitleId: number): Observable<unknown> {
+        return this.adminSubtitlesService.deleteSubtitle(target.id, subtitleId).pipe(
+            tap({
+                next: () => this.onSubtitlesChanged('Subtitle removed'),
+                error: () => this.toastService.error('Failed removing subtitle'),
+            }),
+        );
+    }
+
+    private onSubtitlesChanged(message: string) {
+        this.toastService.success(message);
+        this.notifyChanged();
     }
 
     private onImageChanged() {

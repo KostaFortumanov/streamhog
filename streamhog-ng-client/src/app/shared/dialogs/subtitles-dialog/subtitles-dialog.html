@@ -1,0 +1,179 @@
+<streamhog-modal heading="Manage subtitles" size="large" (closed)="closed.emit()">
+  <div ngTabs>
+    <ul ngTabList class="image-tabs" selectionMode="follow"
+        [selectedTab]="selectedTab()" (selectedTabChange)="onTabChange($event)">
+      @for (tab of tabs; track tab.value) {
+        <li ngTab class="image-tab" [value]="tab.value">{{ tab.label }}</li>
+      }
+    </ul>
+
+    <div ngTabPanel class="subtitles-panel" value="search">
+      <ng-template ngTabContent>
+        <form class="search-form" (submit)="search($event)">
+          <div class="field">
+            <span class="field-label">Language</span>
+            <streamhog-select [options]="languageOptions()" bindLabel="label" [disabled]="languages.isLoading()"
+                              [value]="searchLanguage()" (change)="searchLanguage.set($event)"/>
+          </div>
+          <label class="field query-field">
+            <span class="field-label">Title</span>
+            <input class="form-control" type="text" placeholder="Matched by file hash and ids when empty"
+                   [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)">
+          </label>
+          <button type="submit" class="btn btn-secondary search-button" [disabled]="!searchLanguage()">
+            <svg lucideSearch></svg>
+            Search
+          </button>
+        </form>
+
+        @if (candidates.isLoading() || languages.isLoading()) {
+          <streamhog-loading inline/>
+        } @else if (candidatesError(); as error) {
+          <p class="text-subtext">{{ error }}</p>
+        } @else if (!foundCandidates().length) {
+          <p class="text-subtext">No subtitles found.</p>
+        } @else {
+          <section class="match-group" aria-labelledby="exact-matches-heading">
+            <h3 id="exact-matches-heading" class="match-heading">Exact file matches</h3>
+            @if (exactMatches().length) {
+              <p class="text-small-muted">Made for this exact file, so the timing fits.</p>
+              <ng-container [ngTemplateOutlet]="candidateList"
+                            [ngTemplateOutletContext]="{ $implicit: exactMatches(), label: 'Exact file matches' }"/>
+            } @else {
+              <p class="text-small-muted">No subtitles were made for this exact file.</p>
+            }
+          </section>
+
+          @if (otherMatches().length) {
+            <section class="match-group" aria-labelledby="other-matches-heading">
+              <h3 id="other-matches-heading" class="match-heading">Other matches</h3>
+              <p class="text-small-muted">Found by IMDb or TMDB id or title, made for other releases, so the timing may be off.</p>
+              <ng-container [ngTemplateOutlet]="candidateList"
+                            [ngTemplateOutletContext]="{ $implicit: otherMatches(), label: 'Other matches' }"/>
+            </section>
+          }
+        }
+      </ng-template>
+    </div>
+
+    <div ngTabPanel class="subtitles-panel" value="upload">
+      <ng-template ngTabContent>
+        <div class="upload-row">
+          <label class="btn btn-secondary upload-button">
+            <svg lucideUpload></svg>
+            Choose file
+            <input type="file" accept=".srt,.vtt,.ass,.ssa" class="visually-hidden" (change)="onFileSelected($event)">
+          </label>
+          @if (uploadFile(); as file) {
+            <span class="text-small-muted upload-name">{{ file.name }}</span>
+          } @else {
+            <span class="text-small-muted">SRT, WebVTT or ASS/SSA, up to 5 MB</span>
+          }
+        </div>
+
+        <div class="field">
+          <span class="field-label">Language</span>
+          <streamhog-select [options]="uploadLanguageOptions()" bindLabel="label"
+                            [value]="uploadLanguage()" (change)="uploadLanguage.set($event)"/>
+        </div>
+
+        <label class="switch-field">
+          <input type="checkbox" role="switch" class="switch"
+                 [checked]="uploadHearingImpaired()"
+                 (change)="uploadHearingImpaired.set($any($event.target).checked)">
+          <span>
+            <span class="switch-label">Hearing impaired</span>
+            <span class="text-small-muted">Includes descriptions of sounds and speaker names.</span>
+          </span>
+        </label>
+
+        <label class="switch-field">
+          <input type="checkbox" role="switch" class="switch"
+                 [checked]="uploadForced()"
+                 (change)="uploadForced.set($any($event.target).checked)">
+          <span>
+            <span class="switch-label">Forced</span>
+            <span class="text-small-muted">Only translates foreign dialogue and signs.</span>
+          </span>
+        </label>
+      </ng-template>
+    </div>
+
+    <div ngTabPanel class="subtitles-panel" value="current">
+      <ng-template ngTabContent>
+        @if (current.isLoading()) {
+          <streamhog-loading inline/>
+        } @else if (!current.hasValue()) {
+          <p class="text-subtext">Failed loading subtitles.</p>
+        } @else {
+          <ul class="subtitle-list">
+            @for (subtitle of current.value(); track subtitle.id) {
+              <li class="subtitle-item current-item">
+                <span class="subtitle-text">
+                  <span class="subtitle-name">{{ subtitle.displayLabel || 'Unknown language' }}</span>
+                  <span class="text-small-muted">{{ subtitle.fileName }}</span>
+                </span>
+                <button type="button" class="btn btn-icon" [disabled]="deleting() != null"
+                        [attr.aria-label]="'Remove ' + subtitle.fileName" (click)="delete(subtitle.id)">
+                  @if (deleting() === subtitle.id) {
+                    <streamhog-loading inline class="button-loading"/>
+                  } @else {
+                    <svg lucideTrash2></svg>
+                  }
+                </button>
+              </li>
+            } @empty {
+              <li class="text-subtext">No external subtitles. Subtitles inside the video file can't be removed here.</li>
+            }
+          </ul>
+        }
+      </ng-template>
+    </div>
+  </div>
+
+  <div modal-actions class="dialog-actions">
+    <button type="button" class="btn btn-link" (click)="cancel()">
+      {{ selectedTab() === 'current' ? 'Close' : 'Cancel' }}
+    </button>
+    @if (selectedTab() !== 'current') {
+      <button type="button" class="btn btn-primary" [disabled]="!canSave()" (click)="save()">
+        @if (saving()) {
+          <streamhog-loading inline class="button-loading"/>
+        }
+        {{ saveLabel() }}
+      </button>
+    }
+  </div>
+</streamhog-modal>
+
+<ng-template #candidateList let-candidates let-label="label">
+  <ul ngListbox class="subtitle-list" selectionMode="explicit" [attr.aria-label]="label"
+      [value]="selectedCandidateValues()" (valueChange)="onCandidateChange($event)">
+    @for (candidate of candidates; track candidate.fileId) {
+      <li ngOption class="subtitle-item selectable" [value]="candidate.fileId"
+          [label]="candidate.release ?? candidate.fileId">
+        <span class="subtitle-name">{{ candidate.release ?? 'Unnamed release' }}</span>
+        <span class="subtitle-info">
+          <span class="chip">{{ candidate.displayLanguage ?? 'Unknown' }}</span>
+          @if (candidate.hearingImpaired) {
+            <span class="chip">SDH</span>
+          }
+          @if (candidate.forced) {
+            <span class="chip">Forced</span>
+          }
+          @if (candidate.trusted) {
+            <span class="chip">Trusted</span>
+          }
+          @if (candidate.aiTranslated || candidate.machineTranslated) {
+            <span class="chip">{{ candidate.aiTranslated ? 'AI translated' : 'Machine translated' }}</span>
+          }
+          <span>{{ candidate.downloadCount | number }} downloads</span>
+          @if (candidate.uploadDate) {
+            <span>{{ candidate.uploadDate }}</span>
+          }
+          <span>{{ candidate.source }}</span>
+        </span>
+      </li>
+    }
+  </ul>
+</ng-template>

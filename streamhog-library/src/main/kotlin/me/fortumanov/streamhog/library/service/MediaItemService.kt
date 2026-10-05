@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional
 import me.fortumanov.streamhog.commons.util.*
 import me.fortumanov.streamhog.configuration.service.UserSubtitlesConfiguration
 import me.fortumanov.streamhog.library.domain.*
+import me.fortumanov.streamhog.library.domain.api.ExternalSubtitleResponse
 import me.fortumanov.streamhog.library.domain.api.MediaItemDetailsResponse
 import me.fortumanov.streamhog.library.domain.api.StreamResponse
 import me.fortumanov.streamhog.library.domain.api.VideoMediaItemInfoResponse
@@ -135,6 +136,34 @@ class MediaItemService(
 
     fun findMediaItemStreamByIdAndType(id: Long, type: MediaStreamType): MediaItemStream? =
         mediaItemStreamRepository.findByIdAndType(id, type)
+
+    fun findExternalSubtitles(mediaItem: MediaItem): List<ExternalSubtitleResponse> =
+        mediaItemStreamRepository.findAllByMediaItemAndTypeAndExternalIsTrue(mediaItem, MediaStreamType.SUBTITLE)
+            .sortedBy { it.index }
+            .map {
+                ExternalSubtitleResponse(
+                    id = it.id,
+                    displayLabel = toStreamResponse(it).displayLabel,
+                    fileName = it.path?.let { path -> Path.of(path).fileName.toString() }.orEmpty(),
+                )
+            }
+
+    @Transactional
+    fun addExternalSubtitle(mediaItem: MediaItem, subtitlePath: Path): MediaItemStream {
+        val maxIndex = mediaItemStreamRepository.findAllByMediaItemAndTypeAndExternalIsTrue(
+            mediaItem = mediaItem,
+            type = MediaStreamType.SUBTITLE,
+        ).maxOfOrNull { it.index } ?: -1
+
+        return mediaItemStreamRepository.save(
+            subtitleService.parseExternalSubtitle(subtitlePath, maxIndex + 1, mediaItem)
+        )
+    }
+
+    fun removeExternalSubtitle(stream: MediaItemStream) {
+        require(stream.external && stream.type == MediaStreamType.SUBTITLE) { "Only external subtitles can be removed" }
+        mediaItemStreamRepository.delete(stream)
+    }
 
     private fun syncSubtitles(mediaItem: MediaItem, subtitlePaths: List<Path>) {
         val existing = mediaItemStreamRepository.findAllByMediaItemAndTypeAndExternalIsTrue(

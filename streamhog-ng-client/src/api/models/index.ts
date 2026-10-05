@@ -189,6 +189,14 @@ export interface MetadataValidationResponse {
     omdb: 'VALID' | 'INVALID' | 'NOT_SET';
 }
 
+export interface SubtitleDownloadRequest {
+    source: string;
+    fileId: string;
+    language?: string;
+    forced: boolean;
+    hearingImpaired: boolean;
+}
+
 export interface ChapterResponse {
     title: string;
     startMillis: number;
@@ -616,6 +624,34 @@ export interface ImageCandidateResponse {
     height?: number;
     language?: string;
     source: string;
+}
+
+export interface SubtitleLanguagesResponse {
+    languages: Array<SettingOptionResponse>;
+    preferredLanguage?: string;
+}
+
+export interface ExternalSubtitleResponse {
+    id: number;
+    displayLabel: string;
+    fileName: string;
+}
+
+export interface SubtitleCandidateResponse {
+    fileId: string;
+    source: string;
+    language?: string;
+    displayLanguage?: string;
+    release?: string;
+    hashMatch: boolean;
+    hearingImpaired: boolean;
+    forced: boolean;
+    downloadCount: number;
+    rating?: number;
+    trusted: boolean;
+    aiTranslated: boolean;
+    machineTranslated: boolean;
+    uploadDate?: string;
 }
 
 export interface DirectoryListingResponse {

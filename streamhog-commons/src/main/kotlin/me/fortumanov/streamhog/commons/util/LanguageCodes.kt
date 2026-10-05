@@ -21,7 +21,13 @@ object LanguageCodes {
         )
     }.toMap()
 
+    private val twoLetterByBibliographic = Locale.getISOLanguages()
+        .associateBy { bibliographicLocaleMap.getValue(it) }
+
     fun isO3Language(code: String): String? = bibliographicLocaleMap[code.lowercase()]
+
+    fun isO1Language(code: String): String? =
+        isO3Language(code.substringBefore('-'))?.let { twoLetterByBibliographic[it] }
 
     fun displayLanguage(code: String): String? = Locale.of(isO3Language(code) ?: code).displayLanguage
 }

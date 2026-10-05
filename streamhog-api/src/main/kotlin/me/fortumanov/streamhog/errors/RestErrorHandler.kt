@@ -1,6 +1,7 @@
 package me.fortumanov.streamhog.errors
 
 import me.fortumanov.streamhog.commons.util.loggerFor
+import me.fortumanov.streamhog.library.domain.SubtitleProviderException
 import me.fortumanov.streamhog.library.transcode.SegmentRequestSupersededException
 import me.fortumanov.streamhog.library.transcode.TranscodeFailedException
 import me.fortumanov.streamhog.library.transcode.TranscodeLimitExceededException
@@ -58,5 +59,12 @@ class RestErrorHandler {
     fun onTranscodeFailedException(e: TranscodeFailedException): ErrorMessageResponse {
         logger.error("Transcode failed [{}]", e.message)
         return ErrorMessageResponse(e.message ?: "Transcode failed")
+    }
+
+    @ResponseStatus(HttpStatus.BAD_GATEWAY)
+    @ExceptionHandler(SubtitleProviderException::class)
+    fun onSubtitleProviderException(e: SubtitleProviderException): ErrorMessageResponse {
+        logger.warn("Subtitle provider failed [{}]", e.message)
+        return ErrorMessageResponse(e.message ?: "Subtitle provider failed")
     }
 }
