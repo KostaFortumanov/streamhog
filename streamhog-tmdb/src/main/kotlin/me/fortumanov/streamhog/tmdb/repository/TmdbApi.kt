@@ -4,6 +4,7 @@ import me.fortumanov.streamhog.commons.config.RequestInterceptor
 import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.configuration.service.MetadataConfiguration
 import me.fortumanov.streamhog.tmdb.domain.*
+import org.springframework.http.HttpHeaders
 import org.springframework.stereotype.Repository
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
@@ -17,10 +18,24 @@ class TmdbApi(private val metadataConfiguration: MetadataConfiguration) {
         .requestInterceptor(RequestInterceptor())
         .baseUrl(TmdbUrls.BASE_URL)
         .requestInterceptor { request, body, execution ->
-            request.headers.setBearerAuth(metadataConfiguration.tmdbReadAccessToken)
+            if (!request.headers.containsHeader(HttpHeaders.AUTHORIZATION)) {
+                request.headers.setBearerAuth(metadataConfiguration.tmdbReadAccessToken)
+            }
             execution.execute(request, body)
         }
         .build()
+
+    fun validateToken(token: String): Boolean = runCatching {
+        api.get()
+            .uri("/authentication")
+            .headers { it.setBearerAuth(token) }
+            .retrieve()
+            .toBodilessEntity()
+        true
+    }.getOrElse {
+        logger.warn("Validating tmdb token failed with error [{}]", it.message)
+        false
+    }
 
     fun searchMovie(query: String, year: String? = null): TmdbResultsListResponse<TmdbMovie>? = runCatching {
         api.get()

@@ -22,6 +22,8 @@ class UserManagementService(
 
     fun findAll(): List<StreamhogUser> = repository.findAllByOrderByIdAsc()
 
+    fun hasUsers(): Boolean = repository.count() > 0
+
     fun findById(id: Long): StreamhogUser? = repository.findById(id).orElse(null)
 
     @CacheEvict(CacheKeys.USER_BY_USERNAME, allEntries = true)
@@ -40,6 +42,12 @@ class UserManagementService(
                 role = role,
             )
         )
+    }
+
+    @Synchronized
+    fun createInitialAdmin(username: String, password: String): StreamhogUser {
+        require(!hasUsers()) { "Setup already completed" }
+        return create(username, password, UserRole.ADMIN)
     }
 
     @CacheEvict(CacheKeys.USER_BY_USERNAME, allEntries = true)

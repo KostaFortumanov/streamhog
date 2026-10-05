@@ -1,0 +1,60 @@
+<div class="intro">
+  <h2>Metadata providers</h2>
+  <p class="text-small-muted">
+    StreamHog fetches posters, descriptions and ratings from
+    <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">TMDB</a> and
+    <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">OMDb</a>.
+    Add at least one key, or skip and add them later in the settings.
+  </p>
+</div>
+
+@if (groups(); as groups) {
+  <streamhog-settings-form [groups]="groups" [saving]="store.saving()" [showHeadings]="false" [showSaveBar]="false"
+                           (draftChange)="onDraftChange($event)" (save)="save($event)"/>
+} @else {
+  <streamhog-loading inline/>
+}
+
+@if (validationResults(); as results) {
+  <ul class="validation">
+    @for (result of results; track result.name) {
+      <li [class]="result.status.toLowerCase()">
+        @switch (result.status) {
+          @case ('VALID') {
+            <svg lucideCircleCheck></svg> {{ result.name }} key works
+          }
+          @case ('INVALID') {
+            <svg lucideCircleX></svg> {{ result.name }} key was rejected
+          }
+          @default {
+            {{ result.name }} key not set
+          }
+        }
+      </li>
+    }
+  </ul>
+}
+
+@if (!hasKey()) {
+  <p class="warning">Without a TMDB or OMDb key, scans can't find titles, posters or descriptions.</p>
+}
+
+<div class="step-actions">
+  <button type="button" class="btn btn-secondary" [disabled]="!hasKey() || busy()" (click)="test()">
+    @if (testing()) {
+      <streamhog-loading inline class="button-loading"/>
+    } @else {
+      <svg lucideFlaskConical></svg>
+    }
+    Test keys
+  </button>
+  <div class="end">
+    <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="next()">
+      @if (store.saving()) {
+        <streamhog-loading inline class="button-loading"/>
+      }
+      {{ hasKey() ? 'Next' : 'Skip' }}
+      <svg lucideArrowRight></svg>
+    </button>
+  </div>
+</div>

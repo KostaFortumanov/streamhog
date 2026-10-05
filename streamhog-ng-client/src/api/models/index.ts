@@ -154,13 +154,18 @@ export interface PlaybackVideoInfo {
     burnInSubtitle?: string;
 }
 
-export interface LoginRequest {
+export interface SetupAdminRequest {
     username: string;
     password: string;
 }
 
 export interface TokenResponse {
     token: string;
+}
+
+export interface LoginRequest {
+    username: string;
+    password: string;
 }
 
 export interface RefreshRequest {
@@ -172,6 +177,16 @@ export interface CreateUserRequest {
     username: string;
     password: string;
     role: 'ADMIN' | 'USER';
+}
+
+export interface MetadataValidationRequest {
+    tmdbReadAccessToken?: string;
+    omdbApiKey?: string;
+}
+
+export interface MetadataValidationResponse {
+    tmdb: 'VALID' | 'INVALID' | 'NOT_SET';
+    omdb: 'VALID' | 'INVALID' | 'NOT_SET';
 }
 
 export interface ChapterResponse {
@@ -304,6 +319,10 @@ export interface Movie {
     backdrop?: Image;
     thumbnail?: Image;
     logo?: Image;
+}
+
+export interface SetupStatusResponse {
+    status: 'ADMIN_REQUIRED' | 'IN_PROGRESS' | 'COMPLETE';
 }
 
 export interface ClientSettingsResponse {

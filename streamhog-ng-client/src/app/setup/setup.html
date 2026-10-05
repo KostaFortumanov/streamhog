@@ -1,0 +1,36 @@
+<section class="setup-section">
+  <div class="setup-card">
+    <div class="header">
+      <img ngSrc="logo.svg" width="72" height="72" priority alt="logo">
+      <h1>Welcome to StreamHog</h1>
+      <p class="text-small-muted">Let's get your server ready in a few steps.</p>
+    </div>
+
+    <ol class="stepper">
+      @for (item of steps; track item.id; let index = $index) {
+        <li [class.active]="item.id === step()" [class.done]="index < stepIndex(step())">
+          <span class="marker">
+            @if (index < stepIndex(step())) {
+              <svg lucideCheck></svg>
+            } @else {
+              {{ index + 1 }}
+            }
+          </span>
+          <span class="label">{{ item.label }}</span>
+        </li>
+      }
+    </ol>
+
+    @switch (step()) {
+      @case ('admin') {
+        <streamhog-admin-step (done)="step.set('metadata')"/>
+      }
+      @case ('metadata') {
+        <streamhog-metadata-step (done)="step.set('libraries')"/>
+      }
+      @case ('libraries') {
+        <streamhog-libraries-step (back)="step.set('metadata')"/>
+      }
+    }
+  </div>
+</section>

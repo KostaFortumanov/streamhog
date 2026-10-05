@@ -9,12 +9,13 @@ import { Loading } from '../../../shared/loading/loading';
     imports: [Select, Loading, LucideRotateCcw, LucideX, LucideArrowUp, LucideArrowDown],
     templateUrl: './settings-form.html',
     styleUrls: ['./settings-form.scss', '../../../shared/dialogs/dialogs.scss'],
-    host: { '[class.dirty]': 'dirty()' },
+    host: { '[class.dirty]': 'showSaveBar() && dirty()' },
 })
 export class SettingsForm {
     groups = input.required<SettingsGroupResponse[]>();
     saving = input(false);
     showHeadings = input(true);
+    showSaveBar = input(true);
 
     save = output<SettingUpdateRequest[]>();
     draftChange = output<Record<string, string>>();

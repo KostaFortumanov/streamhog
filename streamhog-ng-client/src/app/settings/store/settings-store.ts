@@ -20,13 +20,14 @@ export abstract class SettingsStore {
         return this.groups.value()?.find(group => group.name === name);
     }
 
-    save(updates: SettingUpdateRequest[]) {
+    save(updates: SettingUpdateRequest[], onSaved?: () => void) {
         this.saving.set(true);
         this.persist(updates).subscribe({
             next: groups => {
                 this.groups.set(groups);
                 this.saving.set(false);
                 this.toastService.success('Settings saved');
+                onSaved?.();
             },
             error: (error: HttpErrorResponse) => {
                 this.saving.set(false);

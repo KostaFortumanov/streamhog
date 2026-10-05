@@ -1,0 +1,114 @@
+.setup-section {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 4rem 0.5rem 0.5rem;
+  background-color: var(--bg-secondary);
+}
+
+.setup-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 2.5rem 2.5rem;
+  gap: var(--spacing-5);
+  max-width: 640px;
+  width: 100%;
+  border: 2px solid var(--border-color);
+  border-radius: 1rem;
+  background: var(--bg-primary);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-2);
+  text-align: center;
+
+  h1, p {
+    margin: 0;
+  }
+}
+
+.stepper {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-1);
+    position: relative;
+    color: var(--text-subtext);
+    font-size: 0.875rem;
+
+    &:not(:first-child)::before {
+      content: '';
+      position: absolute;
+      top: 1rem;
+      right: 50%;
+      height: 2px;
+      background-color: var(--border-color);
+      width: calc(100% - 2rem);
+      transform: translateX(-1rem);
+    }
+
+    &.done:not(:first-child)::before,
+    &.active:not(:first-child)::before {
+      background-color: var(--primary);
+    }
+
+    &.active, &.done {
+      color: var(--text-primary);
+    }
+  }
+
+  .marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    background-color: var(--bg-primary);
+    font-weight: 600;
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+
+  .active .marker {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .done .marker {
+    border-color: var(--primary);
+    background-color: var(--primary);
+    color: var(--text-on-accent);
+
+    svg {
+      color: inherit;
+    }
+  }
+}
+
+@media (max-width: 500px) {
+  .setup-section {
+    background-color: var(--bg-primary);
+    padding: 0;
+  }
+
+  .setup-card {
+    border: none;
+    padding: 2rem 1rem 1rem;
+  }
+}

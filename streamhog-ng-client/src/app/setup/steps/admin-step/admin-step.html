@@ -1,0 +1,40 @@
+<div class="intro">
+  <h2>Create the admin account</h2>
+  <p class="text-small-muted">The admin manages libraries, server settings and users.</p>
+</div>
+
+<form id="admin-form" (submit)="$event.preventDefault(); submit()">
+  <label class="field">
+    <span class="field-label">Username</span>
+    <input class="form-control" type="text" required autocomplete="username"
+           [value]="username()" (input)="username.set($any($event.target).value)">
+  </label>
+
+  <label class="field">
+    <span class="field-label">Password</span>
+    <input class="form-control" type="password" required autocomplete="new-password"
+           [value]="password()" (input)="password.set($any($event.target).value)">
+    <span class="text-small-muted">At least {{ minPasswordLength }} characters.</span>
+  </label>
+
+  <label class="field">
+    <span class="field-label">Confirm password</span>
+    <input class="form-control" type="password" required autocomplete="new-password"
+           [value]="confirmPassword()" (input)="confirmPassword.set($any($event.target).value)">
+    @if (passwordError() && confirmPassword()) {
+      <span class="field-error">{{ passwordError() }}</span>
+    }
+  </label>
+</form>
+
+<div class="step-actions">
+  <div class="end">
+    <button type="submit" form="admin-form" class="btn btn-primary" [disabled]="!valid() || submitting()">
+      @if (submitting()) {
+        <streamhog-loading inline class="button-loading"/>
+      }
+      Create account
+      <svg lucideArrowRight></svg>
+    </button>
+  </div>
+</div>

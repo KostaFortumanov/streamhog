@@ -124,6 +124,12 @@ svg {
 
 .btn-secondary {
   background-color: var(--secondary);
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    color: var(--text-on-accent);
+  }
 }
 
 .btn-danger {

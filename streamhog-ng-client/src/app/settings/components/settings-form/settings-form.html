@@ -27,7 +27,7 @@
           <div class="setting-control">
             @switch (setting.type) {
               @case ('PASSWORD') {
-                <input class="form-control" type="password" autocomplete="off" [id]="setting.key"
+                <input class="form-control" type="password" autocomplete="new-password" [id]="setting.key"
                        [placeholder]="canReset(setting) ? 'Saved, type to replace' : 'Not set'"
                        [value]="isChanged(setting) ? value(setting) : ''"
                        (input)="set(setting, $any($event.target).value)">
@@ -114,7 +114,7 @@
   </section>
 }
 
-@if (dirty()) {
+@if (showSaveBar() && dirty()) {
   <div class="save-bar">
     <span>You have unsaved changes</span>
     <div class="dialog-actions">

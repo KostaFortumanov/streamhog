@@ -4,10 +4,12 @@ import { basicAuthGuard } from './guards/basic-auth.guard';
 import { notAuthenticatedGuard } from './guards/not-authenticated.guard';
 import { serverUnavailableGuard } from './guards/server-unavailable.guard';
 import { adminGuard } from './guards/admin.guard';
+import { setupRequiredGuard } from './guards/setup-required.guard';
+import { setupGuard } from './guards/setup.guard';
 
 export const routes: Routes = [{
     path: '',
-    canActivate: [basicAuthGuard],
+    canActivate: [setupRequiredGuard, basicAuthGuard],
     component: MainNavigation,
     children: [{
         path: '',
@@ -68,12 +70,16 @@ export const routes: Routes = [{
     }],
 }, {
     path: 'video/:id',
-    canActivate: [basicAuthGuard],
+    canActivate: [setupRequiredGuard, basicAuthGuard],
     loadComponent: () => import('./video-library/pages/video-player/video-player').then(m => m.VideoPlayer),
 }, {
     path: 'login',
-    canActivate: [notAuthenticatedGuard],
+    canActivate: [setupRequiredGuard, notAuthenticatedGuard],
     loadComponent: () => import('./login/login').then(m => m.Login),
+}, {
+    path: 'setup',
+    canActivate: [setupGuard],
+    loadComponent: () => import('./setup/setup').then(m => m.Setup),
 }, {
     path: 'unavailable',
     canActivate: [serverUnavailableGuard],

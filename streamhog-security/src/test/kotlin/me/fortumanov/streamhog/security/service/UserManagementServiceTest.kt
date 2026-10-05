@@ -51,6 +51,14 @@ class UserManagementServiceTest : FunSpec({
         verify(repository, never()).save(anyUser())
     }
 
+    test("should create initial admin only while no users exist") {
+        `when`(repository.count()).thenReturn(0L)
+        service.createInitialAdmin("admin", "password123").role shouldBe UserRole.ADMIN
+
+        `when`(repository.count()).thenReturn(1L)
+        shouldThrow<IllegalArgumentException> { service.createInitialAdmin("other", "password123") }
+    }
+
     test("should reset password and revoke all sessions") {
         val updated = service.update(user, UserRole.USER, "new-password")
 

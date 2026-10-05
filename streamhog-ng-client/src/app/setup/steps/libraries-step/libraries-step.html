@@ -1,0 +1,82 @@
+<div class="intro">
+  <h2>Add your libraries</h2>
+  <p class="text-small-muted">
+    A library is a set of folders with movies or TV shows. Libraries are scanned when you finish the setup.
+  </p>
+</div>
+
+@if (libraries.isLoading() && !libraries.hasValue()) {
+  <streamhog-loading inline/>
+}
+
+@if (hasLibraries()) {
+  <ul class="libraries">
+    @for (library of libraries.value(); track library.id) {
+      <li class="library">
+        @if (library.type === 'MOVIES') {
+          <svg lucideClapperboard class="type-icon"></svg>
+        } @else {
+          <svg lucideTv class="type-icon"></svg>
+        }
+        <div class="details">
+          <span class="title">{{ library.title }}</span>
+          <span class="text-small-muted paths">{{ library.paths.join(', ') }}</span>
+        </div>
+        <button type="button" class="btn btn-icon" [attr.aria-label]="'Edit ' + library.title" [disabled]="busy()"
+                (click)="edit(library)">
+          <svg lucidePencil></svg>
+        </button>
+        <button type="button" class="btn btn-icon" [attr.aria-label]="'Remove ' + library.title" [disabled]="busy()"
+                (click)="remove(library)">
+          @if (removing() === library.id) {
+            <streamhog-loading inline class="button-loading"/>
+          } @else {
+            <svg lucideTrash2></svg>
+          }
+        </button>
+      </li>
+    }
+  </ul>
+}
+
+@if (showForm()) {
+  <div class="add-library">
+    <streamhog-library-form formId="setup-library-form" (saved)="added($event)"/>
+    <div class="dialog-actions">
+      @if (hasLibraries()) {
+        <button type="button" class="btn btn-link" [disabled]="busy()" (click)="adding.set(false)">Cancel</button>
+      }
+      <button type="submit" form="setup-library-form" class="btn btn-secondary"
+              [disabled]="!form()?.valid() || busy()">
+        @if (form()?.submitting()) {
+          <streamhog-loading inline class="button-loading"/>
+        } @else {
+          <svg lucidePlus></svg>
+        }
+        Add library
+      </button>
+    </div>
+  </div>
+} @else if (hasLibraries()) {
+  <button type="button" class="btn btn-link add-another" [disabled]="busy()" (click)="adding.set(true)">
+    <svg lucidePlus></svg>
+    Add another library
+  </button>
+}
+
+<div class="step-actions">
+  <button type="button" class="btn btn-link" [disabled]="busy()" (click)="back.emit()">
+    <svg lucideArrowLeft></svg>
+    Back
+  </button>
+  <div class="end">
+    <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="finish()">
+      @if (finishing()) {
+        <streamhog-loading inline class="button-loading"/>
+      } @else {
+        <svg lucideCheck></svg>
+      }
+      Finish setup
+    </button>
+  </div>
+</div>

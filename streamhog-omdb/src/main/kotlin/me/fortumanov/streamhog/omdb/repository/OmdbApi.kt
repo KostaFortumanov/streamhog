@@ -22,6 +22,20 @@ class OmdbApi(private val metadataConfiguration: MetadataConfiguration) {
     private val apiKey: String
         get() = metadataConfiguration.omdbApiKey
 
+    fun validateKey(key: String): Boolean = runCatching {
+        api.get()
+            .uri {
+                it.queryParam("apiKey", key)
+                    .queryParam("i", VALIDATION_IMDB_ID)
+                    .build()
+            }.retrieve()
+            .body<Map<String, Any?>>()
+            ?.get("Response") == "True"
+    }.getOrElse {
+        logger.warn("Validating omdb key failed with error [{}]", it.message)
+        false
+    }
+
     fun search(title: String, year: String?, type: OmdbType): OmdbSearchResponse? = runCatching {
         api.get()
             .uri {
@@ -78,5 +92,10 @@ class OmdbApi(private val metadataConfiguration: MetadataConfiguration) {
     }.getOrElse {
         logger.error("Omdb find episode failed with error [{}]", it.message, it)
         null
+    }
+
+    companion object {
+
+        private const val VALIDATION_IMDB_ID = "tt0111161"
     }
 }
