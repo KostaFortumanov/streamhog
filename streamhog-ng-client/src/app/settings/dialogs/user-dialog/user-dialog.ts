@@ -23,7 +23,7 @@ const ROLE_OPTIONS: RoleOption[] = [
     selector: 'streamhog-user-dialog',
     imports: [Modal, Loading, Select],
     templateUrl: './user-dialog.html',
-    styleUrls: ['../../../shared/dialogs/dialogs.scss', './user-dialog.scss'],
+    styleUrl: './user-dialog.scss',
 })
 export class UserDialog implements ModalComponent, OnInit {
     private adminUsersService = inject(AdminUsersService);

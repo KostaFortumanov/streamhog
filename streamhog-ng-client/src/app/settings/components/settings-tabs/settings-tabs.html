@@ -2,10 +2,10 @@
 
 @if (tabs(); as tabs) {
   <div ngTabs>
-    <ul ngTabList class="settings-tabs" selectionMode="follow" [attr.aria-label]="heading() + ' sections'"
+    <ul ngTabList class="tabs settings-tabs" selectionMode="follow" [attr.aria-label]="heading() + ' sections'"
         [selectedTab]="activeTab()" (selectedTabChange)="onTabChange($event)">
       @for (tab of tabs; track tab.path) {
-        <li ngTab class="settings-tab" [value]="tab.path">{{ tab.label }}</li>
+        <li ngTab class="tab" [value]="tab.path">{{ tab.label }}</li>
       }
     </ul>
     @for (tab of tabs; track tab.path) {

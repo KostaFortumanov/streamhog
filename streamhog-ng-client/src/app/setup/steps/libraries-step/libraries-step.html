@@ -42,7 +42,7 @@
 @if (showForm()) {
   <div class="add-library">
     <streamhog-library-form formId="setup-library-form" (saved)="added($event)"/>
-    <div class="dialog-actions">
+    <div class="form-actions">
       @if (hasLibraries()) {
         <button type="button" class="btn btn-link" [disabled]="busy()" (click)="adding.set(false)">Cancel</button>
       }

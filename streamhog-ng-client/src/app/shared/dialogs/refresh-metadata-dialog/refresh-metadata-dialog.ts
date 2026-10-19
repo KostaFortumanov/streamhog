@@ -17,7 +17,6 @@ const SCOPE_LABELS: Record<ItemActionTarget['type'], string> = {
     selector: 'streamhog-refresh-metadata-dialog',
     imports: [Modal, Loading],
     templateUrl: './refresh-metadata-dialog.html',
-    styleUrl: '../dialogs.scss',
 })
 export class RefreshMetadataDialog implements ModalComponent {
     private itemActionsService = inject(ItemActionsService);

@@ -16,6 +16,7 @@ export class AdminSettings {
     tabs = computed<SettingsTab[] | undefined>(() => this.store.groups.isLoading() ? undefined : [
         { path: 'libraries', label: 'Libraries' },
         { path: 'users', label: 'Users' },
+        { path: 'tasks', label: 'Scheduled tasks' },
         ...(this.store.groups.value() ?? []).map(group => ({ path: group.name, label: group.label })),
     ]);
 }

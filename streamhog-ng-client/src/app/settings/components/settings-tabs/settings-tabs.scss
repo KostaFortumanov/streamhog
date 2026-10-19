@@ -8,37 +8,7 @@ h1 {
 }
 
 .settings-tabs {
-  display: flex;
-  gap: var(--spacing-1);
-  margin: 0 0 var(--spacing-4);
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--border-color);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.settings-tab {
-  flex-shrink: 0;
-  white-space: nowrap;
-  padding: var(--spacing-2) var(--spacing-3);
-  border-bottom: 2px solid transparent;
-  color: var(--text-subtext);
-  cursor: pointer;
-
-  &:hover {
-    color: var(--text-primary);
-  }
-
-  &[aria-selected='true'] {
-    color: var(--primary);
-    border-bottom-color: var(--primary);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--secondary);
-    outline-offset: -2px;
-  }
+  margin-bottom: var(--spacing-4);
 }
 
 .settings-panel:focus-visible {

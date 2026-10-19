@@ -61,6 +61,33 @@ export interface UserResponse {
     dateCreated: string;
 }
 
+export interface ScheduledTaskUpdateRequest {
+    enabled: boolean;
+    occurrence: 'INTERVAL' | 'DAILY' | 'WEEKLY';
+    intervalMinutes?: number;
+    timeOfDay?: string;
+    dayOfWeek?: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+}
+
+export interface ScheduledTaskResponse {
+    key: string;
+    name: string;
+    description: string;
+    enabled: boolean;
+    occurrence: 'INTERVAL' | 'DAILY' | 'WEEKLY';
+    intervalMinutes?: number;
+    timeOfDay?: string;
+    dayOfWeek?: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+    running: boolean;
+    progressCurrent?: number;
+    progressTotal?: number;
+    lastStarted?: string;
+    lastFinished?: string;
+    lastResult?: 'SUCCESS' | 'FAILED';
+    lastError?: string;
+    nextRun?: string;
+}
+
 export interface LibraryRequest {
     title: string;
     type: 'MOVIES' | 'TV_SHOWS';

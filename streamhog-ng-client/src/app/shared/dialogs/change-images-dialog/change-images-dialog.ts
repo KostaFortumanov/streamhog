@@ -52,7 +52,7 @@ interface UploadSelection {
         Loading,
     ],
     templateUrl: './change-images-dialog.html',
-    styleUrls: ['../dialogs.scss', './change-images-dialog.scss'],
+    styleUrl: './change-images-dialog.scss',
 })
 export class ChangeImagesDialog implements ModalComponent {
     private itemActionsService = inject(ItemActionsService);

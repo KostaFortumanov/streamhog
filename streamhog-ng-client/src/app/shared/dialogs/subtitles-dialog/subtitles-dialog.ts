@@ -58,7 +58,7 @@ const FORCED_TAGS = ['forced', 'foreign'];
         Select,
     ],
     templateUrl: './subtitles-dialog.html',
-    styleUrls: ['../dialogs.scss', '../change-images-dialog/change-images-dialog.scss', './subtitles-dialog.scss'],
+    styleUrl: './subtitles-dialog.scss',
 })
 export class SubtitlesDialog implements ModalComponent {
     private itemActionsService = inject(ItemActionsService);

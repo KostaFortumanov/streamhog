@@ -11,7 +11,7 @@ import { MIN_PASSWORD_LENGTH, passwordError } from '../../../settings/password-v
     selector: 'streamhog-admin-step',
     imports: [Loading, LucideArrowRight],
     templateUrl: './admin-step.html',
-    styleUrls: ['../../../shared/dialogs/dialogs.scss', '../step.scss'],
+    host: { class: 'setup-step' },
 })
 export class AdminStep {
     private setupProvider = inject(SetupProvider);

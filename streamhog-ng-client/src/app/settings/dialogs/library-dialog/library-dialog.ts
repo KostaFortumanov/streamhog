@@ -9,7 +9,6 @@ import { LibraryForm } from '../../components/library-form/library-form';
     selector: 'streamhog-library-dialog',
     imports: [Modal, Loading, LibraryForm],
     templateUrl: './library-dialog.html',
-    styleUrls: ['../../../shared/dialogs/dialogs.scss'],
 })
 export class LibraryDialog implements ModalComponent {
     private readonly modal = viewChild.required(Modal);

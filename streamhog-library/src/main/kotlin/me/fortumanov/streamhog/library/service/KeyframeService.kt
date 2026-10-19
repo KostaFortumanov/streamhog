@@ -4,8 +4,12 @@ import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.configuration.service.TranscodingConfiguration
 import me.fortumanov.streamhog.library.domain.MediaItemStream
 import org.springframework.stereotype.Service
+import java.nio.file.Path
 import java.util.concurrent.TimeUnit
-import kotlin.io.path.*
+import kotlin.io.path.createParentDirectories
+import kotlin.io.path.exists
+import kotlin.io.path.readLines
+import kotlin.io.path.writeLines
 
 @Service
 class KeyframeService(
@@ -14,8 +18,10 @@ class KeyframeService(
 
     private val logger = loggerFor<KeyframeService>()
 
+    fun hasCachedKeyframes(mediaItemId: Long): Boolean = cacheFile(mediaItemId).exists()
+
     fun findKeyframes(videoStream: MediaItemStream): List<Double>? {
-        val cacheFile = transcodingConfiguration.cacheDirectory.resolve("keyframes").resolve("${videoStream.mediaItem.id}.txt")
+        val cacheFile = cacheFile(videoStream.mediaItem.id)
         if (cacheFile.exists()) {
             return cacheFile.readLines().mapNotNull { it.toDoubleOrNull() }
         }
@@ -25,6 +31,9 @@ class KeyframeService(
             cacheFile.writeLines(keyframes.map { it.toString() })
         }
     }
+
+    private fun cacheFile(mediaItemId: Long): Path =
+        transcodingConfiguration.cacheDirectory.resolve("keyframes").resolve("$mediaItemId.txt")
 
     private fun extractKeyframes(videoStream: MediaItemStream): List<Double>? {
         val process = ProcessBuilder(
@@ -59,7 +68,11 @@ class KeyframeService(
         return if (process.exitValue() == 0 && keyframes.isNotEmpty()) {
             keyframes.sorted()
         } else {
-            logger.warn("Keyframe extraction for [{}] failed with exit code [{}]", videoStream.mediaItem.path, process.exitValue())
+            logger.warn(
+                "Keyframe extraction for [{}] failed with exit code [{}]",
+                videoStream.mediaItem.path,
+                process.exitValue()
+            )
             null
         }
     }

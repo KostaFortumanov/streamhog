@@ -10,7 +10,7 @@ import { MIN_PASSWORD_LENGTH, passwordError } from '../../password-validation';
     selector: 'streamhog-user-password',
     imports: [Loading],
     templateUrl: './user-password.html',
-    styleUrls: ['../../../shared/dialogs/dialogs.scss', './user-password.scss'],
+    styleUrl: './user-password.scss',
 })
 export class UserPassword {
     private accountService = inject(AccountService);

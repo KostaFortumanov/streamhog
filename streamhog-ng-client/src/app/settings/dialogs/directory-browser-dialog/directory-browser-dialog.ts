@@ -10,7 +10,7 @@ import { Loading } from '../../../shared/loading/loading';
     selector: 'streamhog-directory-browser-dialog',
     imports: [Modal, Loading, LucideFolder, LucideArrowUp],
     templateUrl: './directory-browser-dialog.html',
-    styleUrls: ['../../../shared/dialogs/dialogs.scss', './directory-browser-dialog.scss'],
+    styleUrl: './directory-browser-dialog.scss',
 })
 export class DirectoryBrowserDialog implements ModalComponent {
     private adminLibrariesService = inject(AdminLibrariesService);

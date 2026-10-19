@@ -1,9 +1,9 @@
 <streamhog-modal heading="Manage subtitles" size="large" (closed)="closed.emit()">
   <div ngTabs>
-    <ul ngTabList class="image-tabs" selectionMode="follow"
+    <ul ngTabList class="tabs" selectionMode="follow"
         [selectedTab]="selectedTab()" (selectedTabChange)="onTabChange($event)">
       @for (tab of tabs; track tab.value) {
-        <li ngTab class="image-tab" [value]="tab.value">{{ tab.label }}</li>
+        <li ngTab class="tab" [value]="tab.value">{{ tab.label }}</li>
       }
     </ul>
 
@@ -131,7 +131,7 @@
     </div>
   </div>
 
-  <div modal-actions class="dialog-actions">
+  <div modal-actions class="form-actions">
     <button type="button" class="btn btn-link" (click)="cancel()">
       {{ selectedTab() === 'current' ? 'Close' : 'Cancel' }}
     </button>

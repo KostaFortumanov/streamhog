@@ -1,7 +1,7 @@
 <streamhog-modal [heading]="heading()" (closed)="closed.emit()">
   <p class="text-subtext">{{ message() }}</p>
 
-  <div modal-actions class="dialog-actions">
+  <div modal-actions class="form-actions">
     <button type="button" class="btn btn-link" (click)="cancel()">Cancel</button>
     <button type="button" class="btn btn-danger" (click)="confirm()">{{ confirmLabel() }}</button>
   </div>

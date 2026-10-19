@@ -24,4 +24,15 @@ interface MediaItemStreamRepository : JpaRepository<MediaItemStream, Long> {
     fun findAllByMediaItemAndTypeAndExternalIsTrue(mediaItem: MediaItem, type: MediaStreamType): List<MediaItemStream>
 
     fun findByIdAndType(id: Long, type: MediaStreamType): MediaItemStream?
+
+    @Query(
+        """select mis
+        from MediaItemStream mis
+        join fetch mis.mediaItem mi
+        join fetch mi.library l
+        left join fetch l.image
+        where mis.type = :type and mis.external = false
+        """
+    )
+    fun findAllByTypeAndExternalIsFalse(type: MediaStreamType): List<MediaItemStream>
 }

@@ -2,6 +2,7 @@ package me.fortumanov.streamhog.errors
 
 import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.library.domain.SubtitleProviderException
+import me.fortumanov.streamhog.library.domain.TaskAlreadyRunningException
 import me.fortumanov.streamhog.library.transcode.SegmentRequestSupersededException
 import me.fortumanov.streamhog.library.transcode.TranscodeFailedException
 import me.fortumanov.streamhog.library.transcode.TranscodeLimitExceededException
@@ -66,5 +67,12 @@ class RestErrorHandler {
     fun onSubtitleProviderException(e: SubtitleProviderException): ErrorMessageResponse {
         logger.warn("Subtitle provider failed [{}]", e.message)
         return ErrorMessageResponse(e.message ?: "Subtitle provider failed")
+    }
+
+    @ResponseStatus(HttpStatus.CONFLICT)
+    @ExceptionHandler(TaskAlreadyRunningException::class)
+    fun onTaskAlreadyRunningException(e: TaskAlreadyRunningException): ErrorMessageResponse {
+        logger.info("Task already running [{}]", e.message)
+        return ErrorMessageResponse(e.message ?: "Task is already running")
     }
 }

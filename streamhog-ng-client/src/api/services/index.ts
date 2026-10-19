@@ -14,6 +14,7 @@ export { AdminLibrariesService } from "./adminLibraries.service";
 export { AdminMetadataService } from "./adminMetadata.service";
 export { AdminSettingsService } from "./adminSettings.service";
 export { AdminSubtitlesService } from "./adminSubtitles.service";
+export { AdminTasksService } from "./adminTasks.service";
 export { AdminUsersService } from "./adminUsers.service";
 export { AuthService } from "./auth.service";
 export { ImageService } from "./image.service";

@@ -6,7 +6,6 @@ import { ModalComponent } from '../../modal/modal.service';
     selector: 'streamhog-confirm-dialog',
     imports: [Modal],
     templateUrl: './confirm-dialog.html',
-    styleUrl: '../dialogs.scss',
 })
 export class ConfirmDialog implements ModalComponent {
     private readonly modal = viewChild.required(Modal);

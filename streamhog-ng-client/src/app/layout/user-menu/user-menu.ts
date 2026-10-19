@@ -16,7 +16,7 @@ const POSITIONS: ConnectedPosition[] = [
     selector: 'streamhog-user-menu',
     imports: [MenuTrigger, Menu, MenuItem, OverlayModule, LucideCircleUserRound, LucideSettings, LucideLogOut],
     templateUrl: './user-menu.html',
-    styleUrls: ['../../shared/menu/action-menu.scss', './user-menu.scss'],
+    styleUrl: './user-menu.scss',
 })
 export class UserMenu {
     private router = inject(Router);

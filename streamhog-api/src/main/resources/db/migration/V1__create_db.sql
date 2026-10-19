@@ -16,7 +16,7 @@ create table libraries
     sort                integer                     not null default 0,
     paths               text array                  not null default array [],
     date_created        timestamp without time zone not null default current_timestamp,
-    image_id            bigint references images (id) on delete set null,
+    image_id            bigint                      references images (id) on delete set null,
     date_last_refreshed timestamp without time zone,
     custom_image        boolean                     not null default false
 );
@@ -317,4 +317,18 @@ create table user_library_order
     library_id bigint  not null references libraries (id) on delete cascade,
     sort       integer not null,
     unique (user_id, library_id)
+);
+
+create table scheduled_tasks
+(
+    task_key         text primary key,
+    enabled          boolean not null,
+    occurrence       text    not null,
+    interval_minutes integer,
+    time_of_day      time,
+    day_of_week      text,
+    last_started     timestamp without time zone,
+    last_finished    timestamp without time zone,
+    last_result      text,
+    last_error       text
 );

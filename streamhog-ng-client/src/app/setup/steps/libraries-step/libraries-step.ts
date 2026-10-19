@@ -34,7 +34,8 @@ import { errorMessage } from '../../../settings/error-message';
         LucideTv,
     ],
     templateUrl: './libraries-step.html',
-    styleUrls: ['../../../shared/dialogs/dialogs.scss', '../step.scss', './libraries-step.scss'],
+    styleUrl: './libraries-step.scss',
+    host: { class: 'setup-step' },
 })
 export class LibrariesStep {
     private adminLibrariesService = inject(AdminLibrariesService);

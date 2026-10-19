@@ -22,7 +22,7 @@ const TYPE_OPTIONS: TypeOption[] = [
     selector: 'streamhog-library-form',
     imports: [Select, LucideFolderPlus, LucideX],
     templateUrl: './library-form.html',
-    styleUrls: ['../../../shared/dialogs/dialogs.scss', './library-form.scss'],
+    styleUrl: './library-form.scss',
 })
 export class LibraryForm implements OnInit {
     private adminLibrariesService = inject(AdminLibrariesService);

@@ -1,0 +1,52 @@
+<streamhog-modal [heading]="task().name" (closed)="closed.emit()">
+  <form id="task-form" class="task-form" (submit)="$event.preventDefault(); submit()">
+    <div class="field">
+      <span class="field-label">Repeat</span>
+      <streamhog-select [options]="occurrenceOptions" bindLabel="label"
+                        [value]="occurrence()" (change)="occurrence.set($event)"/>
+    </div>
+
+    @if (occurrence().value === 'INTERVAL') {
+      <div class="field">
+        <span class="field-label">Every</span>
+        <div class="field-row">
+          <input class="form-control interval" type="number" min="1" step="1" required
+                 aria-label="Interval" [max]="maxIntervalValue()"
+                 [value]="intervalValue()" (input)="intervalValue.set($any($event.target).valueAsNumber)">
+          <streamhog-select class="unit" [options]="unitOptions" bindLabel="label"
+                            [value]="unit()" (change)="unit.set($event)"/>
+        </div>
+        @if (intervalError()) {
+          <span class="field-error">{{ intervalError() }}</span>
+        } @else {
+          <span class="text-small-muted">Counted from the start of the last run.</span>
+        }
+      </div>
+    } @else {
+      <div class="field-row">
+        @if (occurrence().value === 'WEEKLY') {
+          <div class="field day">
+            <span class="field-label">Day</span>
+            <streamhog-select [options]="dayOptions" bindLabel="label"
+                              [value]="day()" (change)="day.set($event)"/>
+          </div>
+        }
+        <label class="field">
+          <span class="field-label">Time</span>
+          <input class="form-control time" type="time" required
+                 [value]="time()" (input)="time.set($any($event.target).value)">
+        </label>
+      </div>
+    }
+  </form>
+
+  <div modal-actions class="form-actions">
+    <button type="button" class="btn btn-link" (click)="cancel()">Cancel</button>
+    <button type="submit" form="task-form" class="btn btn-primary" [disabled]="!valid() || submitting()">
+      @if (submitting()) {
+        <streamhog-loading inline class="button-loading"/>
+      }
+      Save
+    </button>
+  </div>
+</streamhog-modal>

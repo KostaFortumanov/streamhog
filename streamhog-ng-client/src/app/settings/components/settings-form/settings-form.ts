@@ -8,7 +8,7 @@ import { Loading } from '../../../shared/loading/loading';
     selector: 'streamhog-settings-form',
     imports: [Select, Loading, LucideRotateCcw, LucideX, LucideArrowUp, LucideArrowDown],
     templateUrl: './settings-form.html',
-    styleUrls: ['./settings-form.scss', '../../../shared/dialogs/dialogs.scss'],
+    styleUrl: './settings-form.scss',
     host: { '[class.dirty]': 'showSaveBar() && dirty()' },
 })
 export class SettingsForm {

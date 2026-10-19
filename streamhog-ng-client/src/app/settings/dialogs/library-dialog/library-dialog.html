@@ -1,7 +1,7 @@
 <streamhog-modal [heading]="library() ? 'Edit library' : 'Add library'" (closed)="closed.emit()">
   <streamhog-library-form formId="library-form" [library]="library()" (saved)="onSaved($event)"/>
 
-  <div modal-actions class="dialog-actions">
+  <div modal-actions class="form-actions">
     <button type="button" class="btn btn-link" (click)="cancel()">Cancel</button>
     <button type="submit" form="library-form" class="btn btn-primary"
             [disabled]="!form().valid() || form().submitting()">

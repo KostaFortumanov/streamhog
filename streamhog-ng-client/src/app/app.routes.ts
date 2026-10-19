@@ -47,6 +47,9 @@ export const routes: Routes = [{
             path: 'users',
             loadComponent: () => import('./settings/pages/users/users').then(m => m.UsersSettings),
         }, {
+            path: 'tasks',
+            loadComponent: () => import('./settings/pages/tasks/tasks').then(m => m.TasksSettings),
+        }, {
             path: ':group',
             loadComponent: () => import('./settings/pages/server-settings-group/server-settings-group').then(m => m.ServerSettingsGroup),
         }],

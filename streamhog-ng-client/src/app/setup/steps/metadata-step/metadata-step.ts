@@ -16,7 +16,8 @@ const OMDB_KEY = 'metadata.omdb_api_key';
     imports: [SettingsForm, Loading, LucideArrowRight, LucideFlaskConical, LucideCircleCheck, LucideCircleX],
     providers: [ServerSettingsStore],
     templateUrl: './metadata-step.html',
-    styleUrls: ['../../../shared/dialogs/dialogs.scss', '../step.scss', './metadata-step.scss'],
+    styleUrl: './metadata-step.scss',
+    host: { class: 'setup-step' },
 })
 export class MetadataStep {
     private adminMetadataService = inject(AdminMetadataService);
