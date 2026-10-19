@@ -1,5 +1,6 @@
 package me.fortumanov.streamhog.library.service
 
+import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.library.domain.*
 import me.fortumanov.streamhog.library.event.EpisodeSavedEvent
 import me.fortumanov.streamhog.library.event.SeasonSavedEvent
@@ -21,6 +22,8 @@ class TvShowScanService(
     private val eventPublisher: ApplicationEventPublisher,
 ) {
 
+    val logger = loggerFor<TvShowScanService>()
+
     @Transactional
     fun scanTvShow(tvShowPath: Path, library: Library): TvShow = tvShowService.findTvShowByPath(tvShowPath) ?: run {
         val (title, year) = nameParser.parseNameAndYear(tvShowPath, library.paths)
@@ -40,6 +43,7 @@ class TvShowScanService(
                 parentalRating = externalTvShow?.parentalRating,
                 releaseDate = externalTvShow?.releaseDate,
                 runtime = externalTvShow?.runtime,
+                status = externalTvShow?.status,
                 language = externalTvShow?.language,
                 path = tvShowPath.absolutePathString(),
                 externalIds = externalTvShow?.externalIds ?: emptyMap()
@@ -67,6 +71,23 @@ class TvShowScanService(
         return (existingSeasons + newSeasons).associateBy { it.number }
     }
 
+    fun tvShowExists(tvShowPath: Path): Boolean = tvShowService.findTvShowByPath(tvShowPath) != null
+
+    fun refreshTvShowStatus(tvShow: TvShow) {
+        runCatching {
+            metadataProviders.ordered().firstNotNullOfOrNull { provider ->
+                provider.identifyTvShow(tvShow.title, tvShow.releaseDate?.year?.toString(), tvShow.externalIds)
+            }
+        }.onSuccess { external ->
+            if (external != null && external.status != tvShow.status) {
+                logger.info("Updating tv show [{}] status to [{}]", tvShow.title, external.status)
+                tvShowService.updateTvShowStatus(tvShow, external.status)
+            }
+        }.onFailure {
+            logger.error("Refreshing tv show [{}] status failed with error [{}]", tvShow.title, it.message, it)
+        }
+    }
+
     @Transactional
     fun scanEpisode(
         tvShow: TvShow,
@@ -75,9 +96,9 @@ class TvShowScanService(
         season: Season,
         episodeNumber: Int,
         library: Library,
-    ) {
+    ): Boolean {
         val mediaItem = mediaItemService.scanAndSaveMediaItem(episodePath, subtitlePaths, library)
-        if (mediaItem != null) {
+        return if (mediaItem != null) {
             val externalEpisode = metadataProviders.ordered().firstNotNullOfOrNull { provider ->
                 provider.findTvEpisodeDetails(tvShow.externalIds, season.number, episodeNumber)
             }
@@ -100,6 +121,9 @@ class TvShowScanService(
                     externalRatings = externalEpisode?.ratings ?: emptyList(),
                 )
             }
+            true
+        } else {
+            false
         }
     }
 

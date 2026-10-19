@@ -8,20 +8,36 @@ import me.fortumanov.streamhog.security.repository.StreamhogSessionRepository
 import org.springframework.cache.annotation.CacheEvict
 import org.springframework.cache.annotation.Cacheable
 import org.springframework.stereotype.Service
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDateTime
+import java.util.concurrent.ConcurrentHashMap
 
 @Service
 class SessionService(
     private val repository: StreamhogSessionRepository,
     private val tokenService: TokenService,
+    private val userAgentParser: UserAgentParser,
 ) {
 
     val logger = loggerFor<SessionService>()
+
+    private val lastTouched = ConcurrentHashMap<Long, Instant>()
 
     @Cacheable(CacheKeys.SESSION_BY_TOKEN, key = "#token")
     fun findSessionByToken(token: String): StreamhogSession? =
         repository.findByToken(tokenService.hashSHA256(token))
 
-    fun createSession(user: StreamhogUser, deviceName: String?): String {
+    fun touchSession(session: StreamhogSession) {
+        val now = Instant.now()
+        val previous = lastTouched[session.id]
+        if (previous == null || Duration.between(previous, now) >= TOUCH_INTERVAL) {
+            lastTouched[session.id] = now
+            repository.updateLastUsed(session.id, LocalDateTime.now())
+        }
+    }
+
+    fun createSession(user: StreamhogUser, userAgent: String?): String {
         logger.info("Creating session for user [{}]", user.username)
         return tokenService.generateToken().also {
             repository.save(
@@ -29,7 +45,7 @@ class SessionService(
                     id = 0L,
                     user = user,
                     token = tokenService.hashSHA256(it),
-                    deviceName = deviceName ?: "Unknown device"
+                    deviceName = userAgentParser.deviceName(userAgent),
                 )
             )
         }
@@ -51,5 +67,10 @@ class SessionService(
     fun revokeOtherSessions(user: StreamhogUser, currentToken: String) {
         logger.info("Revoking other sessions for user [{}]", user.username)
         repository.deleteByUserIdAndTokenNot(user.id, tokenService.hashSHA256(currentToken))
+    }
+
+    companion object {
+
+        private val TOUCH_INTERVAL = Duration.ofMinutes(5)
     }
 }

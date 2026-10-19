@@ -2,10 +2,7 @@ package me.fortumanov.streamhog.omdb.service
 
 import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.configuration.domain.ConfigKeys
-import me.fortumanov.streamhog.library.domain.ExternalIdType
-import me.fortumanov.streamhog.library.domain.ExternalRatingType
-import me.fortumanov.streamhog.library.domain.ImageTarget
-import me.fortumanov.streamhog.library.domain.ImageType
+import me.fortumanov.streamhog.library.domain.*
 import me.fortumanov.streamhog.library.domain.external.*
 import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
 import me.fortumanov.streamhog.omdb.domain.OmdbItemResponse
@@ -50,6 +47,7 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
             parentalRating = response.rated,
             releaseDate = response.released,
             runtime = response.runtime.ifNotNA(),
+            status = tvShowStatus(response.year),
             genres = response.genre.ifNotNA()?.split(", ") ?: emptyList(),
             people = parsePeople(response),
             overview = response.plot,
@@ -152,6 +150,12 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
             )
             null
         }
+
+    private fun tvShowStatus(year: String): TvShowStatus? = when {
+        year.trim().endsWith("–") -> TvShowStatus.CONTINUING
+        year.contains("–") -> TvShowStatus.ENDED
+        else -> null
+    }
 
     private fun parsePeople(response: OmdbItemResponse): List<ExternalPerson> {
         val actors = response.actors.ifNotNA()?.split(", ")?.map {

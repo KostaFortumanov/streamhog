@@ -4,7 +4,7 @@ import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { map, of } from 'rxjs';
 import { LucidePlay, LucideRotateCcw } from '@lucide/angular';
 import { NgOptimizedImage } from '@angular/common';
-import { MediaService } from '../../../../api';
+import { MediaService, TvShowDetailsResponse } from '../../../../api';
 import { Backdrop } from '../../../shared/backdrop/backdrop';
 import { HorizontalScroller } from '../../../shared/horizontal-scroller/horizontal-scroller';
 import { CastCard } from '../../../shared/cast-card/cast-card';
@@ -51,6 +51,13 @@ export class TvShowDetails {
             return of(null);
         },
     });
+
+    readonly statusLabels: Record<NonNullable<TvShowDetailsResponse['status']>, string> = {
+        CONTINUING: 'Continuing',
+        ENDED: 'Ended',
+        CANCELED: 'Canceled',
+        UPCOMING: 'Upcoming',
+    };
 
     constructor() {
         reloadOnItemActions(this.info);

@@ -7,7 +7,6 @@ import me.fortumanov.streamhog.library.domain.MediaStreamType
 import me.fortumanov.streamhog.library.domain.playback.*
 import org.springframework.stereotype.Service
 import kotlin.io.path.Path
-import kotlin.io.path.extension
 
 @Service
 class PlaybackDecisionService(
@@ -68,17 +67,9 @@ class PlaybackDecisionService(
         )
     }
 
-    private fun containers(mediaItem: MediaItem): Set<String> {
-        val fromExtension = when (Path(mediaItem.path).extension.lowercase()) {
-            "mkv" -> "matroska"
-            "mp4", "m4v", "mov" -> "mp4"
-            "webm" -> "webm"
-            "avi" -> "avi"
-            "ts", "m2ts" -> "mpegts"
-            else -> null
-        }
-        return fromExtension?.let(::setOf) ?: mediaItem.container.split(",").map { it.trim() }.toSet()
-    }
+    private fun containers(mediaItem: MediaItem): Set<String> =
+        containerFromExtension(Path(mediaItem.path))?.let(::setOf)
+            ?: mediaItem.container.split(",").map { it.trim() }.toSet()
 
     companion object {
 

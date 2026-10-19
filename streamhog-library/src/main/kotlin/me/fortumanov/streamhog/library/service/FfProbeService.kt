@@ -13,6 +13,7 @@ import tools.jackson.module.kotlin.readValue
 import java.nio.file.Path
 import java.time.LocalTime
 import kotlin.io.path.absolutePathString
+import kotlin.io.path.fileSize
 import kotlin.time.Duration.Companion.seconds
 
 @Service
@@ -37,13 +38,14 @@ class FfProbeService(
             } else {
                 containerBitRate ?: 0
             }
-            val durationMillis = secondsToMillis(output.format.duration) ?: 0L
+            val durationMillis = secondsToMillis(output.format.duration)
+                ?: output.streams.mapNotNull { secondsToMillis(it.duration) }.maxOrNull()
+                ?: 0L
 
-            // TODO no duration or size?
             MediaInfo(
-                container = output.format.formatName, // TODO map container matroska,webm
+                container = mapContainer(output.format.formatName, filePath),
                 durationMillis = durationMillis,
-                sizeBytes = output.format.size?.toLongOrNull() ?: 0L,
+                sizeBytes = output.format.size?.toLongOrNull() ?: filePath.fileSize(),
                 totalBitrate = totalBitrate,
                 streams = streams,
                 chapters = mapChapters(output.chapters, durationMillis),
@@ -53,6 +55,9 @@ class FfProbeService(
             null
         }
     }
+
+    fun mapContainer(formatName: String, filePath: Path): String =
+        containerFromExtension(filePath)?.takeIf { it in formatName.split(",") } ?: formatName
 
     fun mapStreams(streams: List<FfProbeStream>, format: FfProbeFormat): List<MediaStream> =
         streams.mapNotNull { stream ->

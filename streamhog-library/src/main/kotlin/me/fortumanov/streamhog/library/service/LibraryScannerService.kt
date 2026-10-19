@@ -113,7 +113,7 @@ class LibraryScannerService(
         libraryPath: Path,
         videoFiles: List<Path>,
         subtitlesPerVideo: Map<Path, List<Path>>,
-    ): List<ScanTask> = when (library.type) {
+    ): List<ScanTask<Any?>> = when (library.type) {
         LibraryType.MOVIES -> videoFiles.map {
             ScanTask("movie [$it]") {
                 movieScanService.scanMovie(
@@ -139,7 +139,7 @@ class LibraryScannerService(
         }
     }
 
-    private fun runInParallel(tasks: List<ScanTask>) {
+    private fun runInParallel(tasks: List<ScanTask<Any?>>) {
         val threadFactory = Thread.ofPlatform().name("library-scan-", 0).daemon().factory()
         Executors.newFixedThreadPool(libraryConfiguration.scanThreads, threadFactory).use { executor ->
             tasks.forEach { task -> executor.execute { runWithRetry(task, logger) } }
@@ -162,26 +162,31 @@ class LibraryScannerService(
         library: Library,
         seasonNumber: Int? = null,
     ) {
+        val existingTvShow = tvShowScanService.tvShowExists(tvShowPath)
         val tvShow = tvShowScanService.scanTvShow(tvShowPath, library)
 
         val episodePathsAndNumbering = tvShowScanService.parseEpisodesNumbering(tvShowPath, episodePaths)
             .filterValues { seasonNumber == null || it.season == seasonNumber }
         val seasonMap = tvShowScanService.scanSeasons(tvShow, episodePathsAndNumbering.values.toList())
 
-        episodePathsAndNumbering.forEach { episodePath, (season, episode) ->
+        val scannedEpisodes = episodePathsAndNumbering.map { [episodePath, numbering] ->
             runWithRetry(
                 ScanTask("episode [$episodePath]") {
                     tvShowScanService.scanEpisode(
                         tvShow = tvShow,
                         episodePath = episodePath,
                         subtitlePaths = subtitlesPerVideo[episodePath].orEmpty(),
-                        season = seasonMap.getValue(season),
-                        episodeNumber = episode,
+                        season = seasonMap.getValue(numbering.season),
+                        episodeNumber = numbering.episode,
                         library = library,
                     )
                 },
                 logger,
             )
+        }
+
+        if (existingTvShow && scannedEpisodes.any { it == true }) {
+            tvShowScanService.refreshTvShowStatus(tvShow)
         }
     }
 
@@ -230,20 +235,20 @@ class LibraryScannerService(
 
         private const val MAX_ATTEMPTS = 3
 
-        internal fun runWithRetry(task: ScanTask, logger: Logger) {
+        internal fun <T> runWithRetry(task: ScanTask<T>, logger: Logger): T? {
             for (attempt in 1..MAX_ATTEMPTS) {
                 try {
-                    task.block()
-                    return
+                    return task.block()
                 } catch (e: Exception) {
                     if (attempt < MAX_ATTEMPTS && isRetryable(e)) {
                         logger.debug("Scanning [{}] failed on attempt [{}], retrying", task.description, attempt, e)
                     } else {
                         logger.error("Scanning [{}] failed with error [{}]", task.description, e.message, e)
-                        return
+                        return null
                     }
                 }
             }
+            return null
         }
 
         internal fun findMissingMediaItems(

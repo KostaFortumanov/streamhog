@@ -415,6 +415,7 @@ export interface ExternalTvShow {
     parentalRating?: string;
     releaseDate?: string;
     runtime?: string;
+    status?: 'CONTINUING' | 'ENDED' | 'CANCELED' | 'UPCOMING';
     genres: Array<string>;
     people: Array<ExternalPerson>;
     overview: string;
@@ -593,6 +594,7 @@ export interface TvShowDetailsResponse {
     overview?: string;
     year?: string;
     runtime?: string;
+    status?: 'CONTINUING' | 'ENDED' | 'CANCELED' | 'UPCOMING';
     parentalRating?: string;
     genres: Array<string>;
     backdropUrl?: string;

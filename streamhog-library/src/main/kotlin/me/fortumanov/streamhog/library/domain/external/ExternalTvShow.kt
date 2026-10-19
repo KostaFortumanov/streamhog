@@ -1,5 +1,6 @@
 package me.fortumanov.streamhog.library.domain.external
 
+import me.fortumanov.streamhog.library.domain.TvShowStatus
 import java.time.LocalDate
 
 data class ExternalTvShow(
@@ -8,6 +9,7 @@ data class ExternalTvShow(
     val parentalRating: String?,
     val releaseDate: LocalDate?,
     val runtime: String?,
+    val status: TvShowStatus?,
     val genres: List<String>,
     val people: List<ExternalPerson>,
     val overview: String,

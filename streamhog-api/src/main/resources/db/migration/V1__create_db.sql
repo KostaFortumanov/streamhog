@@ -113,6 +113,7 @@ create table tv_shows
     release_date       text,
     runtime            text,
     language           text,
+    status             text,
     path               text not null unique,
     poster_image_id    bigint references images (id),
     backdrop_image_id  bigint references images (id),

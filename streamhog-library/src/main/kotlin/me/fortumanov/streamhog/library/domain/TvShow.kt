@@ -36,6 +36,10 @@ data class TvShow(
     @Column(name = "language")
     val language: String?,
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status")
+    val status: TvShowStatus? = null,
+
     @Column(name = "path")
     val path: String,
 

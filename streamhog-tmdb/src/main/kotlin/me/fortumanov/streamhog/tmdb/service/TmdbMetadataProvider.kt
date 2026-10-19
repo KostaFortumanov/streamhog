@@ -68,7 +68,6 @@ class TmdbMetadataProvider(
         }
 
         return if (tvShowDetails != null) {
-            // TODO status ongoing, ended, etc...
             val parsedExternalIds = parseExternalIds(tvShowDetails)
             ExternalTvShow(
                 title = tvShowDetails.name,
@@ -76,6 +75,7 @@ class TmdbMetadataProvider(
                 parentalRating = tvShowDetails.contentRatings.results.find { it.iso31661 == "US" }?.rating,
                 releaseDate = tvShowDetails.firstAirDate,
                 runtime = tvShowDetails.episodeRunTime.firstOrNull()?.toString(),
+                status = tvShowStatus(tvShowDetails.status),
                 genres = tvShowDetails.genres.map { it.name },
                 people = parsePeople(tvShowDetails.credits),
                 overview = tvShowDetails.overview,
@@ -243,6 +243,14 @@ class TmdbMetadataProvider(
             logo?.let { ExternalImage(url = it.url, type = ImageType.LOGO) },
             still?.let { ExternalImage(url = it.url, type = ImageType.THUMBNAIL) },
         )
+    }
+
+    private fun tvShowStatus(status: String?): TvShowStatus? = when (status) {
+        "Returning Series" -> TvShowStatus.CONTINUING
+        "Ended" -> TvShowStatus.ENDED
+        "Canceled" -> TvShowStatus.CANCELED
+        "In Production", "Planned", "Pilot" -> TvShowStatus.UPCOMING
+        else -> null
     }
 
     private fun parseExternalIds(ids: TmdbIds): ExternalIds = listOfNotNull(

@@ -54,6 +54,11 @@ class MediaItemService(
             val chapters = mediaItemChapterRepository.findByMediaItemId(mediaItemId)
             val backdropUrl = mediaItemBackdropUrl(info)
             val watchHistory = watchHistoryRepository.findByMediaItemIdAndUserId(mediaItemId, user.id)
+            val previousInTvShow = if (watchHistory?.hasStreamSelection != true) {
+                info.tvShowId?.let { watchHistoryRepository.findLastPlayedInTvShow(user.id, it, info.id) }
+            } else {
+                null
+            }
 
             VideoMediaItemInfoResponse(
                 id = info.id,
@@ -77,9 +82,8 @@ class MediaItemService(
                 } else {
                     0
                 },
-                // TODO find best match from previous watch history
-                audioStreamId = watchHistory?.audioStream?.id,
-                subtitleStreamId = initialSubtitleStreamId(info, mediaStreams, watchHistory, user.id),
+                audioStreamId = initialAudioStreamId(mediaStreams, watchHistory, previousInTvShow),
+                subtitleStreamId = initialSubtitleStreamId(mediaStreams, watchHistory, previousInTvShow, user.id),
             )
         }
 
@@ -363,23 +367,43 @@ class MediaItemService(
         )
     }
 
-    private fun initialSubtitleStreamId(
-        info: VideoMediaItemInfoView,
+    private fun initialAudioStreamId(
         streams: List<MediaItemStream>,
         watchHistory: WatchHistory?,
+        previousInTvShow: WatchHistory?,
+    ): Long? {
+        if (watchHistory?.hasStreamSelection == true) {
+            return watchHistory.audioStream?.id
+        }
+
+        val language = previousInTvShow?.audioStream?.language?.let(LanguageCodes::isO3Language) ?: return null
+        return streams
+            .filter { it.type == MediaStreamType.AUDIO && it.language?.let(LanguageCodes::isO3Language) == language }
+            .sortedWith(
+                compareBy<MediaItemStream> { it.title?.contains("commentary", ignoreCase = true) == true }
+                    .thenByDescending { it.default }
+                    .thenBy { it.index }
+            )
+            .firstOrNull()?.id
+    }
+
+    private fun initialSubtitleStreamId(
+        streams: List<MediaItemStream>,
+        watchHistory: WatchHistory?,
+        previousInTvShow: WatchHistory?,
         userId: Long,
     ): Long? {
         val subtitles = streams.filter { it.type == MediaStreamType.SUBTITLE }
-        if (watchHistory != null && (watchHistory.audioStream != null || watchHistory.subtitleStream != null)) {
+        if (watchHistory?.hasStreamSelection == true) {
             return watchHistory.subtitleStream?.id
         }
 
-        val previousEpisode = info.tvShowId?.let { watchHistoryRepository.findLastPlayedInTvShow(userId, it, info.id) }
-        if (previousEpisode != null) {
-            val previousSubtitle = previousEpisode.subtitleStream ?: return null
+        if (previousInTvShow != null) {
+            val previousSubtitle = previousInTvShow.subtitleStream ?: return null
             subtitleInLanguage(
                 subtitles,
-                previousSubtitle.language?.let(LanguageCodes::isO3Language)
+                previousSubtitle.language?.let(LanguageCodes::isO3Language),
+                previousSubtitle.hearingImpaired,
             )?.let { return it }
         }
 
@@ -387,12 +411,16 @@ class MediaItemService(
             ?: subtitles.firstOrNull { it.default && it.codec in TEXT_SUBTITLE_CODECS }?.id
     }
 
-    private fun subtitleInLanguage(subtitles: List<MediaItemStream>, language: String?): Long? = language?.let {
+    private fun subtitleInLanguage(
+        subtitles: List<MediaItemStream>,
+        language: String?,
+        preferHearingImpaired: Boolean = false,
+    ): Long? = language?.let {
         subtitles
             .filter { it.language?.let(LanguageCodes::isO3Language) == language }
             .sortedWith(
                 compareBy<MediaItemStream> { it.forced }
-                    .thenBy { it.hearingImpaired }
+                    .thenBy { it.hearingImpaired != preferHearingImpaired }
                     .thenByDescending { it.default }
                     .thenBy { it.codec in PlaybackDecisionService.IMAGE_SUBTITLE_CODECS }
             )

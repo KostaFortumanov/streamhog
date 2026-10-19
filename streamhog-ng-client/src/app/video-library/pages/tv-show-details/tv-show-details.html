@@ -12,6 +12,9 @@
         @if (show.year) {
           <span>{{ show.year }}</span>
         }
+        @if (show.status) {
+          <span class="chip">{{ statusLabels[show.status] }}</span>
+        }
         @if (show.runtime) {
           <span>{{ show.runtime }}</span>
         }

@@ -2,6 +2,7 @@ package me.fortumanov.streamhog.library.repository
 
 import me.fortumanov.streamhog.library.domain.Image
 import me.fortumanov.streamhog.library.domain.TvShow
+import me.fortumanov.streamhog.library.domain.TvShowStatus
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
@@ -24,4 +25,9 @@ interface TvShowRepository : JpaRepository<TvShow, Long> {
         where ts.id = :id"""
     )
     fun updateImages(id: Long, poster: Image?, backdrop: Image?, thumbnail: Image?, logo: Image?): Int
+
+    @Modifying
+    @Transactional
+    @Query("update TvShow ts set ts.status = :status where ts.id = :id")
+    fun updateStatus(id: Long, status: TvShowStatus?): Int
 }

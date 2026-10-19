@@ -41,4 +41,8 @@ data class WatchHistory(
 
     @Column(name = "last_played")
     val lastPlayed: LocalDateTime = LocalDateTime.now(),
-)
+) {
+
+    val hasStreamSelection: Boolean
+        get() = audioStream != null || subtitleStream != null
+}

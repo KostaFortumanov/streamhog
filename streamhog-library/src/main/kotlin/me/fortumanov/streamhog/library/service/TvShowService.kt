@@ -45,6 +45,7 @@ class TvShowService(
             overview = tvShow.overview,
             year = tvShow.releaseDate?.year?.toString(),
             runtime = tvShow.runtime,
+            status = tvShow.status,
             parentalRating = tvShow.parentalRating,
             genres = findGenreNamesByTvShowId(tvShow.id),
             backdropUrl = tvShow.backdrop?.id?.let { imageUrlService.tvShowImageUrl(tvShow.id, it) },
@@ -109,6 +110,10 @@ class TvShowService(
     fun findTvShowByPath(path: Path): TvShow? = repository.findByPath(path.absolutePathString())
 
     fun saveTvShow(tvShow: TvShow): TvShow = repository.save(tvShow)
+
+    fun updateTvShowStatus(tvShow: TvShow, status: TvShowStatus?) {
+        repository.updateStatus(tvShow.id, status)
+    }
 
     fun updateTvShowImages(tvShow: TvShow, images: List<Image>) {
         val imagesByType = images.associateBy { it.type }

@@ -42,12 +42,14 @@ export class AuthProvider {
 
     logout(): Observable<unknown> {
         return this.authService.logout().pipe(
-            tap(() => {
-                this.authentication.set(null);
-                this.authentication$ = of(null);
-                this.checked = true;
-            }),
+            tap(() => this.clearAuthentication()),
         );
+    }
+
+    clearAuthentication() {
+        this.authentication.set(null);
+        this.authentication$ = of(null);
+        this.checked = true;
     }
 
     login(loginRequest: LoginRequest): Observable<AuthenticationResponse | null> {

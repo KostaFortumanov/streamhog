@@ -20,12 +20,12 @@ class TokenFilter(private val sessionService: SessionService) : OncePerRequestFi
         filterChain: FilterChain,
     ) {
         request.authToken()?.let { token ->
-            // TODO update last used on couple of minutes interval
-            sessionService.findSessionByToken(token)?.user?.let {
+            sessionService.findSessionByToken(token)?.let { session ->
+                sessionService.touchSession(session)
                 SecurityContextHolder.getContext().authentication = UsernamePasswordAuthenticationToken(
-                    it.username,
+                    session.user.username,
                     null,
-                    listOf(SimpleGrantedAuthority(it.role.name)),
+                    listOf(SimpleGrantedAuthority(session.user.role.name)),
                 )
             }
         }

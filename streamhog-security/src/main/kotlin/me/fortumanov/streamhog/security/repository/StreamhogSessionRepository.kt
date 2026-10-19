@@ -6,12 +6,18 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDateTime
 
 @Repository
 interface StreamhogSessionRepository : JpaRepository<StreamhogSession, Long> {
 
     @Query("select s from StreamhogSession s join fetch s.user where s.token = :token")
     fun findByToken(token: String): StreamhogSession?
+
+    @Modifying
+    @Transactional
+    @Query("update StreamhogSession s set s.lastUsed = :lastUsed where s.id = :id")
+    fun updateLastUsed(id: Long, lastUsed: LocalDateTime): Int
 
     @Modifying
     @Transactional

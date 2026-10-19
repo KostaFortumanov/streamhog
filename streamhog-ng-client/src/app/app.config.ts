@@ -8,15 +8,14 @@ import { provideServiceWorker } from '@angular/service-worker';
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { IMAGE_LOADER } from '@angular/common';
 import { streamHogImageLoader } from './streamhog-image-loader';
+import { unauthorizedInterceptor } from './service/unauthorized.interceptor';
 
 export const appConfig: ApplicationConfig = {
     providers: [
         provideBrowserGlobalErrorListeners(),
         quicklinkProviders,
         provideRouter(routes, withPreloading(QuicklinkStrategy)),
-        provideHttpClient(withXhr(), withInterceptors([
-            // TODO error interceptor
-        ])),
+        provideHttpClient(withXhr(), withInterceptors([unauthorizedInterceptor])),
         provideStreamHogApiClient({ basePath: '' }),
         provideServiceWorker('ngsw-worker.js', {
             enabled: !isDevMode(),

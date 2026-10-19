@@ -48,6 +48,7 @@ class MetadataRefreshService(
                     parentalRating = external.parentalRating,
                     releaseDate = external.releaseDate,
                     runtime = external.runtime,
+                    status = external.status,
                     language = external.language,
                     externalIds = tvShow.externalIds + external.externalIds,
                 )
