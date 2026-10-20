@@ -21,14 +21,6 @@ interface LibraryRepository : JpaRepository<Library, Long> {
 
     @Query(
         """select v from LibraryItemView v
-        where v.userId = :userId and v.libraryId = :libraryId
-        order by v.sortTitle
-    """
-    )
-    fun findLibraryItems(libraryId: Long, userId: Long): List<LibraryItemView>
-
-    @Query(
-        """select v from LibraryItemView v
         where v.libraryType = :type and v.id in :ids and v.userId = :userId 
         order by v.releaseDate
     """

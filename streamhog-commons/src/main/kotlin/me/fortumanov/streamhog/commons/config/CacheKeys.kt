@@ -7,4 +7,5 @@ object CacheKeys {
     const val IMAGE_BY_ID = "IMAGE_BY_ID"
     const val CONFIGURATION = "CONFIGURATION"
     const val USER_CONFIGURATION = "USER_CONFIGURATION"
+    const val LIBRARY_FILTER_OPTIONS = "LIBRARY_FILTER_OPTIONS"
 }

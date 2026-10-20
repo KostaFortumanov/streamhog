@@ -1,0 +1,144 @@
+:host {
+  display: block;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-3);
+}
+
+.toolbar-controls {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-width: 0;
+
+  .watch-status {
+    flex: 0 1 9rem;
+    min-width: 0;
+  }
+
+  .sort {
+    flex: 0 1 10rem;
+    min-width: 0;
+  }
+
+  .toolbar-icon {
+    flex-shrink: 0;
+  }
+
+  ::ng-deep .form-control {
+    padding: var(--spacing-1) var(--spacing-3);
+  }
+}
+
+.toolbar-icon {
+  position: relative;
+  color: var(--text-primary);
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  &.active {
+    color: var(--primary);
+  }
+}
+
+.filter-badge {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  min-width: 1rem;
+  height: 1rem;
+  padding: 0 3px;
+  border-radius: 999px;
+  background-color: var(--primary);
+  color: var(--text-on-accent);
+  font-size: 0.65rem;
+  line-height: 1rem;
+}
+
+.filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-3);
+  padding: var(--spacing-3);
+  border-radius: 1rem;
+  background-color: var(--bg-secondary);
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.filter-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-subtext);
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.filter-chip {
+  padding: var(--spacing-1) var(--spacing-3);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+
+  &:hover {
+    border-color: var(--overlay-2);
+  }
+
+  &.selected {
+    border-color: var(--primary);
+    background-color: var(--primary);
+    color: var(--text-on-accent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--secondary);
+    outline-offset: 2px;
+  }
+}
+
+.year-range {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+
+  streamhog-select {
+    width: 7rem;
+  }
+
+  ::ng-deep .form-control {
+    padding: var(--spacing-1) var(--spacing-3);
+  }
+}
+
+.clear-filters {
+  align-self: flex-start;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}

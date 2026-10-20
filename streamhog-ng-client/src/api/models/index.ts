@@ -469,6 +469,14 @@ export interface LibraryResponse {
     customImage: boolean;
 }
 
+export interface LibraryFilterOptionsResponse {
+    libraryType: 'MOVIES' | 'TV_SHOWS';
+    genres: Array<string>;
+    parentalRatings: Array<string>;
+    minYear?: number;
+    maxYear?: number;
+}
+
 export interface RecentlyAddedSectionResponse {
     libraryId: number;
     libraryTitle: string;

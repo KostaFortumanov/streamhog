@@ -1,11 +1,13 @@
 package me.fortumanov.streamhog.library.service
 
+import me.fortumanov.streamhog.commons.config.CacheKeys
 import me.fortumanov.streamhog.library.domain.*
 import me.fortumanov.streamhog.library.domain.external.ExternalImage
 import me.fortumanov.streamhog.library.event.EpisodeSavedEvent
 import me.fortumanov.streamhog.library.event.MovieSavedEvent
 import me.fortumanov.streamhog.library.event.SeasonSavedEvent
 import me.fortumanov.streamhog.library.event.TvShowSavedEvent
+import org.springframework.cache.annotation.CacheEvict
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -22,6 +24,7 @@ class MetadataRefreshService(
 ) {
 
     @Transactional
+    @CacheEvict(CacheKeys.LIBRARY_FILTER_OPTIONS, allEntries = true)
     fun refreshTvShow(tvShow: TvShow, options: RefreshOptions) {
         if (!options.shouldFetch) {
             return
@@ -207,6 +210,7 @@ class MetadataRefreshService(
     }
 
     @Transactional
+    @CacheEvict(CacheKeys.LIBRARY_FILTER_OPTIONS, allEntries = true)
     fun refreshMovie(movie: Movie, options: RefreshOptions) {
         if (!options.shouldFetch) {
             return

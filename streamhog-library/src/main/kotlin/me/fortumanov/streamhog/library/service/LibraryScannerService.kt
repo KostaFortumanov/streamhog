@@ -10,6 +10,8 @@ import me.fortumanov.streamhog.library.domain.MediaItemPath
 import org.slf4j.Logger
 import org.springframework.dao.ConcurrencyFailureException
 import org.springframework.dao.DataIntegrityViolationException
+import me.fortumanov.streamhog.commons.config.CacheKeys
+import org.springframework.cache.annotation.CacheEvict
 import org.springframework.stereotype.Service
 import java.nio.file.Files
 import java.nio.file.Path
@@ -32,6 +34,7 @@ class LibraryScannerService(
 
     private val scanningLibraryIds = ConcurrentHashMap.newKeySet<Long>()
 
+    @CacheEvict(CacheKeys.LIBRARY_FILTER_OPTIONS, allEntries = true)
     fun scanLibrary(library: Library, forceImageUpdate: Boolean = false) {
         if (!scanningLibraryIds.add(library.id)) {
             logger.warn("Library [{}] is already being scanned", library.title)
@@ -66,6 +69,7 @@ class LibraryScannerService(
         }
     }
 
+    @CacheEvict(CacheKeys.LIBRARY_FILTER_OPTIONS, allEntries = true)
     fun scanTvShowFolder(library: Library, tvShowPath: Path, seasonNumber: Int? = null) {
         if (!tvShowPath.isDirectory()) {
             logger.warn("Tv show path [{}] is not a directory", tvShowPath)
@@ -89,6 +93,7 @@ class LibraryScannerService(
         )
     }
 
+    @CacheEvict(CacheKeys.LIBRARY_FILTER_OPTIONS, allEntries = true)
     fun rescanMediaItemFile(library: Library, mediaItemPath: Path) {
         val parent = mediaItemPath.parent
         if (!mediaItemPath.isRegularFile() || parent == null) {

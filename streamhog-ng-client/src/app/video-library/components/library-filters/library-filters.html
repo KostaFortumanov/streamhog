@@ -1,0 +1,93 @@
+<div class="toolbar">
+  <span class="item-count text-subtext">
+    @if (itemCount() != null) {
+      {{ itemCount() }} {{ itemCount() === 1 ? 'item' : 'items' }}
+    }
+  </span>
+
+  <div class="toolbar-controls">
+    <streamhog-select class="watch-status"
+                      [options]="watchStatusOptions"
+                      bindLabel="label"
+                      [value]="watchStatus()"
+                      (change)="setWatchStatus($event)"/>
+
+    <streamhog-select class="sort"
+                      [options]="sortOptions()"
+                      bindLabel="label"
+                      [value]="sort()"
+                      (change)="setSort($event)"/>
+
+    <button type="button" class="btn btn-icon toolbar-icon" (click)="toggleDirection()"
+            [attr.aria-label]="filter().direction === 'ASC' ? 'Sort ascending' : 'Sort descending'"
+            [title]="filter().direction === 'ASC' ? 'Ascending' : 'Descending'">
+      @if (filter().direction === 'ASC') {
+        <svg lucideArrowUpNarrowWide></svg>
+      } @else {
+        <svg lucideArrowDownWideNarrow></svg>
+      }
+    </button>
+
+    <button type="button" class="btn btn-icon toolbar-icon filter-toggle" (click)="filtersOpen.set(!filtersOpen())"
+            [class.active]="filtersOpen()" [attr.aria-expanded]="filtersOpen()" aria-label="Filters" title="Filters">
+      <svg lucideSlidersHorizontal></svg>
+      @if (activeFilterCount()) {
+        <span class="filter-badge">{{ activeFilterCount() }}</span>
+      }
+    </button>
+  </div>
+</div>
+
+@if (filtersOpen()) {
+  <div class="filter-panel">
+    @if (options(); as options) {
+      @if (options.genres.length) {
+        <div class="filter-group">
+          <span class="filter-label">Genres</span>
+          <div class="filter-chips">
+            @for (genre of options.genres; track genre) {
+              <button type="button" class="filter-chip" [class.selected]="filter().genres.includes(genre)"
+                      [attr.aria-pressed]="filter().genres.includes(genre)" (click)="toggleGenre(genre)">
+                {{ genre }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      @if (options.parentalRatings.length) {
+        <div class="filter-group">
+          <span class="filter-label">Parental rating</span>
+          <div class="filter-chips">
+            @for (rating of options.parentalRatings; track rating) {
+              <button type="button" class="filter-chip" [class.selected]="filter().parentalRatings.includes(rating)"
+                      [attr.aria-pressed]="filter().parentalRatings.includes(rating)"
+                      (click)="toggleParentalRating(rating)">
+                {{ rating }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      @if (options.minYear != null) {
+        <div class="filter-group">
+          <span class="filter-label">Year</span>
+          <div class="year-range">
+            <streamhog-select [options]="yearOptions()" bindLabel="label" [value]="yearFrom()"
+                              (change)="setYearFrom($event)"/>
+            <span class="text-subtext">to</span>
+            <streamhog-select [options]="yearOptions()" bindLabel="label" [value]="yearTo()"
+                              (change)="setYearTo($event)"/>
+          </div>
+        </div>
+      }
+    }
+
+    @if (activeFilterCount()) {
+      <button type="button" class="btn btn-link clear-filters" (click)="clearFilters()">
+        <svg lucideX></svg> Clear filters
+      </button>
+    }
+  </div>
+}

@@ -1,3 +1,8 @@
+<streamhog-library-filters [filter]="filter()"
+                           [options]="filterOptions.value()"
+                           [itemCount]="items.value()?.length"
+                           (filterChange)="updateFilter($event)"/>
+
 <div class="grid">
   @for (item of items.value(); track item.id) {
     @if (item.libraryType === 'TV_SHOWS') {
@@ -23,6 +28,10 @@
                            [titleLink]="item.playMediaItemId != null ? ('/media/' + item.playMediaItemId) : null"
                            [playLink]="item.playMediaItemId != null ? ('/video/' + item.playMediaItemId) : null"
                            [actionTarget]="item.playMediaItemId != null ? { type: 'MOVIE', id: item.playMediaItemId } : null"/>
+    }
+  } @empty {
+    @if (items.hasValue() && hasActiveFilters()) {
+      <p class="empty text-subtext">No items match the selected filters.</p>
     }
   }
 </div>

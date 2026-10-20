@@ -18,7 +18,7 @@ class LibraryDeletionService(
 
     private val logger = loggerFor<LibraryDeletionService>()
 
-    @CacheEvict(CacheKeys.IMAGE_BY_ID, allEntries = true)
+    @CacheEvict(cacheNames = [CacheKeys.IMAGE_BY_ID, CacheKeys.LIBRARY_FILTER_OPTIONS], allEntries = true)
     fun delete(library: Library) {
         logger.info("Deleting library [{}]", library.title)
         val imagePaths = transactionTemplate.execute { deleteInTransaction(library) }
@@ -27,7 +27,7 @@ class LibraryDeletionService(
         logger.info("Deleted library [{}] and [{}] images", library.title, imagePaths.size)
     }
 
-    @CacheEvict(CacheKeys.IMAGE_BY_ID, allEntries = true)
+    @CacheEvict(cacheNames = [CacheKeys.IMAGE_BY_ID, CacheKeys.LIBRARY_FILTER_OPTIONS], allEntries = true)
     fun deleteMediaItems(mediaItemIds: Collection<Long>) {
         if (mediaItemIds.isEmpty()) return
 

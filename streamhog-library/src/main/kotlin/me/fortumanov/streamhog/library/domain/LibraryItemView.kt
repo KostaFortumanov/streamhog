@@ -3,6 +3,7 @@ package me.fortumanov.streamhog.library.domain
 import jakarta.persistence.*
 import me.fortumanov.streamhog.library.converter.ExternalRatingsConverter
 import org.hibernate.annotations.Immutable
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -65,6 +66,15 @@ data class LibraryItemView(
 
     @Column(name = "remaining_items")
     val remainingItems: Long?,
+
+    @Column(name = "total_items")
+    val totalItems: Long?,
+
+    @Column(name = "parental_rating")
+    val parentalRating: String?,
+
+    @Column(name = "community_rating")
+    val communityRating: BigDecimal?,
 
     @Column(name = "ratings")
     @Convert(converter = ExternalRatingsConverter::class)

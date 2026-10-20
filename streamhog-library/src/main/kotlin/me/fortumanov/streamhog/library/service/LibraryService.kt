@@ -1,16 +1,23 @@
 package me.fortumanov.streamhog.library.service
 
+import me.fortumanov.streamhog.commons.config.CacheKeys
 import me.fortumanov.streamhog.commons.util.formatDuration
 import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.commons.util.progress
 import me.fortumanov.streamhog.configuration.service.LibraryConfiguration
 import me.fortumanov.streamhog.library.domain.*
+import me.fortumanov.streamhog.library.domain.api.LibraryFilterOptionsResponse
 import me.fortumanov.streamhog.library.domain.api.LibraryItemResponse
 import me.fortumanov.streamhog.library.domain.api.RecentlyAddedSectionResponse
+import me.fortumanov.streamhog.library.repository.LibraryItemSpecifications
+import me.fortumanov.streamhog.library.repository.LibraryItemViewRepository
 import me.fortumanov.streamhog.library.repository.LibraryRepository
 import me.fortumanov.streamhog.library.repository.UserLibraryOrderRepository
 import me.fortumanov.streamhog.security.domain.StreamhogUser
+import org.springframework.cache.annotation.Cacheable
 import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Sort
+import org.springframework.data.jpa.domain.Specification
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -23,6 +30,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @Service
 class LibraryService(
     private val repository: LibraryRepository,
+    private val libraryItemViewRepository: LibraryItemViewRepository,
     private val userLibraryOrderRepository: UserLibraryOrderRepository,
     private val imageUrlService: ImageUrlService,
     private val imageDownloadService: ImageDownloadService,
@@ -101,8 +109,32 @@ class LibraryService(
     fun findFeaturedItems(user: StreamhogUser): List<LibraryItemResponse> =
         repository.findFeaturedItems(user.id).map(::mapToLibraryItemResponse)
 
-    fun findLibraryItems(library: Library, user: StreamhogUser): List<LibraryItemResponse> =
-        repository.findLibraryItems(library.id, user.id).map(::mapToLibraryItemResponse)
+    fun findLibraryItems(library: Library, user: StreamhogUser, filter: LibraryItemFilter): List<LibraryItemResponse> {
+        val specification = Specification.allOf(
+            LibraryItemSpecifications.forLibrary(library.id, user.id),
+            LibraryItemSpecifications.watchStatus(filter.watchStatus, library.type),
+            LibraryItemSpecifications.genres(filter.genres, library.type),
+            LibraryItemSpecifications.releaseYearBetween(filter.yearFrom, filter.yearTo),
+            LibraryItemSpecifications.parentalRatingIn(filter.parentalRatings),
+        )
+        val sort = Sort.by(
+            Sort.Order(filter.direction, filter.sort.property).nullsLast(),
+            Sort.Order.asc(LibraryItemSort.TITLE.property),
+        )
+        return libraryItemViewRepository.findAll(specification, sort).map(::mapToLibraryItemResponse)
+    }
+
+    @Cacheable(CacheKeys.LIBRARY_FILTER_OPTIONS, key = "#library.id")
+    fun findLibraryFilterOptions(library: Library, user: StreamhogUser) = LibraryFilterOptionsResponse(
+        libraryType = library.type,
+        genres = when (library.type) {
+            LibraryType.MOVIES -> libraryItemViewRepository.findMovieGenres(library.id)
+            LibraryType.TV_SHOWS -> libraryItemViewRepository.findTvShowGenres(library.id, user.id)
+        },
+        parentalRatings = libraryItemViewRepository.findParentalRatings(library.id, user.id),
+        minYear = libraryItemViewRepository.findMinReleaseDate(library.id, user.id)?.year,
+        maxYear = libraryItemViewRepository.findMaxReleaseDate(library.id, user.id)?.year,
+    )
 
     fun findLibraryItemsByTypeAndIds(
         type: LibraryType,

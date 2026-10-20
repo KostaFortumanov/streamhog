@@ -49,6 +49,12 @@ select u.id                                     as user_id,
        coalesce(wh.watched, false)              as watched,
        coalesce(wh.continue_watching, false)    as continue_watching,
        null                                     as remaining_items,
+       null                                     as total_items,
+       m.parental_rating                        as parental_rating,
+       (select cast(replace(mer.rating, ',', '.') as decimal(4, 2))
+        from movie_external_ratings mer
+        where mer.movie_id = m.id
+          and mer.type = 'COMMUNITY')           as community_rating,
        (select cast(json_objectagg(mer.type: mer.rating) as varchar)
         from movie_external_ratings mer
         where mer.movie_id = m.id)              as ratings
@@ -76,6 +82,12 @@ select t.user_id,
        coalesce(wh.watched, false)              as watched,
        coalesce(wh.continue_watching, false)    as continue_watching,
        t.remaining_items,
+       t.total_items,
+       t.parental_rating,
+       (select cast(replace(tser.rating, ',', '.') as decimal(4, 2))
+        from tv_show_external_ratings tser
+        where tser.tv_show_id = t.id
+          and tser.type = 'COMMUNITY')          as community_rating,
        (select cast(json_objectagg(tser.type: tser.rating) as varchar)
         from tv_show_external_ratings tser
         where tser.tv_show_id = t.id)           as ratings
@@ -90,6 +102,8 @@ from (select lw.user_id,
              lw.library_id,
              lw.date_added,
              lw.remaining_items,
+             lw.total_items,
+             lw.parental_rating,
              coalesce(
                      (select e1.media_item_id
                       from seasons s1
@@ -115,6 +129,7 @@ from (select lw.user_id,
                    ts.poster_image_id                          as image_id,
                    ts.backdrop_image_id                        as backdrop_image_id,
                    ts.logo_image_id                            as logo_image_id,
+                   ts.parental_rating                          as parental_rating,
                    (select mi2.library_id
                     from episodes e
                              join media_items mi2 on e.media_item_id = mi2.id
@@ -135,6 +150,10 @@ from (select lw.user_id,
                                       where w.media_item_id = e.media_item_id
                                         and w.user_id = u.id
                                         and w.watched = true)) as remaining_items,
+                   (select count(*)
+                    from episodes e
+                             join seasons s on e.season_id = s.id
+                    where s.tv_show_id = ts.id)                as total_items,
                    (select max(s.number * 100000 + e.number)
                     from seasons s
                              join episodes e on e.season_id = s.id

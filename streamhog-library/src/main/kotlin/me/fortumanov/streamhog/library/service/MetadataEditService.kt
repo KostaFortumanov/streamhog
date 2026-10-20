@@ -1,8 +1,10 @@
 package me.fortumanov.streamhog.library.service
 
+import me.fortumanov.streamhog.commons.config.CacheKeys
 import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.library.domain.*
 import me.fortumanov.streamhog.library.domain.api.ItemMetadataResponse
+import org.springframework.cache.annotation.CacheEvict
 import org.springframework.stereotype.Service
 
 @Service
@@ -78,6 +80,7 @@ class MetadataEditService(
         )
     }
 
+    @CacheEvict(CacheKeys.LIBRARY_FILTER_OPTIONS, allEntries = true)
     fun updateMovie(movie: Movie, update: MetadataUpdate) {
         logger.info("Updating movie [{}] metadata", movie.title)
         movieService.saveMovie(
@@ -93,6 +96,7 @@ class MetadataEditService(
         )
     }
 
+    @CacheEvict(CacheKeys.LIBRARY_FILTER_OPTIONS, allEntries = true)
     fun updateTvShow(tvShow: TvShow, update: MetadataUpdate) {
         logger.info("Updating tv show [{}] metadata", tvShow.title)
         tvShowService.saveTvShow(

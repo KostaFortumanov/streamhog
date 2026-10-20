@@ -12,7 +12,7 @@ import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { BASE_PATH_STREAMHOGAPI, CLIENT_CONTEXT_TOKEN_STREAMHOGAPI } from "../tokens";
 import { HttpParamsBuilder } from "../utils/http-params-builder";
-import { LibraryOrderRequest, RequestOptions, LibraryResponse, LibraryItemResponse, RecentlyAddedSectionResponse } from "../models";
+import { LibraryOrderRequest, RequestOptions, LibraryResponse, LibraryItemResponse, LibraryFilterOptionsResponse, RecentlyAddedSectionResponse } from "../models";
 
 @Injectable({ providedIn: "root" })
 export class LibraryService {
@@ -101,11 +101,59 @@ export class LibraryService {
         return this.httpClient.get(url, requestOptions);
     }
 
-    findLibraryItems(slug: string, observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<LibraryItemResponse>>;
-    findLibraryItems(slug: string, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<LibraryItemResponse>>>;
-    findLibraryItems(slug: string, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<LibraryItemResponse>>>;
-    findLibraryItems(slug: string, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    findLibraryItems(slug: string, watchStatus?: 'ALL' | 'UNWATCHED' | 'IN_PROGRESS' | 'WATCHED', genres?: Array<string>, yearFrom?: number, yearTo?: number, parentalRatings?: Array<string>, sort?: 'TITLE' | 'RELEASE_DATE' | 'DATE_ADDED' | 'RATING' | 'RUNTIME', direction?: 'ASC' | 'DESC', observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<LibraryItemResponse>>;
+    findLibraryItems(slug: string, watchStatus?: 'ALL' | 'UNWATCHED' | 'IN_PROGRESS' | 'WATCHED', genres?: Array<string>, yearFrom?: number, yearTo?: number, parentalRatings?: Array<string>, sort?: 'TITLE' | 'RELEASE_DATE' | 'DATE_ADDED' | 'RATING' | 'RUNTIME', direction?: 'ASC' | 'DESC', observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<LibraryItemResponse>>>;
+    findLibraryItems(slug: string, watchStatus?: 'ALL' | 'UNWATCHED' | 'IN_PROGRESS' | 'WATCHED', genres?: Array<string>, yearFrom?: number, yearTo?: number, parentalRatings?: Array<string>, sort?: 'TITLE' | 'RELEASE_DATE' | 'DATE_ADDED' | 'RATING' | 'RUNTIME', direction?: 'ASC' | 'DESC', observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<LibraryItemResponse>>>;
+    findLibraryItems(slug: string, watchStatus?: 'ALL' | 'UNWATCHED' | 'IN_PROGRESS' | 'WATCHED', genres?: Array<string>, yearFrom?: number, yearTo?: number, parentalRatings?: Array<string>, sort?: 'TITLE' | 'RELEASE_DATE' | 'DATE_ADDED' | 'RATING' | 'RUNTIME', direction?: 'ASC' | 'DESC', observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/library/${slug}/items`;
+
+        let params = new HttpParams();
+        if (watchStatus != null) {
+            params = HttpParamsBuilder.addToHttpParams(params, watchStatus, 'watchStatus');
+        }
+        if (genres != null) {
+            params = HttpParamsBuilder.addToHttpParams(params, genres, 'genres');
+        }
+        if (yearFrom != null) {
+            params = HttpParamsBuilder.addToHttpParams(params, yearFrom, 'yearFrom');
+        }
+        if (yearTo != null) {
+            params = HttpParamsBuilder.addToHttpParams(params, yearTo, 'yearTo');
+        }
+        if (parentalRatings != null) {
+            params = HttpParamsBuilder.addToHttpParams(params, parentalRatings, 'parentalRatings');
+        }
+        if (sort != null) {
+            params = HttpParamsBuilder.addToHttpParams(params, sort, 'sort');
+        }
+        if (direction != null) {
+            params = HttpParamsBuilder.addToHttpParams(params, direction, 'direction');
+        }
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+
+        const requestOptions: any = {
+            observe: observe as any,
+            headers,
+            params,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        };
+
+        return this.httpClient.get(url, requestOptions);
+    }
+
+    findLibraryFilterOptions(slug: string, observe?: 'body', options?: RequestOptions<'json'>): Observable<LibraryFilterOptionsResponse>;
+    findLibraryFilterOptions(slug: string, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<LibraryFilterOptionsResponse>>;
+    findLibraryFilterOptions(slug: string, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<LibraryFilterOptionsResponse>>;
+    findLibraryFilterOptions(slug: string, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/api/library/${slug}/filters`;
 
         let headers: HttpHeaders;
         if (options?.headers instanceof HttpHeaders) {
