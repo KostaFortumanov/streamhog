@@ -1,4 +1,6 @@
-import org.springframework.boot.gradle.tasks.bundling.BootJar
+plugins {
+    id("streamhog.library-conventions")
+}
 
 dependencies {
     implementation(project(":streamhog-commons"))
@@ -6,12 +8,4 @@ dependencies {
     implementation(libs.spring.boot.starter.security)
     implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.uap.java)
-}
-
-tasks.named<BootJar>("bootJar") {
-    enabled = false
-}
-
-tasks.named<Jar>("jar") {
-    enabled = true
 }

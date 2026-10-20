@@ -1,3 +1,7 @@
+plugins {
+    id("streamhog.kotlin-conventions")
+}
+
 dependencies {
     implementation(project(":streamhog-commons"))
     implementation(project(":streamhog-configuration"))
