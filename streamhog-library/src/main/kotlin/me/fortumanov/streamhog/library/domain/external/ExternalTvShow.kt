@@ -1,5 +1,6 @@
 package me.fortumanov.streamhog.library.domain.external
 
+import me.fortumanov.streamhog.library.domain.EpisodeOrder
 import me.fortumanov.streamhog.library.domain.TvShowStatus
 import java.time.LocalDate
 
@@ -18,4 +19,5 @@ data class ExternalTvShow(
     val images: List<ExternalImage>,
     val keywords: List<String>,
     val externalIds: ExternalIds,
+    val episodeOrders: List<EpisodeOrder> = emptyList(),
 )

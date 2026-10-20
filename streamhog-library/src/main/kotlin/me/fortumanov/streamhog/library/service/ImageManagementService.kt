@@ -40,7 +40,7 @@ class ImageManagementService(
 
         return metadataProviders.ordered().flatMap { provider ->
             runCatching {
-                provider.findImages(target, type, owner.externalIds, seasonNumber, episodeNumber)
+                provider.findImages(target, type, owner.externalIds, seasonNumber, episodeNumber, owner.episodeOrder)
             }.getOrElse {
                 logger.error("Finding image candidates failed with error [{}]", it.message, it)
                 emptyList()

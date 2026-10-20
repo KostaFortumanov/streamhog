@@ -6,6 +6,8 @@ import {
     AdminSubtitlesService,
     ExternalSubtitleResponse,
     ImageCandidateResponse,
+    ItemMetadataRequest,
+    ItemMetadataResponse,
     SubtitleCandidateResponse,
     SubtitleLanguagesResponse,
 } from '../../../api';
@@ -41,6 +43,21 @@ export class ItemActionsService {
             tap({
                 next: () => this.toastService.success('Refresh started, changes will appear shortly'),
                 error: () => this.toastService.error('Failed starting refresh'),
+            }),
+        );
+    }
+
+    findMetadata(target: ItemActionTarget): Observable<ItemMetadataResponse> {
+        return this.adminActionsService.findMetadata(apiActionTarget(target), target.id).pipe(
+            tap({ error: () => this.toastService.error('Failed loading metadata') }),
+        );
+    }
+
+    updateMetadata(target: ItemActionTarget, request: ItemMetadataRequest): Observable<unknown> {
+        return this.adminActionsService.updateMetadata(apiActionTarget(target), target.id, request).pipe(
+            tap({
+                next: () => this.notifyChanged(),
+                error: error => this.toastService.error(errorMessage(error, 'Failed saving metadata')),
             }),
         );
     }

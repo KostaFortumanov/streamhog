@@ -1,6 +1,7 @@
 package me.fortumanov.streamhog.library.domain
 
 import jakarta.persistence.*
+import me.fortumanov.streamhog.library.converter.MetadataFieldsConverter
 import java.time.LocalDate
 
 @Entity
@@ -29,6 +30,11 @@ data class Season(
     @OneToOne
     @JoinColumn(name = "image_id")
     val image: Image? = null,
+
+    @Lob
+    @Column(name = "locked_fields")
+    @Convert(converter = MetadataFieldsConverter::class)
+    val lockedFields: Set<MetadataField> = emptySet(),
 ) {
 
     val label: String

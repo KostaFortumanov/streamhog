@@ -69,7 +69,7 @@ class TmdbApi(private val metadataConfiguration: MetadataConfiguration) {
 
     fun findTvShowByTmdbId(tmdbId: String): TmdbTvShowDetails? = runCatching {
         api.get()
-            .uri("/tv/$tmdbId?append_to_response=keywords,credits,images,content_ratings,external_ids&include_image_language=en-US,null")
+            .uri("/tv/$tmdbId?append_to_response=keywords,credits,images,content_ratings,external_ids,episode_groups&include_image_language=en-US,null")
             .retrieve()
             .body<TmdbTvShowDetails>()
     }.getOrElse {
@@ -128,5 +128,23 @@ class TmdbApi(private val metadataConfiguration: MetadataConfiguration) {
         null
     }
 
-    // TODO episode groups
+    fun findTvShowEpisodeGroups(tmdbId: String): TmdbResultsListResponse<TmdbEpisodeGroupSummary>? = runCatching {
+        api.get()
+            .uri("/tv/$tmdbId/episode_groups")
+            .retrieve()
+            .body<TmdbResultsListResponse<TmdbEpisodeGroupSummary>>()
+    }.getOrElse {
+        logger.error("Find tv show [{}] episode groups failed with error [{}]", tmdbId, it.message, it)
+        null
+    }
+
+    fun findEpisodeGroup(groupId: String): TmdbEpisodeGroupDetails? = runCatching {
+        api.get()
+            .uri("/tv/episode_group/$groupId")
+            .retrieve()
+            .body<TmdbEpisodeGroupDetails>()
+    }.getOrElse {
+        logger.error("Find episode group [{}] failed with error [{}]", groupId, it.message, it)
+        null
+    }
 }

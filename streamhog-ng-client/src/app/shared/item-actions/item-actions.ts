@@ -21,12 +21,14 @@ import {
     allowedImageTypes,
     canMarkWatched,
     ItemActionTarget,
+    supportsMetadataEdit,
     supportsSubtitles,
     targetKey,
 } from './item-action-target';
 import { SubtitlesDialog } from '../dialogs/subtitles-dialog/subtitles-dialog';
+import { EditMetadataDialog } from '../dialogs/edit-metadata-dialog/edit-metadata-dialog';
 
-type ItemAction = 'refresh' | 'images' | 'remove-image' | 'subtitles';
+type ItemAction = 'edit' | 'refresh' | 'images' | 'remove-image' | 'subtitles';
 
 const WATCHED_COMMIT_DELAY_MS = 1500;
 
@@ -67,6 +69,7 @@ export class ItemActions {
     private pendingChange?: PendingWatchedChange;
 
     menuItems = computed<ActionMenuItem<ItemAction>[]>(() => [
+        ...(supportsMetadataEdit(this.target()) ? [{ value: 'edit' as const, label: 'Edit metadata' }] : []),
         { value: 'refresh', label: 'Refresh metadata' },
         { value: 'images', label: allowedImageTypes(this.target()).length > 1 ? 'Change images' : 'Change image' },
         ...(this.target().customImage ? [{ value: 'remove-image' as const, label: 'Remove custom image' }] : []),
@@ -103,6 +106,9 @@ export class ItemActions {
     onAction(action: ItemAction) {
         const target = this.target();
         switch (action) {
+            case 'edit':
+                this.modalService.open(EditMetadataDialog, { target });
+                break;
             case 'refresh':
                 this.modalService.open(RefreshMetadataDialog, { target });
                 break;

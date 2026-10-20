@@ -1,5 +1,6 @@
 package me.fortumanov.streamhog.library.repository
 
+import me.fortumanov.streamhog.library.domain.EpisodeOrder
 import me.fortumanov.streamhog.library.domain.ImageTarget
 import me.fortumanov.streamhog.library.domain.ImageType
 import me.fortumanov.streamhog.library.domain.external.*
@@ -12,9 +13,14 @@ interface VideoMetadataProvider {
 
     fun identifyTvShow(title: String, year: String?, externalIds: ExternalIds): ExternalTvShow?
 
-    fun findTvSeasonDetails(externalIds: ExternalIds, seasonNumber: Int): ExternalSeason?
+    fun findTvSeasonDetails(externalIds: ExternalIds, seasonNumber: Int, episodeOrder: EpisodeOrder): ExternalSeason?
 
-    fun findTvEpisodeDetails(externalIds: ExternalIds, seasonNumber: Int, episodeNumber: Int): ExternalEpisode?
+    fun findTvEpisodeDetails(
+        externalIds: ExternalIds,
+        seasonNumber: Int,
+        episodeNumber: Int,
+        episodeOrder: EpisodeOrder,
+    ): ExternalEpisode?
 
     fun findPersonDetails(externalIds: ExternalIds): ExternalPersonDetails?
 
@@ -24,6 +30,7 @@ interface VideoMetadataProvider {
         externalIds: ExternalIds,
         seasonNumber: Int? = null,
         episodeNumber: Int? = null,
+        episodeOrder: EpisodeOrder = EpisodeOrder.AIRED,
     ): List<ExternalImageCandidate> = emptyList()
 
     fun imageHosts(): Set<String> = emptySet()

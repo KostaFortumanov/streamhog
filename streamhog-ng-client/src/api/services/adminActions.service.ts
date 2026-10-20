@@ -12,7 +12,7 @@ import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { BASE_PATH_STREAMHOGAPI, CLIENT_CONTEXT_TOKEN_STREAMHOGAPI } from "../tokens";
 import { HttpParamsBuilder } from "../utils/http-params-builder";
-import { ImageUrlRequest, RequestOptions, RefreshRequest, ImageCandidateResponse } from "../models";
+import { RequestOptions, ItemMetadataResponse, ItemMetadataRequest, ImageUrlRequest, RefreshRequest, ImageCandidateResponse } from "../models";
 
 @Injectable({ providedIn: "root" })
 export class AdminActionsService {
@@ -23,6 +23,58 @@ export class AdminActionsService {
     private createContextWithClientId(existingContext?: HttpContext): HttpContext {
         const context = existingContext || new HttpContext();
         return context.set(this.clientContextToken, 'StreamHogApi');
+    }
+
+    findMetadata(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, observe?: 'body', options?: RequestOptions<'json'>): Observable<ItemMetadataResponse>;
+    findMetadata(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<ItemMetadataResponse>>;
+    findMetadata(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<ItemMetadataResponse>>;
+    findMetadata(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/api/admin/${target}/${id}/metadata`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+
+        const requestOptions: any = {
+            observe: observe as any,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        };
+
+        return this.httpClient.get(url, requestOptions);
+    }
+
+    updateMetadata(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, itemMetadataRequest: ItemMetadataRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
+    updateMetadata(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, itemMetadataRequest: ItemMetadataRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
+    updateMetadata(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, itemMetadataRequest: ItemMetadataRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
+    updateMetadata(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, itemMetadataRequest: ItemMetadataRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/api/admin/${target}/${id}/metadata`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+        // Set Content-Type for JSON requests if not already set
+        if (!headers.has('Content-Type')) {
+            headers = headers.set('Content-Type', 'application/json');
+        }
+
+        const requestOptions: any = {
+            observe: observe as any,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        };
+
+        return this.httpClient.put(url, itemMetadataRequest, requestOptions);
     }
 
     setImage(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', imageUrlRequest: ImageUrlRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;

@@ -32,10 +32,6 @@ class LibraryScannerService(
 
     private val scanningLibraryIds = ConcurrentHashMap.newKeySet<Long>()
 
-    fun scanAllLibraries() {
-        libraryService.findAllLibraries().forEach(::scanLibrary)
-    }
-
     fun scanLibrary(library: Library, forceImageUpdate: Boolean = false) {
         if (!scanningLibraryIds.add(library.id)) {
             logger.warn("Library [{}] is already being scanned", library.title)

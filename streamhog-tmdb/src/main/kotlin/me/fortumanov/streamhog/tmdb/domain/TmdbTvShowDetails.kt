@@ -103,6 +103,9 @@ data class TmdbTvShowDetails(
 
     @JsonProperty("external_ids")
     val externalIds: TmdbExternalIds,
+
+    @JsonProperty("episode_groups")
+    val episodeGroups: TmdbResultsListResponse<TmdbEpisodeGroupSummary> = TmdbResultsListResponse(emptyList()),
 ) : TmdbIds {
 
     override val imdbId: String

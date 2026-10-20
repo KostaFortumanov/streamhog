@@ -1,0 +1,28 @@
+.metadata-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lock-toggle {
+  color: var(--text-subtext);
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  &.locked {
+    color: var(--primary);
+  }
+}
+
+textarea.form-control {
+  resize: vertical;
+}

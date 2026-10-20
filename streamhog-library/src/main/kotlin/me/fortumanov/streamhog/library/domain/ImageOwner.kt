@@ -42,6 +42,13 @@ sealed class ImageOwner(
             is SeasonOwner -> season.tvShow.externalIds
             is EpisodeOwner -> episode.season.tvShow.externalIds
         }
+
+    val episodeOrder: EpisodeOrder
+        get() = when (this) {
+            is SeasonOwner -> season.tvShow.episodeOrder
+            is EpisodeOwner -> episode.season.tvShow.episodeOrder
+            else -> EpisodeOrder.AIRED
+        }
 }
 
 private fun Movie.imageOfType(type: ImageType): Image? = when (type) {

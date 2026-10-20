@@ -1,0 +1,70 @@
+<streamhog-modal heading="Edit metadata" size="large" (closed)="closed.emit()">
+  @if (metadata(); as metadata) {
+    <form id="edit-metadata-form" class="metadata-form" (submit)="$event.preventDefault(); submit()">
+      @for (field of metadata.fields; track field) {
+        <div class="field">
+          <div class="field-header">
+            <label class="field-label" [for]="'metadata-' + field">{{ fieldConfigs[field].label }}</label>
+            <button type="button" class="btn btn-icon lock-toggle"
+                    [class.locked]="lockedFields().has(field)"
+                    [attr.aria-pressed]="lockedFields().has(field)"
+                    [title]="lockedFields().has(field) ? 'Locked, refresh keeps this value' : 'Unlocked, refresh can replace this value'"
+                    (click)="toggleLock(field)">
+              @if (lockedFields().has(field)) {
+                <svg lucideLock></svg>
+              } @else {
+                <svg lucideLockOpen></svg>
+              }
+            </button>
+          </div>
+          @switch (fieldConfigs[field].input) {
+            @case ('textarea') {
+              <textarea class="form-control" rows="5" [id]="'metadata-' + field"
+                        [value]="values()[field] ?? ''"
+                        (input)="setValue(field, $any($event.target).value)"></textarea>
+            }
+            @case ('status') {
+              <streamhog-select [options]="statusOptions" bindLabel="label"
+                                [value]="status()" (change)="setValue(field, $event.value)"/>
+            }
+            @case ('date') {
+              <input class="form-control" type="date" [id]="'metadata-' + field"
+                     [value]="values()[field] ?? ''"
+                     (input)="setValue(field, $any($event.target).value)">
+            }
+            @default {
+              <input class="form-control" type="text" autocomplete="off" [id]="'metadata-' + field"
+                     [required]="field === 'TITLE'"
+                     [value]="values()[field] ?? ''"
+                     (input)="setValue(field, $any($event.target).value)">
+            }
+          }
+        </div>
+      }
+
+      @if (episodeOrderOptions().length) {
+        <div class="field">
+          <span class="field-label">Episode order</span>
+          <streamhog-select [options]="episodeOrderOptions()" bindLabel="label"
+                            [value]="episodeOrder()" (change)="episodeOrder.set($event)"/>
+          <span class="text-small-muted">
+            Run Refresh metadata with Replace metadata to apply the new order.
+          </span>
+        </div>
+      }
+    </form>
+  } @else {
+    <streamhog-loading/>
+  }
+
+  <div modal-actions class="form-actions">
+    <button type="button" class="btn btn-link" (click)="cancel()">Cancel</button>
+    <button type="submit" form="edit-metadata-form" class="btn btn-primary"
+            [disabled]="!metadata() || !valid() || submitting()">
+      @if (submitting()) {
+        <streamhog-loading inline class="button-loading"/>
+      }
+      Save
+    </button>
+  </div>
+</streamhog-modal>

@@ -62,7 +62,8 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
     override fun findTvSeasonDetails(
         externalIds: ExternalIds,
         seasonNumber: Int,
-    ): ExternalSeason? = externalIds[ExternalIdType.IMDB]?.let { imdbId ->
+        episodeOrder: EpisodeOrder,
+    ): ExternalSeason? = imdbIdForAiredOrder(externalIds, episodeOrder)?.let { imdbId ->
         omdbApi.findTvSeasonDetails(imdbId, seasonNumber)?.let {
             ExternalSeason(
                 title = it.title,
@@ -78,7 +79,8 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
         externalIds: ExternalIds,
         seasonNumber: Int,
         episodeNumber: Int,
-    ): ExternalEpisode? = externalIds[ExternalIdType.IMDB]?.let { imdbId ->
+        episodeOrder: EpisodeOrder,
+    ): ExternalEpisode? = imdbIdForAiredOrder(externalIds, episodeOrder)?.let { imdbId ->
         omdbApi.findTvEpisodeDetails(imdbId, seasonNumber, episodeNumber)?.let {
             ExternalEpisode(
                 title = it.title,
@@ -100,13 +102,15 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
         externalIds: ExternalIds,
         seasonNumber: Int?,
         episodeNumber: Int?,
+        episodeOrder: EpisodeOrder,
     ): List<ExternalImageCandidate> {
         val imdbId = externalIds[ExternalIdType.IMDB] ?: return emptyList()
         val poster = when (target) {
             in listOf(ImageTarget.MOVIE, ImageTarget.TV_SHOW) if type == ImageType.POSTER ->
                 omdbApi.findByImdbId(imdbId)?.poster
 
-            ImageTarget.EPISODE if type == ImageType.THUMBNAIL && seasonNumber != null && episodeNumber != null ->
+            ImageTarget.EPISODE if type == ImageType.THUMBNAIL && seasonNumber != null && episodeNumber != null &&
+                episodeOrder == EpisodeOrder.AIRED ->
                 omdbApi.findTvEpisodeDetails(imdbId, seasonNumber, episodeNumber)?.poster
 
             else -> null
@@ -156,6 +160,10 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
         year.contains("–") -> TvShowStatus.ENDED
         else -> null
     }
+
+    // omdb only knows the aired order
+    private fun imdbIdForAiredOrder(externalIds: ExternalIds, episodeOrder: EpisodeOrder): String? =
+        externalIds[ExternalIdType.IMDB]?.takeIf { episodeOrder == EpisodeOrder.AIRED }
 
     private fun parsePeople(response: OmdbItemResponse): List<ExternalPerson> {
         val actors = response.actors.ifNotNA()?.split(", ")?.map {

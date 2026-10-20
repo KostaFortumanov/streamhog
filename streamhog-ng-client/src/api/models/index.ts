@@ -45,6 +45,18 @@ export interface LibraryOrderRequest {
     ids: Array<number>;
 }
 
+export interface ItemMetadataRequest {
+    title: string;
+    sortTitle?: string;
+    originalTitle?: string;
+    overview?: string;
+    parentalRating?: string;
+    releaseDate?: string;
+    status?: 'CONTINUING' | 'ENDED' | 'CANCELED' | 'UPCOMING';
+    lockedFields: Array<'TITLE' | 'SORT_TITLE' | 'ORIGINAL_TITLE' | 'OVERVIEW' | 'PARENTAL_RATING' | 'RELEASE_DATE' | 'STATUS'>;
+    episodeOrder?: 'AIRED' | 'ABSOLUTE' | 'DVD' | 'DIGITAL' | 'STORY_ARC' | 'PRODUCTION' | 'TV';
+}
+
 export interface ImageUrlRequest {
     url: string;
 }
@@ -302,60 +314,6 @@ export interface TranscodeStatusResponse {
     errors: Array<string>;
 }
 
-export interface Image {
-    id: number;
-    path: string;
-    type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO';
-    width: number;
-    height: number;
-}
-
-export interface Library {
-    id: number;
-    title: string;
-    slug: string;
-    type: 'MOVIES' | 'TV_SHOWS';
-    sort: number;
-    paths: Array<string>;
-    image?: Image;
-    dateLastRefreshed?: string;
-    customImage: boolean;
-    dateCreated: string;
-}
-
-export interface MediaItem {
-    id: number;
-    path: string;
-    container: string;
-    durationMillis: number;
-    sizeBytes: number;
-    totalBitrate: number;
-    type: 'MOVIE' | 'EPISODE';
-    mediaType: 'VIDEO';
-    library: Library;
-    dateCreated: string;
-    dateLastModified: string;
-    dateAdded: string;
-}
-
-export interface Movie {
-    id: number;
-    title: string;
-    sortTitle: string;
-    originalTitle?: string;
-    overview?: string;
-    parentalRating?: string;
-    releaseDate?: string;
-    runtime?: string;
-    language?: string;
-    mediaItem: MediaItem;
-    externalIds: Record<string, string>;
-    poster?: Image;
-    backdrop?: Image;
-    thumbnail?: Image;
-    logo?: Image;
-}
-
 export interface SetupStatusResponse {
     status: 'ADMIN_REQUIRED' | 'IN_PROGRESS' | 'COMPLETE';
 }
@@ -369,123 +327,6 @@ export interface ClientSettingsResponse {
     subtitleBackgroundColor: string;
     subtitleBackgroundOpacity: number;
     subtitleEdgeStyle: 'NONE' | 'SHADOW' | 'OUTLINE';
-}
-
-export interface ExternalImage {
-    url: string;
-    type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO';
-}
-
-export interface ExternalRating {
-    rating: string;
-    ratingType: 'IMDB' | 'ROTTEN_TOMATOES' | 'META_CRITIC' | 'COMMUNITY';
-}
-
-export interface ExternalSeason {
-    title: string;
-    overview?: string;
-    releaseDate?: string;
-    ratings: Array<ExternalRating>;
-    image?: ExternalImage;
-}
-
-export interface ExternalEpisode {
-    title: string;
-    overview?: string;
-    releaseDate?: string;
-    externalIds: Record<string, string>;
-    ratings: Array<ExternalRating>;
-    image?: ExternalImage;
-    people: Array<ExternalPerson>;
-}
-
-export interface ExternalPerson {
-    name: string;
-    role: string;
-    externalImage?: ExternalImage;
-    character?: string;
-    externalIds: Record<string, string>;
-    episodePersonType: 'MAIN_CAST' | 'GUEST_STAR';
-    order: number;
-}
-
-export interface ExternalTvShow {
-    title: string;
-    originalTitle?: string;
-    parentalRating?: string;
-    releaseDate?: string;
-    runtime?: string;
-    status?: 'CONTINUING' | 'ENDED' | 'CANCELED' | 'UPCOMING';
-    genres: Array<string>;
-    people: Array<ExternalPerson>;
-    overview: string;
-    language: string;
-    ratings: Array<ExternalRating>;
-    images: Array<ExternalImage>;
-    keywords: Array<string>;
-    externalIds: Record<string, string>;
-}
-
-export interface ExternalMovie {
-    title: string;
-    originalTitle?: string;
-    parentalRating?: string;
-    releaseDate?: string;
-    runtime?: string;
-    genres: Array<string>;
-    people: Array<ExternalPerson>;
-    overview: string;
-    language: string;
-    ratings: Array<ExternalRating>;
-    images: Array<ExternalImage>;
-    keywords: Array<string>;
-    externalIds: Record<string, string>;
-}
-
-export interface MediaChapter {
-    title: string;
-    startMillis: number;
-}
-
-export interface MediaInfo {
-    container: string;
-    durationMillis: number;
-    sizeBytes: number;
-    totalBitrate: number;
-    streams: Array<MediaStream>;
-    chapters: Array<MediaChapter>;
-}
-
-export interface MediaStream {
-    index: number;
-    codec: string;
-    type: 'VIDEO' | 'AUDIO' | 'SUBTITLE';
-    profile?: string;
-    level?: number;
-    codecTag?: string;
-    width?: number;
-    height?: number;
-    aspectRatio?: string;
-    anamorphic: boolean;
-    interlaced: boolean;
-    averageFrameRate?: number;
-    realFrameRate?: number;
-    bitrate?: number;
-    bitDepth?: number;
-    videoRange?: 'SDR' | 'HDR';
-    videoRangeType?: 'SDR' | 'HDR10' | 'HLG';
-    colorSpace?: string;
-    colorTransfer?: string;
-    colorPrimaries?: string;
-    pixelFormat?: string;
-    sampleRate?: string;
-    channels?: number;
-    channelLayout?: string;
-    default: boolean;
-    forced: boolean;
-    hearingImpaired: boolean;
-    language?: string;
-    title?: string;
 }
 
 export interface LibraryItemResponse {
@@ -644,6 +485,20 @@ export interface AuthenticationResponse {
     id: number;
     username: string;
     role: 'ADMIN' | 'USER';
+}
+
+export interface ItemMetadataResponse {
+    fields: Array<'TITLE' | 'SORT_TITLE' | 'ORIGINAL_TITLE' | 'OVERVIEW' | 'PARENTAL_RATING' | 'RELEASE_DATE' | 'STATUS'>;
+    title: string;
+    sortTitle?: string;
+    originalTitle?: string;
+    overview?: string;
+    parentalRating?: string;
+    releaseDate?: string;
+    status?: 'CONTINUING' | 'ENDED' | 'CANCELED' | 'UPCOMING';
+    lockedFields: Array<'TITLE' | 'SORT_TITLE' | 'ORIGINAL_TITLE' | 'OVERVIEW' | 'PARENTAL_RATING' | 'RELEASE_DATE' | 'STATUS'>;
+    episodeOrder?: 'AIRED' | 'ABSOLUTE' | 'DVD' | 'DIGITAL' | 'STORY_ARC' | 'PRODUCTION' | 'TV';
+    episodeOrders: Array<'AIRED' | 'ABSOLUTE' | 'DVD' | 'DIGITAL' | 'STORY_ARC' | 'PRODUCTION' | 'TV'>;
 }
 
 export interface ImageCandidateResponse {

@@ -1,6 +1,7 @@
 package me.fortumanov.streamhog.library.domain
 
 import jakarta.persistence.*
+import me.fortumanov.streamhog.library.converter.MetadataFieldsConverter
 import me.fortumanov.streamhog.library.converter.ExternalIdsConverter
 import me.fortumanov.streamhog.library.domain.external.ExternalIds
 import java.time.LocalDate
@@ -40,4 +41,9 @@ data class Episode(
     @OneToOne
     @JoinColumn(name = "image_id")
     val image: Image? = null,
+
+    @Lob
+    @Column(name = "locked_fields")
+    @Convert(converter = MetadataFieldsConverter::class)
+    val lockedFields: Set<MetadataField> = emptySet(),
 )

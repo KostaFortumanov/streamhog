@@ -44,6 +44,7 @@ class TvShowScanService(
                 releaseDate = externalTvShow?.releaseDate,
                 runtime = externalTvShow?.runtime,
                 status = externalTvShow?.status,
+                episodeOrders = externalTvShow?.episodeOrders ?: emptyList(),
                 language = externalTvShow?.language,
                 path = tvShowPath.absolutePathString(),
                 externalIds = externalTvShow?.externalIds ?: emptyMap()
@@ -74,6 +75,10 @@ class TvShowScanService(
     fun tvShowExists(tvShowPath: Path): Boolean = tvShowService.findTvShowByPath(tvShowPath) != null
 
     fun refreshTvShowStatus(tvShow: TvShow) {
+        if (MetadataField.STATUS in tvShow.lockedFields) {
+            return
+        }
+
         runCatching {
             metadataProviders.ordered().firstNotNullOfOrNull { provider ->
                 provider.identifyTvShow(tvShow.title, tvShow.releaseDate?.year?.toString(), tvShow.externalIds)
@@ -100,7 +105,7 @@ class TvShowScanService(
         val mediaItem = mediaItemService.scanAndSaveMediaItem(episodePath, subtitlePaths, library)
         return if (mediaItem != null) {
             val externalEpisode = metadataProviders.ordered().firstNotNullOfOrNull { provider ->
-                provider.findTvEpisodeDetails(tvShow.externalIds, season.number, episodeNumber)
+                provider.findTvEpisodeDetails(tvShow.externalIds, season.number, episodeNumber, tvShow.episodeOrder)
             }
             tvShowService.saveEpisode(
                 Episode(
@@ -132,7 +137,7 @@ class TvShowScanService(
 
     private fun scanSeason(tvShow: TvShow, seasonNumber: Int): Season {
         val externalSeason = metadataProviders.ordered().firstNotNullOfOrNull { provider ->
-            provider.findTvSeasonDetails(tvShow.externalIds, seasonNumber)
+            provider.findTvSeasonDetails(tvShow.externalIds, seasonNumber, tvShow.episodeOrder)
         }
         return tvShowService.saveSeason(
             Season(

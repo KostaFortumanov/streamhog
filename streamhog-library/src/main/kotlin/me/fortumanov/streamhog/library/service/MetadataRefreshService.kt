@@ -39,18 +39,56 @@ class MetadataRefreshService(
         } ?: return
 
         val updated = if (options.replaceMetadata) {
+            val locked = tvShow.lockedFields
+            val title = lockedOr(
+                lockedFields = locked,
+                field = MetadataField.TITLE,
+                current = tvShow.title,
+                external = external.title,
+            )
             tvShowService.saveTvShow(
                 tvShow.copy(
-                    title = external.title,
-                    sortTitle = nameParser.cleanSortName(external.title),
-                    originalTitle = external.originalTitle,
-                    overview = external.overview,
-                    parentalRating = external.parentalRating,
-                    releaseDate = external.releaseDate,
+                    title = title,
+                    sortTitle = lockedOr(
+                        lockedFields = locked,
+                        field = MetadataField.SORT_TITLE,
+                        current = tvShow.sortTitle,
+                        external = nameParser.cleanSortName(title),
+                    ),
+                    originalTitle = lockedOr(
+                        lockedFields = locked,
+                        field = MetadataField.ORIGINAL_TITLE,
+                        current = tvShow.originalTitle,
+                        external = external.originalTitle,
+                    ),
+                    overview = lockedOr(
+                        lockedFields = locked,
+                        field = MetadataField.OVERVIEW,
+                        current = tvShow.overview,
+                        external = external.overview,
+                    ),
+                    parentalRating = lockedOr(
+                        lockedFields = locked,
+                        field = MetadataField.PARENTAL_RATING,
+                        current = tvShow.parentalRating,
+                        external = external.parentalRating,
+                    ),
+                    releaseDate = lockedOr(
+                        lockedFields = locked,
+                        field = MetadataField.RELEASE_DATE,
+                        current = tvShow.releaseDate,
+                        external = external.releaseDate,
+                    ),
                     runtime = external.runtime,
-                    status = external.status,
+                    status = lockedOr(
+                        lockedFields = locked,
+                        field = MetadataField.STATUS,
+                        current = tvShow.status,
+                        external = external.status,
+                    ),
                     language = external.language,
                     externalIds = tvShow.externalIds + external.externalIds,
+                    episodeOrders = external.episodeOrders,
                 )
             ).also {
                 tvShowMetadataService.replaceTvShowRelatedItems(
@@ -61,6 +99,8 @@ class MetadataRefreshService(
                     externalRatings = external.ratings,
                 )
             }
+        } else if (tvShow.episodeOrders != external.episodeOrders) {
+            tvShowService.saveTvShow(tvShow.copy(episodeOrders = external.episodeOrders))
         } else {
             tvShow
         }
@@ -77,15 +117,30 @@ class MetadataRefreshService(
         }
 
         val external = metadataProviders.ordered().firstNotNullOfOrNull {
-            it.findTvSeasonDetails(season.tvShow.externalIds, season.number)
+            it.findTvSeasonDetails(season.tvShow.externalIds, season.number, season.tvShow.episodeOrder)
         } ?: return
 
         val updated = if (options.replaceMetadata) {
             tvShowService.saveSeason(
                 season.copy(
-                    title = external.title,
-                    overview = external.overview,
-                    releaseDate = external.releaseDate,
+                    title = lockedOr(
+                        lockedFields = season.lockedFields,
+                        field = MetadataField.TITLE,
+                        current = season.title,
+                        external = external.title,
+                    ),
+                    overview = lockedOr(
+                        lockedFields = season.lockedFields,
+                        field = MetadataField.OVERVIEW,
+                        current = season.overview,
+                        external = external.overview,
+                    ),
+                    releaseDate = lockedOr(
+                        lockedFields = season.lockedFields,
+                        field = MetadataField.RELEASE_DATE,
+                        current = season.releaseDate,
+                        external = external.releaseDate,
+                    ),
                 )
             )
         } else {
@@ -104,15 +159,35 @@ class MetadataRefreshService(
         }
 
         val external = metadataProviders.ordered().firstNotNullOfOrNull {
-            it.findTvEpisodeDetails(episode.season.tvShow.externalIds, episode.season.number, episode.number)
+            it.findTvEpisodeDetails(
+                episode.season.tvShow.externalIds,
+                episode.season.number,
+                episode.number,
+                episode.season.tvShow.episodeOrder,
+            )
         } ?: return
 
         val updated = if (options.replaceMetadata) {
             tvShowService.saveEpisode(
                 episode.copy(
-                    title = external.title,
-                    overview = external.overview,
-                    releaseDate = external.releaseDate,
+                    title = lockedOr(
+                        lockedFields = episode.lockedFields,
+                        field = MetadataField.TITLE,
+                        current = episode.title,
+                        external = external.title,
+                    ),
+                    overview = lockedOr(
+                        lockedFields = episode.lockedFields,
+                        field = MetadataField.OVERVIEW,
+                        current = episode.overview,
+                        external = external.overview,
+                    ),
+                    releaseDate = lockedOr(
+                        lockedFields = episode.lockedFields,
+                        field = MetadataField.RELEASE_DATE,
+                        current = episode.releaseDate,
+                        external = external.releaseDate,
+                    ),
                     externalIds = episode.externalIds + external.externalIds,
                 )
             ).also {
@@ -149,14 +224,46 @@ class MetadataRefreshService(
         } ?: return
 
         val updated = if (options.replaceMetadata) {
+            val locked = movie.lockedFields
+            val title = lockedOr(
+                lockedFields = locked,
+                field = MetadataField.TITLE,
+                current = movie.title,
+                external = external.title,
+            )
             movieService.saveMovie(
                 movie.copy(
-                    title = external.title,
-                    sortTitle = nameParser.cleanSortName(external.title),
-                    originalTitle = external.originalTitle,
-                    overview = external.overview,
-                    parentalRating = external.parentalRating,
-                    releaseDate = external.releaseDate,
+                    title = title,
+                    sortTitle = lockedOr(
+                        lockedFields = locked,
+                        field = MetadataField.SORT_TITLE,
+                        current = movie.sortTitle,
+                        external = nameParser.cleanSortName(title),
+                    ),
+                    originalTitle = lockedOr(
+                        lockedFields = locked,
+                        field = MetadataField.ORIGINAL_TITLE,
+                        current = movie.originalTitle,
+                        external = external.originalTitle,
+                    ),
+                    overview = lockedOr(
+                        lockedFields = locked,
+                        field = MetadataField.OVERVIEW,
+                        current = movie.overview,
+                        external = external.overview,
+                    ),
+                    parentalRating = lockedOr(
+                        lockedFields = locked,
+                        field = MetadataField.PARENTAL_RATING,
+                        current = movie.parentalRating,
+                        external = external.parentalRating,
+                    ),
+                    releaseDate = lockedOr(
+                        lockedFields = locked,
+                        field = MetadataField.RELEASE_DATE,
+                        current = movie.releaseDate,
+                        external = external.releaseDate,
+                    ),
                     runtime = external.runtime,
                     language = external.language,
                     externalIds = movie.externalIds + external.externalIds,
@@ -178,6 +285,9 @@ class MetadataRefreshService(
             eventPublisher.publishEvent(MovieSavedEvent(updated, it))
         }
     }
+
+    private fun <T> lockedOr(lockedFields: Set<MetadataField>, field: MetadataField, current: T, external: T): T =
+        if (field in lockedFields) current else external
 
     private fun selectImages(
         images: List<ExternalImage>,

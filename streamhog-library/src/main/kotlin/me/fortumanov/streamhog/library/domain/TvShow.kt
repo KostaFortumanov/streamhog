@@ -1,6 +1,8 @@
 package me.fortumanov.streamhog.library.domain
 
 import jakarta.persistence.*
+import me.fortumanov.streamhog.library.converter.EpisodeOrdersConverter
+import me.fortumanov.streamhog.library.converter.MetadataFieldsConverter
 import me.fortumanov.streamhog.library.converter.ExternalIdsConverter
 import me.fortumanov.streamhog.library.domain.external.ExternalIds
 import java.time.LocalDate
@@ -63,4 +65,18 @@ data class TvShow(
     @OneToOne
     @JoinColumn(name = "logo_image_id")
     val logo: Image? = null,
+
+    @Lob
+    @Column(name = "locked_fields")
+    @Convert(converter = MetadataFieldsConverter::class)
+    val lockedFields: Set<MetadataField> = emptySet(),
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "episode_order")
+    val episodeOrder: EpisodeOrder = EpisodeOrder.AIRED,
+
+    @Lob
+    @Column(name = "episode_orders")
+    @Convert(converter = EpisodeOrdersConverter::class)
+    val episodeOrders: List<EpisodeOrder> = emptyList(),
 )

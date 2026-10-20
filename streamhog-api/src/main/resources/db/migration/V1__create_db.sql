@@ -99,7 +99,8 @@ create table movies
     backdrop_image_id  bigint references images (id),
     thumbnail_image_id bigint references images (id),
     logo_image_id      bigint references images (id),
-    external_ids       clob   not null default '{}'
+    external_ids       clob   not null default '{}',
+    locked_fields      clob   not null default '[]'
 );
 
 create table tv_shows
@@ -119,18 +120,22 @@ create table tv_shows
     backdrop_image_id  bigint references images (id),
     thumbnail_image_id bigint references images (id),
     logo_image_id      bigint references images (id),
-    external_ids       clob not null default '{}'
+    external_ids       clob not null default '{}',
+    locked_fields      clob not null default '[]',
+    episode_order      text not null default 'AIRED',
+    episode_orders     clob not null default '[]'
 );
 
 create table seasons
 (
-    id           bigint auto_increment primary key,
-    title        text    not null,
-    number       integer not null,
-    overview     text,
-    release_date date,
-    image_id     bigint references images (id),
-    tv_show_id   bigint  not null references tv_shows (id) on delete cascade
+    id            bigint auto_increment primary key,
+    title         text    not null,
+    number        integer not null,
+    overview      text,
+    release_date  date,
+    image_id      bigint references images (id),
+    tv_show_id    bigint  not null references tv_shows (id) on delete cascade,
+    locked_fields clob    not null default '[]'
 );
 
 create table episodes
@@ -143,7 +148,8 @@ create table episodes
     media_item_id bigint references media_items (id) on delete cascade,
     image_id      bigint references images (id),
     season_id     bigint references seasons (id) on delete cascade,
-    external_ids  clob    not null default '{}'
+    external_ids  clob    not null default '{}',
+    locked_fields clob    not null default '[]'
 );
 
 create table genres

@@ -16,6 +16,7 @@ class TmdbMetadataProvider(
     private val tmdbApi: TmdbApi,
     private val omdbMetadataProvider: OmdbMetadataProvider,
     private val metadataConfiguration: MetadataConfiguration,
+    private val episodeGroupResolver: TmdbEpisodeGroupResolver,
 ) : VideoMetadataProvider {
 
     override val name = ConfigKeys.Metadata.TMDB
@@ -84,6 +85,7 @@ class TmdbMetadataProvider(
                 images = parseImages(tvShowDetails.images),
                 keywords = tvShowDetails.keywords.results.map { it.name },
                 externalIds = parsedExternalIds,
+                episodeOrders = episodeGroupResolver.episodeOrders(tvShowDetails.episodeGroups.results),
             )
         } else {
             logger.warn(
@@ -99,7 +101,20 @@ class TmdbMetadataProvider(
     override fun findTvSeasonDetails(
         externalIds: ExternalIds,
         seasonNumber: Int,
+        episodeOrder: EpisodeOrder,
     ): ExternalSeason? = externalIds[ExternalIdType.TMDB]?.let { tmdbId ->
+        if (episodeOrder != EpisodeOrder.AIRED) {
+            return@let episodeGroupResolver.resolveSeason(tmdbId, episodeOrder, seasonNumber)?.let {
+                ExternalSeason(
+                    title = it.name,
+                    overview = null,
+                    releaseDate = it.episodes.minByOrNull { episode -> episode.order }?.airDate,
+                    ratings = emptyList(),
+                    image = null,
+                )
+            }
+        }
+
         tmdbApi.findTvShowSeasonDetails(tmdbId, seasonNumber)?.let {
             ExternalSeason(
                 title = it.name,
@@ -115,8 +130,10 @@ class TmdbMetadataProvider(
         externalIds: ExternalIds,
         seasonNumber: Int,
         episodeNumber: Int,
+        episodeOrder: EpisodeOrder,
     ): ExternalEpisode? = externalIds[ExternalIdType.TMDB]?.let { tmdbId ->
-        tmdbApi.findTvEpisodeDetails(tmdbId, seasonNumber, episodeNumber)?.let {
+        val aired = airedEpisode(tmdbId, seasonNumber, episodeNumber, episodeOrder) ?: return@let null
+        tmdbApi.findTvEpisodeDetails(tmdbId, aired.first, aired.second)?.let {
             val images = parseImages(it.images)
             val parsedExternalIds = parseExternalIds(it)
             ExternalEpisode(
@@ -154,14 +171,20 @@ class TmdbMetadataProvider(
         externalIds: ExternalIds,
         seasonNumber: Int?,
         episodeNumber: Int?,
+        episodeOrder: EpisodeOrder,
     ): List<ExternalImageCandidate> {
         val tmdbId = externalIds[ExternalIdType.TMDB] ?: return emptyList()
         val images = when (target) {
             ImageTarget.MOVIE -> tmdbApi.findMovieImages(tmdbId)
             ImageTarget.TV_SHOW -> tmdbApi.findTvShowImages(tmdbId)
-            ImageTarget.SEASON -> seasonNumber?.let { tmdbApi.findTvSeasonImages(tmdbId, it) }
+            ImageTarget.SEASON -> seasonNumber?.takeIf { episodeOrder == EpisodeOrder.AIRED }?.let {
+                tmdbApi.findTvSeasonImages(tmdbId, it)
+            }
+
             ImageTarget.EPISODE -> if (seasonNumber != null && episodeNumber != null) {
-                tmdbApi.findTvEpisodeImages(tmdbId, seasonNumber, episodeNumber)
+                airedEpisode(tmdbId, seasonNumber, episodeNumber, episodeOrder)?.let {
+                    tmdbApi.findTvEpisodeImages(tmdbId, it.first, it.second)
+                }
             } else {
                 null
             }
@@ -243,6 +266,19 @@ class TmdbMetadataProvider(
             logo?.let { ExternalImage(url = it.url, type = ImageType.LOGO) },
             still?.let { ExternalImage(url = it.url, type = ImageType.THUMBNAIL) },
         )
+    }
+
+    private fun airedEpisode(
+        tmdbId: String,
+        seasonNumber: Int,
+        episodeNumber: Int,
+        episodeOrder: EpisodeOrder,
+    ): Pair<Int, Int>? = if (episodeOrder == EpisodeOrder.AIRED) {
+        seasonNumber to episodeNumber
+    } else {
+        episodeGroupResolver.resolveEpisode(tmdbId, episodeOrder, seasonNumber, episodeNumber)?.let {
+            it.seasonNumber to it.episodeNumber
+        }
     }
 
     private fun tvShowStatus(status: String?): TvShowStatus? = when (status) {
