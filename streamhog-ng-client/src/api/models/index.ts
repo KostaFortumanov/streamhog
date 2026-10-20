@@ -1,4 +1,4 @@
-/* @ts-nocheck */
+// @ts-nocheck
 /* eslint-disable */
 /* @noformat */
 /* @formatter:off */
@@ -14,7 +14,7 @@ export interface ErrorMessageResponse {
 
 export interface SettingUpdateRequest {
     key: string;
-    value?: string;
+    value?: string | null;
 }
 
 export interface SettingOptionResponse {
@@ -26,13 +26,13 @@ export interface SettingResponse {
     key: string;
     type: 'TEXT' | 'PASSWORD' | 'INTEGER' | 'LONG' | 'DOUBLE' | 'BOOLEAN' | 'ENUM' | 'LIST' | 'COLOR' | 'ORDER';
     label: string;
-    description?: string;
+    description?: string | null;
     value: string;
     defaultValue: string;
     options: Array<SettingOptionResponse>;
     isDefault: boolean;
-    min?: number;
-    max?: number;
+    min?: number | null;
+    max?: number | null;
 }
 
 export interface SettingsGroupResponse {
@@ -47,11 +47,11 @@ export interface LibraryOrderRequest {
 
 export interface ItemMetadataRequest {
     title: string;
-    sortTitle?: string;
-    originalTitle?: string;
-    overview?: string;
-    parentalRating?: string;
-    releaseDate?: string;
+    sortTitle?: string | null;
+    originalTitle?: string | null;
+    overview?: string | null;
+    parentalRating?: string | null;
+    releaseDate?: string | null;
     status?: 'CONTINUING' | 'ENDED' | 'CANCELED' | 'UPCOMING';
     lockedFields: Array<'TITLE' | 'SORT_TITLE' | 'ORIGINAL_TITLE' | 'OVERVIEW' | 'PARENTAL_RATING' | 'RELEASE_DATE' | 'STATUS'>;
     episodeOrder?: 'AIRED' | 'ABSOLUTE' | 'DVD' | 'DIGITAL' | 'STORY_ARC' | 'PRODUCTION' | 'TV';
@@ -63,7 +63,7 @@ export interface ImageUrlRequest {
 
 export interface UpdateUserRequest {
     role: 'ADMIN' | 'USER';
-    password?: string;
+    password?: string | null;
 }
 
 export interface UserResponse {
@@ -76,8 +76,8 @@ export interface UserResponse {
 export interface ScheduledTaskUpdateRequest {
     enabled: boolean;
     occurrence: 'INTERVAL' | 'DAILY' | 'WEEKLY';
-    intervalMinutes?: number;
-    timeOfDay?: string;
+    intervalMinutes?: number | null;
+    timeOfDay?: string | null;
     dayOfWeek?: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
 }
 
@@ -87,17 +87,17 @@ export interface ScheduledTaskResponse {
     description: string;
     enabled: boolean;
     occurrence: 'INTERVAL' | 'DAILY' | 'WEEKLY';
-    intervalMinutes?: number;
-    timeOfDay?: string;
+    intervalMinutes?: number | null;
+    timeOfDay?: string | null;
     dayOfWeek?: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
     running: boolean;
-    progressCurrent?: number;
-    progressTotal?: number;
-    lastStarted?: string;
-    lastFinished?: string;
+    progressCurrent?: number | null;
+    progressTotal?: number | null;
+    lastStarted?: string | null;
+    lastFinished?: string | null;
     lastResult?: 'SUCCESS' | 'FAILED';
-    lastError?: string;
-    nextRun?: string;
+    lastError?: string | null;
+    nextRun?: string | null;
 }
 
 export interface LibraryRequest {
@@ -112,8 +112,8 @@ export interface LibrarySettingsResponse {
     slug: string;
     type: 'MOVIES' | 'TV_SHOWS';
     paths: Array<string>;
-    imageUrl?: string;
-    dateLastRefreshed?: string;
+    imageUrl?: string | null;
+    dateLastRefreshed?: string | null;
 }
 
 export interface WatchedRequest {
@@ -127,15 +127,15 @@ export interface ChangePasswordRequest {
 
 export interface WatchProgressRequest {
     playbackPositionMillis: number;
-    audioId?: number;
-    subtitleId?: number;
+    audioId?: number | null;
+    subtitleId?: number | null;
 }
 
 export interface ClientCapabilities {
     containers: Array<string>;
     videoCodecs: Array<CodecCapability>;
     audioCodecs: Array<CodecCapability>;
-    maxBitrate?: number;
+    maxBitrate?: number | null;
     hls: boolean;
 }
 
@@ -146,51 +146,51 @@ export interface CodecCapability {
 
 export interface PlaybackRequest {
     capabilities: ClientCapabilities;
-    audioStreamId?: number;
-    subtitleStreamId?: number;
+    audioStreamId?: number | null;
+    subtitleStreamId?: number | null;
     startPositionMillis: number;
 }
 
 export interface PlaybackAudioInfo {
     action: 'COPY' | 'TRANSCODE';
     codec: string;
-    profile?: string;
-    channels?: number;
-    encoder?: string;
-    outputChannels?: number;
-    bitrate?: string;
+    profile?: string | null;
+    channels?: number | null;
+    encoder?: string | null;
+    outputChannels?: number | null;
+    bitrate?: string | null;
 }
 
 export interface PlaybackResponse {
     method: 'DIRECT' | 'TRANSCODE';
     url: string;
-    sessionId?: string;
+    sessionId?: string | null;
     videoAction: 'COPY' | 'TRANSCODE';
     audioAction: 'COPY' | 'TRANSCODE';
-    audioStreamId?: number;
-    burnInSubtitleStreamId?: number;
+    audioStreamId?: number | null;
+    burnInSubtitleStreamId?: number | null;
     reasons: Array<'CONTAINER_NOT_SUPPORTED' | 'VIDEO_CODEC_NOT_SUPPORTED' | 'AUDIO_CODEC_NOT_SUPPORTED' | 'BITRATE_TOO_HIGH' | 'AUDIO_TRACK_NOT_DEFAULT' | 'SUBTITLE_BURN_IN'>;
     container: string;
     bitrate: number;
     video: PlaybackVideoInfo;
-    audio?: PlaybackAudioInfo;
+    audio?: PlaybackAudioInfo | null;
 }
 
 export interface PlaybackVideoInfo {
     action: 'COPY' | 'TRANSCODE';
     codec: string;
-    profile?: string;
-    width?: number;
-    height?: number;
-    bitDepth?: number;
+    profile?: string | null;
+    width?: number | null;
+    height?: number | null;
+    bitDepth?: number | null;
     hdr: boolean;
-    encoder?: string;
-    outputWidth?: number;
-    outputHeight?: number;
+    encoder?: string | null;
+    outputWidth?: number | null;
+    outputHeight?: number | null;
     hardwareAcceleration: 'NONE' | 'VAAPI';
     hardwareDecode: boolean;
     toneMapping: 'NONE' | 'VAAPI' | 'LIBPLACEBO';
-    burnInSubtitle?: string;
+    burnInSubtitle?: string | null;
 }
 
 export interface SetupAdminRequest {
@@ -219,8 +219,8 @@ export interface CreateUserRequest {
 }
 
 export interface MetadataValidationRequest {
-    tmdbReadAccessToken?: string;
-    omdbApiKey?: string;
+    tmdbReadAccessToken?: string | null;
+    omdbApiKey?: string | null;
 }
 
 export interface MetadataValidationResponse {
@@ -231,7 +231,7 @@ export interface MetadataValidationResponse {
 export interface SubtitleDownloadRequest {
     source: string;
     fileId: string;
-    language?: string;
+    language?: string | null;
     forced: boolean;
     hearingImpaired: boolean;
 }
@@ -243,8 +243,8 @@ export interface ChapterResponse {
 
 export interface StreamResponse {
     id: number;
-    title?: string;
-    language?: string;
+    title?: string | null;
+    language?: string | null;
     default: boolean;
     forced: boolean;
     hearingImpaired: boolean;
@@ -258,22 +258,22 @@ export interface VideoMediaItemInfoResponse {
     id: number;
     type: 'MOVIE' | 'EPISODE';
     durationMillis: number;
-    title?: string;
-    overview?: string;
-    movieId?: number;
-    tvShowId?: number;
-    tvShowTitle?: string;
-    seasonNumber?: number;
-    episodeNumber?: number;
-    previousMediaItemId?: number;
-    nextMediaItemId?: number;
+    title?: string | null;
+    overview?: string | null;
+    movieId?: number | null;
+    tvShowId?: number | null;
+    tvShowTitle?: string | null;
+    seasonNumber?: number | null;
+    episodeNumber?: number | null;
+    previousMediaItemId?: number | null;
+    nextMediaItemId?: number | null;
     audioStreams: Array<StreamResponse>;
     subtitleStreams: Array<StreamResponse>;
     chapters: Array<ChapterResponse>;
-    backdropUrl?: string;
+    backdropUrl?: string | null;
     playbackPositionMillis: number;
-    audioStreamId?: number;
-    subtitleStreamId?: number;
+    audioStreamId?: number | null;
+    subtitleStreamId?: number | null;
 }
 
 export interface MediaCardItemResponse {
@@ -281,20 +281,20 @@ export interface MediaCardItemResponse {
     type: 'MOVIE' | 'EPISODE';
     title: string;
     subtitle: string;
-    overview?: string;
-    releaseDate?: string;
+    overview?: string | null;
+    releaseDate?: string | null;
     duration: string;
     progressPercentage: number;
     watched: boolean;
-    imageUrl?: string;
-    tvShowId?: number;
+    imageUrl?: string | null;
+    tvShowId?: number | null;
 }
 
 export interface TranscodeProgress {
-    frame?: number;
-    fps?: number;
-    outTimeMillis?: number;
-    speed?: number;
+    frame?: number | null;
+    fps?: number | null;
+    outTimeMillis?: number | null;
+    speed?: number | null;
     finished: boolean;
 }
 
@@ -306,11 +306,11 @@ export interface TranscodeStatusResponse {
     reasons: Array<'CONTAINER_NOT_SUPPORTED' | 'VIDEO_CODEC_NOT_SUPPORTED' | 'AUDIO_CODEC_NOT_SUPPORTED' | 'BITRATE_TOO_HIGH' | 'AUDIO_TRACK_NOT_DEFAULT' | 'SUBTITLE_BURN_IN'>;
     segmentCount: number;
     completedSegments: Array<number>;
-    jobStartSegment?: number;
+    jobStartSegment?: number | null;
     running: boolean;
-    exitCode?: number;
-    positionMillis?: number;
-    progress?: TranscodeProgress;
+    exitCode?: number | null;
+    positionMillis?: number | null;
+    progress?: TranscodeProgress | null;
     errors: Array<string>;
 }
 
@@ -333,12 +333,12 @@ export interface LibraryItemResponse {
     id: number;
     title: string;
     libraryType: 'MOVIES' | 'TV_SHOWS';
-    year?: string;
-    posterUrl?: string;
-    backdropUrl?: string;
-    logoUrl?: string;
-    playMediaItemId?: number;
-    remainingItems?: number;
+    year?: string | null;
+    posterUrl?: string | null;
+    backdropUrl?: string | null;
+    logoUrl?: string | null;
+    playMediaItemId?: number | null;
+    remainingItems?: number | null;
     formattedDuration: string;
     progressPercentage: number;
     watched: boolean;
@@ -349,7 +349,7 @@ export interface PersonCreditResponse {
     id: number;
     title: string;
     libraryType: 'MOVIES' | 'TV_SHOWS';
-    year?: string;
+    year?: string | null;
     role: string;
     count: number;
 }
@@ -357,15 +357,15 @@ export interface PersonCreditResponse {
 export interface PersonDetailsResponse {
     id: number;
     name: string;
-    overview?: string;
-    birthday?: string;
-    deathday?: string;
-    birthplace?: string;
-    imageUrl?: string;
+    overview?: string | null;
+    birthday?: string | null;
+    deathday?: string | null;
+    birthplace?: string | null;
+    imageUrl?: string | null;
     movies: Array<PersonLibraryItemResponse>;
     tvShows: Array<PersonLibraryItemResponse>;
     credits: Array<PersonCreditResponse>;
-    age?: number;
+    age?: number | null;
 }
 
 export interface PersonLibraryItemResponse {
@@ -390,33 +390,33 @@ export interface PersonTvShowEpisodesResponse {
 export interface CastResponse {
     personId: number;
     name: string;
-    character?: string;
-    imageUrl?: string;
+    character?: string | null;
+    imageUrl?: string | null;
 }
 
 export interface MediaItemDetailsResponse {
     mediaItemId: number;
     mediaItemType: 'MOVIE' | 'EPISODE';
     title: string;
-    overview?: string;
+    overview?: string | null;
     duration: string;
-    remaining?: string;
+    remaining?: string | null;
     progressPercentage: number;
     watched: boolean;
-    parentalRating?: string;
-    year?: string;
+    parentalRating?: string | null;
+    year?: string | null;
     genres: Array<string>;
-    backdropUrl?: string;
-    logoUrl?: string;
+    backdropUrl?: string | null;
+    logoUrl?: string | null;
     ratings: Array<RatingResponse>;
     features: Array<string>;
     cast: Array<CastResponse>;
     guestStars: Array<CastResponse>;
-    tvShowId?: number;
-    tvShowTitle?: string;
-    seasonLabel?: string;
-    seasonNumber?: number;
-    episodeNumber?: number;
+    tvShowId?: number | null;
+    tvShowTitle?: string | null;
+    seasonLabel?: string | null;
+    seasonNumber?: number | null;
+    episodeNumber?: number | null;
     nextUp: Array<MediaCardItemResponse>;
 }
 
@@ -424,25 +424,25 @@ export interface SeasonResponse {
     id: number;
     label: string;
     number: number;
-    overview?: string;
-    imageUrl?: string;
+    overview?: string | null;
+    imageUrl?: string | null;
     unwatchedEpisodeCount: number;
 }
 
 export interface TvShowDetailsResponse {
     id: number;
     title: string;
-    overview?: string;
-    year?: string;
-    runtime?: string;
+    overview?: string | null;
+    year?: string | null;
+    runtime?: string | null;
     status?: 'CONTINUING' | 'ENDED' | 'CANCELED' | 'UPCOMING';
-    parentalRating?: string;
+    parentalRating?: string | null;
     genres: Array<string>;
-    backdropUrl?: string;
-    logoUrl?: string;
+    backdropUrl?: string | null;
+    logoUrl?: string | null;
     ratings: Array<RatingResponse>;
-    nextUp?: MediaCardItemResponse;
-    remaining?: string;
+    nextUp?: MediaCardItemResponse | null;
+    remaining?: string | null;
     watched: boolean;
     seasons: Array<SeasonResponse>;
     cast: Array<CastResponse>;
@@ -452,8 +452,8 @@ export interface SeasonDetailsResponse {
     id: number;
     number: number;
     label: string;
-    overview?: string;
-    year?: string;
+    overview?: string | null;
+    year?: string | null;
     episodeCount: number;
     tvShowId: number;
     tvShowTitle: string;
@@ -465,7 +465,7 @@ export interface LibraryResponse {
     title: string;
     slug: string;
     type: 'MOVIES' | 'TV_SHOWS';
-    imageUrl?: string;
+    imageUrl?: string | null;
     customImage: boolean;
 }
 
@@ -473,8 +473,8 @@ export interface LibraryFilterOptionsResponse {
     libraryType: 'MOVIES' | 'TV_SHOWS';
     genres: Array<string>;
     parentalRatings: Array<string>;
-    minYear?: number;
-    maxYear?: number;
+    minYear?: number | null;
+    maxYear?: number | null;
 }
 
 export interface RecentlyAddedSectionResponse {
@@ -485,8 +485,8 @@ export interface RecentlyAddedSectionResponse {
 }
 
 export interface ImageSizeRequest {
-    width?: number;
-    height?: number;
+    width?: number | null;
+    height?: number | null;
 }
 
 export interface AuthenticationResponse {
@@ -498,11 +498,11 @@ export interface AuthenticationResponse {
 export interface ItemMetadataResponse {
     fields: Array<'TITLE' | 'SORT_TITLE' | 'ORIGINAL_TITLE' | 'OVERVIEW' | 'PARENTAL_RATING' | 'RELEASE_DATE' | 'STATUS'>;
     title: string;
-    sortTitle?: string;
-    originalTitle?: string;
-    overview?: string;
-    parentalRating?: string;
-    releaseDate?: string;
+    sortTitle?: string | null;
+    originalTitle?: string | null;
+    overview?: string | null;
+    parentalRating?: string | null;
+    releaseDate?: string | null;
     status?: 'CONTINUING' | 'ENDED' | 'CANCELED' | 'UPCOMING';
     lockedFields: Array<'TITLE' | 'SORT_TITLE' | 'ORIGINAL_TITLE' | 'OVERVIEW' | 'PARENTAL_RATING' | 'RELEASE_DATE' | 'STATUS'>;
     episodeOrder?: 'AIRED' | 'ABSOLUTE' | 'DVD' | 'DIGITAL' | 'STORY_ARC' | 'PRODUCTION' | 'TV';
@@ -512,15 +512,15 @@ export interface ItemMetadataResponse {
 export interface ImageCandidateResponse {
     url: string;
     previewUrl: string;
-    width?: number;
-    height?: number;
-    language?: string;
+    width?: number | null;
+    height?: number | null;
+    language?: string | null;
     source: string;
 }
 
 export interface SubtitleLanguagesResponse {
     languages: Array<SettingOptionResponse>;
-    preferredLanguage?: string;
+    preferredLanguage?: string | null;
 }
 
 export interface ExternalSubtitleResponse {
@@ -532,23 +532,23 @@ export interface ExternalSubtitleResponse {
 export interface SubtitleCandidateResponse {
     fileId: string;
     source: string;
-    language?: string;
-    displayLanguage?: string;
-    release?: string;
+    language?: string | null;
+    displayLanguage?: string | null;
+    release?: string | null;
     hashMatch: boolean;
     hearingImpaired: boolean;
     forced: boolean;
     downloadCount: number;
-    rating?: number;
+    rating?: number | null;
     trusted: boolean;
     aiTranslated: boolean;
     machineTranslated: boolean;
-    uploadDate?: string;
+    uploadDate?: string | null;
 }
 
 export interface DirectoryListingResponse {
-    path?: string;
-    parent?: string;
+    path?: string | null;
+    parent?: string | null;
     directories: Array<DirectoryResponse>;
 }
 

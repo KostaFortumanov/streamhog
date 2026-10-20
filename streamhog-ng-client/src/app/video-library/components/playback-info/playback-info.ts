@@ -46,7 +46,7 @@ export class PlaybackInfo {
     });
     transcodedAhead = computed(() => {
         const positionMillis = this.status()?.positionMillis;
-        return positionMillis === undefined ? undefined : positionMillis / 1000 - this.currentTime();
+        return positionMillis == null ? undefined : positionMillis / 1000 - this.currentTime();
     });
     state = computed(() => {
         const status = this.status();
@@ -106,19 +106,19 @@ export class PlaybackInfo {
             : `${Math.round(bitsPerSecond / 1000)} kbps`;
     }
 
-    number(value: number | undefined, fractionDigits: number) {
-        return value === undefined ? '-' : value.toFixed(fractionDigits);
+    number(value: number | null | undefined, fractionDigits: number) {
+        return value == null ? '-' : value.toFixed(fractionDigits);
     }
 
-    seconds(value: number | undefined) {
-        return value === undefined ? '-' : `${value.toFixed(1)}s`;
+    seconds(value: number | null | undefined) {
+        return value == null ? '-' : `${value.toFixed(1)}s`;
     }
 
-    private resolution(width?: number, height?: number) {
+    private resolution(width?: number | null, height?: number | null) {
         return width && height ? `${width}×${height}` : undefined;
     }
 
-    private channels(channels?: number) {
+    private channels(channels?: number | null) {
         return channels ? `${channels}ch` : undefined;
     }
 }

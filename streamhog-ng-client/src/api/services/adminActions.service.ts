@@ -1,4 +1,4 @@
-/* @ts-nocheck */
+// @ts-nocheck
 /* eslint-disable */
 /* @noformat */
 /* @formatter:off */
@@ -37,16 +37,18 @@ export class AdminActionsService {
         } else {
             headers = new HttpHeaders(options?.headers);
         }
+        // Advertise the response content type declared in the spec
+        if (!headers.has('Accept')) {
+            headers = headers.set('Accept', 'application/json');
+        }
 
-        const requestOptions: any = {
-            observe: observe as any,
+        return this.httpClient.request('get', url, {
+            observe,
             headers,
             reportProgress: options?.reportProgress,
             withCredentials: options?.withCredentials,
             context: this.createContextWithClientId(options?.context)
-        };
-
-        return this.httpClient.get(url, requestOptions);
+        });
     }
 
     updateMetadata(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, itemMetadataRequest: ItemMetadataRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
@@ -66,15 +68,14 @@ export class AdminActionsService {
             headers = headers.set('Content-Type', 'application/json');
         }
 
-        const requestOptions: any = {
-            observe: observe as any,
+        return this.httpClient.request('put', url, {
+            body: itemMetadataRequest,
+            observe,
             headers,
             reportProgress: options?.reportProgress,
             withCredentials: options?.withCredentials,
             context: this.createContextWithClientId(options?.context)
-        };
-
-        return this.httpClient.put(url, itemMetadataRequest, requestOptions);
+        });
     }
 
     setImage(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', imageUrlRequest: ImageUrlRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
@@ -94,15 +95,14 @@ export class AdminActionsService {
             headers = headers.set('Content-Type', 'application/json');
         }
 
-        const requestOptions: any = {
-            observe: observe as any,
+        return this.httpClient.request('put', url, {
+            body: imageUrlRequest,
+            observe,
             headers,
             reportProgress: options?.reportProgress,
             withCredentials: options?.withCredentials,
             context: this.createContextWithClientId(options?.context)
-        };
-
-        return this.httpClient.put(url, imageUrlRequest, requestOptions);
+        });
     }
 
     removeImage(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
@@ -118,15 +118,13 @@ export class AdminActionsService {
             headers = new HttpHeaders(options?.headers);
         }
 
-        const requestOptions: any = {
-            observe: observe as any,
+        return this.httpClient.request('delete', url, {
+            observe,
             headers,
             reportProgress: options?.reportProgress,
             withCredentials: options?.withCredentials,
             context: this.createContextWithClientId(options?.context)
-        };
-
-        return this.httpClient.delete(url, requestOptions);
+        });
     }
 
     refresh(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, refreshRequest: RefreshRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
@@ -146,15 +144,14 @@ export class AdminActionsService {
             headers = headers.set('Content-Type', 'application/json');
         }
 
-        const requestOptions: any = {
-            observe: observe as any,
+        return this.httpClient.request('post', url, {
+            body: refreshRequest,
+            observe,
             headers,
             reportProgress: options?.reportProgress,
             withCredentials: options?.withCredentials,
             context: this.createContextWithClientId(options?.context)
-        };
-
-        return this.httpClient.post(url, refreshRequest, requestOptions);
+        });
     }
 
     uploadImage(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', file: Blob, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
@@ -177,15 +174,14 @@ export class AdminActionsService {
             formData.append('file', file);
         }
 
-        const requestOptions: any = {
-            observe: observe as any,
+        return this.httpClient.request('post', url, {
+            body: formData,
+            observe,
             headers,
             reportProgress: options?.reportProgress,
             withCredentials: options?.withCredentials,
             context: this.createContextWithClientId(options?.context)
-        };
-
-        return this.httpClient.post(url, formData, requestOptions);
+        });
     }
 
     findImageCandidates(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<ImageCandidateResponse>>;
@@ -205,16 +201,18 @@ export class AdminActionsService {
         } else {
             headers = new HttpHeaders(options?.headers);
         }
+        // Advertise the response content type declared in the spec
+        if (!headers.has('Accept')) {
+            headers = headers.set('Accept', 'application/json');
+        }
 
-        const requestOptions: any = {
-            observe: observe as any,
+        return this.httpClient.request('get', url, {
+            observe,
             headers,
             params,
             reportProgress: options?.reportProgress,
             withCredentials: options?.withCredentials,
             context: this.createContextWithClientId(options?.context)
-        };
-
-        return this.httpClient.get(url, requestOptions);
+        });
     }
 }

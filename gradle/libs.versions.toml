@@ -1,10 +1,9 @@
 [versions]
-kotlin = "2.3.20"
-spring-boot = "4.0.2"
+kotlin = "2.4.21"
+spring-boot = "4.1.1"
 spring-dependency-management = "1.1.7"
-kotest = "6.1.6"
-springdoc = "3.0.2"
-jackson2 = "2.21.2"
+kotest = "6.2.6"
+springdoc = "3.1.1"
 uap-java = "1.6.1"
 
 [libraries]
@@ -20,7 +19,7 @@ spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-bo
 spring-boot-starter-security-test = { module = "org.springframework.boot:spring-boot-starter-security-test" }
 spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
 jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin" }
-jackson2-module-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin", version.ref = "jackson2" }
+jackson2-module-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect" }
 h2 = { module = "com.h2database:h2" }
 kotest-runner-junit5 = { module = "io.kotest:kotest-runner-junit5", version.ref = "kotest" }

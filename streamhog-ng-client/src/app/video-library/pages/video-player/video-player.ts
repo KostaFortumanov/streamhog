@@ -146,9 +146,9 @@ export class VideoPlayer implements OnInit, OnDestroy {
         const mediaInfo = this.mediaInfo();
         if (mediaInfo !== undefined) {
             if (mediaInfo.type == 'EPISODE') {
-                return `${mediaInfo.tvShowTitle} - S${mediaInfo.seasonNumber?.toString().padStart(2, '0')}E${mediaInfo.episodeNumber?.toString().padStart(2, '0')} - ${mediaInfo.title}`;
+                return `${mediaInfo.tvShowTitle} - S${mediaInfo.seasonNumber?.toString().padStart(2, '0')}E${mediaInfo.episodeNumber?.toString().padStart(2, '0')} - ${mediaInfo.title ?? ''}`;
             } else {
-                return mediaInfo.title;
+                return mediaInfo.title ?? '';
             }
         }
 
@@ -188,8 +188,8 @@ export class VideoPlayer implements OnInit, OnDestroy {
                 this.initialized = false;
                 this.clearSubtitles();
                 this.mediaInfo.set(info);
-                this.selectedAudioId.set(info.audioStreamId);
-                this.selectedSubtitleId.set(info.subtitleStreamId);
+                this.selectedAudioId.set(info.audioStreamId ?? undefined);
+                this.selectedSubtitleId.set(info.subtitleStreamId ?? undefined);
                 this.loadSubtitle(this.selectedSubtitleId());
                 this.startPlayback(this.consumeStartOver() ? 0 : info.playbackPositionMillis / 1000);
             },
@@ -388,7 +388,7 @@ export class VideoPlayer implements OnInit, OnDestroy {
     private attachPlayback(playback: PlaybackResponse) {
         this.detachPlayback();
         this.playback.set(playback);
-        this.selectedAudioId.set(playback.audioStreamId);
+        this.selectedAudioId.set(playback.audioStreamId ?? undefined);
 
         const video = this.videoElement().nativeElement;
         if (playback.method === 'TRANSCODE' && Hls.isSupported()) {

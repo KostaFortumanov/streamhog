@@ -60,7 +60,7 @@
         <dt>Segments</dt>
         <dd>
           {{ status.completedSegments.length }} / {{ status.segmentCount }} ready
-          @if (status.jobStartSegment !== undefined) {
+          @if (status.jobStartSegment != null) {
             <span class="muted">Job started at #{{ status.jobStartSegment }}</span>
           }
         </dd>
