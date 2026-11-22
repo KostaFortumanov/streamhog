@@ -113,6 +113,11 @@ export class VideoPlayer implements OnInit, OnDestroy {
     playback = signal<PlaybackResponse | undefined>(undefined);
     showPlaybackInfo = signal(false);
     subtitleUrls = signal<Record<number, string>>({});
+    pendingSubtitleIds = signal<ReadonlySet<number>>(new Set());
+    subtitleLoading = computed(() => {
+        const id = this.selectedSubtitleId();
+        return id !== undefined && this.pendingSubtitleIds().has(id);
+    });
 
     textSubtitleStreams = computed(() =>
         this.mediaInfo()?.subtitleStreams.filter(it => it.textStream) ?? [],
@@ -448,23 +453,39 @@ export class VideoPlayer implements OnInit, OnDestroy {
         }
 
         this.loadingSubtitleIds.add(id);
+        this.setSubtitlePending(id, true);
         this.subtitleSubscriptions.add(this.videoService.getSubtitlesText(id).subscribe({
             next: text => {
+                this.setSubtitlePending(id, false);
                 const url = URL.createObjectURL(new Blob([text], { type: 'text/vtt' }));
                 this.subtitleUrls.update(it => ({ ...it, [id]: url }));
                 afterNextRender(() => this.applyTextTrack(), { injector: this.injector });
             },
             error: () => {
+                this.setSubtitlePending(id, false);
                 this.loadingSubtitleIds.delete(id);
                 this.toastService.error('Failed to load subtitles');
             },
         }));
     }
 
+    private setSubtitlePending(id: number, pending: boolean) {
+        this.pendingSubtitleIds.update(ids => {
+            const next = new Set(ids);
+            if (pending) {
+                next.add(id);
+            } else {
+                next.delete(id);
+            }
+            return next;
+        });
+    }
+
     private clearSubtitles() {
         this.subtitleSubscriptions.unsubscribe();
         this.subtitleSubscriptions = new Subscription();
         this.loadingSubtitleIds.clear();
+        this.pendingSubtitleIds.set(new Set());
         Object.values(this.subtitleUrls()).forEach(url => URL.revokeObjectURL(url));
         this.subtitleUrls.set({});
     }

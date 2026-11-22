@@ -8,6 +8,7 @@ import me.fortumanov.streamhog.library.domain.TaskSchedule
 import me.fortumanov.streamhog.library.repository.MediaItemStreamRepository
 import me.fortumanov.streamhog.library.service.KeyframeService
 import org.springframework.stereotype.Component
+import java.time.Duration
 import java.time.LocalTime
 
 @Component
@@ -39,7 +40,7 @@ class KeyframeExtractionTask(
 
         progress.total = videoStreams.size
         videoStreams.forEach { videoStream ->
-            runCatching { keyframeService.findKeyframes(videoStream) }.onFailure {
+            runCatching { keyframeService.findKeyframes(videoStream, Duration.ofSeconds(150)) }.onFailure {
                 logger.error(
                     "Extracting keyframes of [{}] failed with error [{}]",
                     videoStream.mediaItem.path,

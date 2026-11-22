@@ -209,7 +209,7 @@ object ConfigKeys {
             name = "keyframe_timeout_seconds",
             type = ConfigType.INTEGER,
             default = "60",
-            label = "Keyframe extraction timeout (seconds)",
+            label = "Keyframe extraction timeout on playback (seconds)",
             min = 1,
         )
         val MAX_CONCURRENT_JOBS = key(

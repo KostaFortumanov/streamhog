@@ -31,6 +31,13 @@
     </video>
   }
 
+  @if (subtitleLoading() && !loading()) {
+    <div class="subtitle-loading" role="status">
+      <streamhog-loading inline/>
+      <span>Loading subtitles</span>
+    </div>
+  }
+
   @if (showPlaybackInfo() && playback(); as playback) {
     <streamhog-playback-info class="playback-info"
                              [playback]="playback"

@@ -5,6 +5,7 @@ import me.fortumanov.streamhog.configuration.service.TranscodingConfiguration
 import me.fortumanov.streamhog.library.domain.MediaItemStream
 import org.springframework.stereotype.Service
 import java.nio.file.Path
+import java.time.Duration
 import java.util.concurrent.TimeUnit
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.exists
@@ -20,13 +21,13 @@ class KeyframeService(
 
     fun hasCachedKeyframes(mediaItemId: Long): Boolean = cacheFile(mediaItemId).exists()
 
-    fun findKeyframes(videoStream: MediaItemStream): List<Double>? {
+    fun findKeyframes(videoStream: MediaItemStream, timeout: Duration): List<Double>? {
         val cacheFile = cacheFile(videoStream.mediaItem.id)
         if (cacheFile.exists()) {
             return cacheFile.readLines().mapNotNull { it.toDoubleOrNull() }
         }
 
-        return extractKeyframes(videoStream)?.also { keyframes ->
+        return extractKeyframes(videoStream, timeout)?.also { keyframes ->
             cacheFile.createParentDirectories()
             cacheFile.writeLines(keyframes.map { it.toString() })
         }
@@ -35,7 +36,7 @@ class KeyframeService(
     private fun cacheFile(mediaItemId: Long): Path =
         transcodingConfiguration.cacheDirectory.resolve("keyframes").resolve("$mediaItemId.txt")
 
-    private fun extractKeyframes(videoStream: MediaItemStream): List<Double>? {
+    private fun extractKeyframes(videoStream: MediaItemStream, timeout: Duration): List<Double>? {
         val process = ProcessBuilder(
             transcodingConfiguration.ffprobePath,
             "-v", "error",
@@ -57,7 +58,7 @@ class KeyframeService(
             }
         }
 
-        val finished = process.waitFor(transcodingConfiguration.keyframeTimeout.toMillis(), TimeUnit.MILLISECONDS)
+        val finished = process.waitFor(timeout.toMillis(), TimeUnit.MILLISECONDS)
         if (!finished) {
             process.destroyForcibly()
             logger.warn("Keyframe extraction for [{}] timed out", videoStream.mediaItem.path)

@@ -18,6 +18,8 @@ import java.nio.charset.Charset
 import java.nio.charset.CodingErrorAction
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import java.nio.file.StandardOpenOption
+import java.util.UUID
 import kotlin.io.path.*
 
 @Service
@@ -171,9 +173,9 @@ class SubtitleManagementService(
         }
 
         val target = targetPath(videoPath, languageCode, forced, hearingImpaired, extension)
-        val tempFile = createTempFile(directory, ".streamhog-", ".part")
+        val tempFile = directory.resolve(".streamhog-${UUID.randomUUID()}.part")
         try {
-            tempFile.writeBytes(utf8Content)
+            tempFile.writeBytes(utf8Content, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
             tempFile.moveTo(target, StandardCopyOption.ATOMIC_MOVE)
         } finally {
             tempFile.deleteIfExists()

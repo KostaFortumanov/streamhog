@@ -44,7 +44,7 @@ class TranscodeSessionService(
             .forEach { remove(it.id) }
 
         val keyframes = if (decision.videoAction == StreamAction.COPY) {
-            keyframeService.findKeyframes(decision.videoStream)
+            keyframeService.findKeyframes(decision.videoStream, transcodingConfiguration.keyframeTimeout)
         } else {
             null
         }

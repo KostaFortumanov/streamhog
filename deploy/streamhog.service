@@ -1,0 +1,34 @@
+# Template: deploy/install.sh replaces the @PLACEHOLDERS@ and installs this as
+# /etc/systemd/system/streamhog.service
+[Unit]
+Description=StreamHog media server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=streamhog
+Group=streamhog
+WorkingDirectory=@DEST@
+ExecStart=@JAVA@ @JAVA_OPTS@ -jar @DEST@/streamhog-api.jar --server.port=@API_PORT@ --server.address=127.0.0.1
+# Spring Boot exits with 143 on SIGTERM
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=10
+# ffmpeg / ffprobe are looked up on PATH unless set in Server settings -> Transcoding
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+# VAAPI render node (only groups that exist on this system)
+@SUPPLEMENTARY_GROUPS@
+# Group-writable files so members of the streamhog group can open the H2 database (AUTO_SERVER)
+UMask=0007
+
+# Hardening: only the install directory and the listed media folders are writable.
+# Media must be writable to save downloaded subtitles next to the video ("-" = skip if not mounted).
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=@READ_WRITE_PATHS@
+
+[Install]
+WantedBy=multi-user.target
