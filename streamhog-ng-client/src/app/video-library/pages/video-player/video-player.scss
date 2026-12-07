@@ -17,6 +17,24 @@
     height: 100%;
   }
 
+  // Some GPU drivers (seen on an AMD iGPU with Chrome/Edge) promote fullscreen video to a
+  // hardware overlay plane when nothing is painted above it, then fail to demote it when the
+  // controls fade back in, leaving them hidden behind the video. A barely visible layer over
+  // the video keeps it composited normally. Fullscreen only, so windowed playback keeps the
+  // overlay power savings.
+  .composite-guard {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-color: rgba(0, 0, 0, 0.01);
+  }
+
+  &:fullscreen .composite-guard {
+    display: block;
+  }
+
   .playback-info {
     position: absolute;
     top: 3.5rem;

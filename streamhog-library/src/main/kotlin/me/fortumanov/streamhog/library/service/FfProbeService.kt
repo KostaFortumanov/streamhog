@@ -86,7 +86,7 @@ class FfProbeService(
                 profile = stream.profile,
                 codec = stream.codecName ?: return@mapNotNull null,
                 level = stream.level,
-                codecTag = stream.codecTag.takeIf { !it.contains("[0]") },
+                codecTag = stream.codecTagString.takeIf { !it.contains("[0]") },
                 width = stream.width,
                 height = stream.height,
                 aspectRatio = aspectRatio,

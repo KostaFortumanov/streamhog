@@ -98,6 +98,13 @@ export class DeviceCapabilities {
                 if (level > 0) {
                     conditions.push(`level <= ${level}`);
                 }
+                // safari only plays HEVC tagged hvc1 in mp4, hev1 files fail to decode.
+                // direct play goes through the video element, so ask it and not MediaSource
+                const sampleEntry = probe.codec(level);
+                const hev1 = `video/mp4; codecs="${sampleEntry.replace('hvc1', 'hev1')}"`;
+                if (sampleEntry.startsWith('hvc1') && this.video.canPlayType(hev1) === '') {
+                    conditions.push(`codecTag != 'hev1'`);
+                }
                 return [{ codec, conditions }];
             }),
         );

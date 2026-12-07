@@ -14,7 +14,7 @@
            class="video"
            [style]="subtitleStyle()"
            playsinline
-           muted
+           [muted]="muted()"
            [poster]="mediaInfo.backdropUrl"
            (playing)="onPlaying()"
            (pause)="onPause()"
@@ -30,6 +30,9 @@
       }
     </video>
   }
+
+  <!-- see .composite-guard in video-player.scss -->
+  <div class="composite-guard"></div>
 
   @if (subtitleLoading() && !loading()) {
     <div class="subtitle-loading" role="status">

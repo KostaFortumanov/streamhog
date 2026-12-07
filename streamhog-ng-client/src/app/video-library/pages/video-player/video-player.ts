@@ -577,7 +577,6 @@ export class VideoPlayer implements OnInit, OnDestroy {
 
     @HostListener('window:keydown.m')
     toggleMute() {
-        this.videoElement().nativeElement.volume = this.muted() ? this.volume() / 100 : 0;
         this.muted.update(it => !it);
     }
 
