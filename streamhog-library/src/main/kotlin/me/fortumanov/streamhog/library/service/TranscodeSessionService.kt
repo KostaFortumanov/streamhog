@@ -94,6 +94,8 @@ class TranscodeSessionService(
                 }
                 val job = session.job
                 if (job == null || !willReachSoon(session, job, segment)) {
+                    session.collectCompletedSegments()
+                    session.segments[segment]?.let { return it }
                     if (!session.isLatestSegmentRequest(request)) {
                         throw SegmentRequestSupersededException("Request for segment [$segment] superseded")
                     }
