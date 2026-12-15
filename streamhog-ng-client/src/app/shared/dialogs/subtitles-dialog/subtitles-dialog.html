@@ -20,7 +20,7 @@
             <input class="form-control" type="text" placeholder="Matched by file hash and ids when empty"
                    [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)">
           </label>
-          <button type="submit" class="btn btn-secondary search-button" [disabled]="!searchLanguage()">
+          <button type="submit" class="btn btn-secondary" [disabled]="!searchLanguage()">
             <svg lucideSearch></svg>
             Search
           </button>
@@ -106,7 +106,7 @@
         } @else if (!current.hasValue()) {
           <p class="text-subtext">Failed loading subtitles.</p>
         } @else {
-          <ul class="subtitle-list">
+          <ul class="option-list">
             @for (subtitle of current.value(); track subtitle.id) {
               <li class="subtitle-item current-item">
                 <span class="subtitle-text">
@@ -147,13 +147,13 @@
 </streamhog-modal>
 
 <ng-template #candidateList let-candidates let-label="label">
-  <ul ngListbox class="subtitle-list" selectionMode="explicit" [attr.aria-label]="label"
+  <ul ngListbox class="option-list" selectionMode="explicit" [attr.aria-label]="label"
       [value]="selectedCandidateValues()" (valueChange)="onCandidateChange($event)">
     @for (candidate of candidates; track candidate.fileId) {
-      <li ngOption class="subtitle-item selectable" [value]="candidate.fileId"
+      <li ngOption class="subtitle-item selectable-option" [value]="candidate.fileId"
           [label]="candidate.release ?? candidate.fileId">
         <span class="subtitle-name">{{ candidate.release ?? 'Unnamed release' }}</span>
-        <span class="subtitle-info">
+        <span class="option-info">
           <span class="chip">{{ candidate.displayLanguage ?? 'Unknown' }}</span>
           @if (candidate.hearingImpaired) {
             <span class="chip">SDH</span>

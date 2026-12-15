@@ -2,6 +2,7 @@ package me.fortumanov.streamhog.tmdb.repository
 
 import me.fortumanov.streamhog.commons.config.RequestInterceptor
 import me.fortumanov.streamhog.commons.util.loggerFor
+import me.fortumanov.streamhog.commons.util.queryParamIfPresent
 import me.fortumanov.streamhog.configuration.service.MetadataConfiguration
 import me.fortumanov.streamhog.tmdb.domain.*
 import org.springframework.http.HttpHeaders
@@ -39,11 +40,26 @@ class TmdbApi(private val metadataConfiguration: MetadataConfiguration) {
 
     fun searchMovie(query: String, year: String? = null): TmdbResultsListResponse<TmdbMovie>? = runCatching {
         api.get()
-            .uri("/search/movie?&query=$query&primary_release_year=$year")
+            .uri {
+                it.path("/search/movie")
+                    .queryParam("query", "{query}")
+                    .queryParamIfPresent("primary_release_year", year)
+                    .build(query)
+            }
             .retrieve()
             .body<TmdbResultsListResponse<TmdbMovie>>()
     }.getOrElse {
         logger.error("Searching tmdb movies failed with error [{}]", it.message, it)
+        null
+    }
+
+    fun findByImdbId(imdbId: String): TmdbFindResponse? = runCatching {
+        api.get()
+            .uri("/find/{imdbId}?external_source=imdb_id", imdbId)
+            .retrieve()
+            .body<TmdbFindResponse>()
+    }.getOrElse {
+        logger.error("Find by imdb id [{}] failed with error [{}]", imdbId, it.message, it)
         null
     }
 
@@ -59,7 +75,12 @@ class TmdbApi(private val metadataConfiguration: MetadataConfiguration) {
 
     fun searchTvShow(query: String, year: String? = null): TmdbResultsListResponse<TmdbTvShow>? = runCatching {
         api.get()
-            .uri("/search/tv?query=$query&first_air_date_year=$year")
+            .uri {
+                it.path("/search/tv")
+                    .queryParam("query", "{query}")
+                    .queryParamIfPresent("first_air_date_year", year)
+                    .build(query)
+            }
             .retrieve()
             .body<TmdbResultsListResponse<TmdbTvShow>>()
     }.getOrElse {

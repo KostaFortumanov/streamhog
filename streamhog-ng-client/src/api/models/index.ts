@@ -212,6 +212,11 @@ export interface RefreshRequest {
     replaceImages: boolean;
 }
 
+export interface IdentifyRequest {
+    tmdbId?: string | null;
+    imdbId?: string | null;
+}
+
 export interface CreateUserRequest {
     username: string;
     password: string;
@@ -520,6 +525,17 @@ export interface ImageCandidateResponse {
     height?: number | null;
     language?: string | null;
     source: string;
+}
+
+export interface IdentifyCandidateResponse {
+    title: string;
+    originalTitle?: string | null;
+    year?: number | null;
+    overview?: string | null;
+    posterUrl?: string | null;
+    tmdbId?: string | null;
+    imdbId?: string | null;
+    sources: Array<string>;
 }
 
 export interface SubtitleLanguagesResponse {

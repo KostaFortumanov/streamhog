@@ -8,6 +8,7 @@ import { MediaService, TvShowDetailsResponse } from '../../../../api';
 import { Backdrop } from '../../../shared/backdrop/backdrop';
 import { HorizontalScroller } from '../../../shared/horizontal-scroller/horizontal-scroller';
 import { CastCard } from '../../../shared/cast-card/cast-card';
+import { castKey } from '../../../shared/cast-card/cast-key';
 import { EpisodeRow } from '../../../shared/episode-row/episode-row';
 import { ItemCard } from '../../../shared/thumbnail/item-card';
 import { Ratings } from '../../../shared/ratings/ratings';
@@ -36,6 +37,8 @@ import { staleWhileReloading } from '../../../shared/item-actions/stale-while-re
     styleUrl: './tv-show-details.scss',
 })
 export class TvShowDetails {
+    protected readonly castKey = castKey;
+
     route = inject(ActivatedRoute);
     mediaService = inject(MediaService);
 

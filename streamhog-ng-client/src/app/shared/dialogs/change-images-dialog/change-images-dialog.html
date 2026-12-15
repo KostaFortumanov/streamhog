@@ -62,10 +62,12 @@
           [attr.aria-label]="typeLabels[selectedType()] + ' images'"
           [value]="selectedValues()" (valueChange)="onCandidateChange($event)">
         @for (candidate of candidates.value(); track candidate.url) {
-          <li ngOption class="candidate" [value]="candidate.url"
+          <li ngOption class="candidate selectable-option" [value]="candidate.url"
               [label]="candidate.source + (candidate.width ? ' ' + candidate.width + '×' + candidate.height : '')">
-            <img [src]="candidate.previewUrl" alt="" loading="lazy">
-            <span class="candidate-info">
+            <span class="candidate-image">
+              <img [ngSrc]="candidate.previewUrl" fill disableOptimizedSrcset alt="">
+            </span>
+            <span class="option-info">
               <span class="chip">{{ candidate.source }}</span>
               @if (candidate.width) {
                 <span>{{ candidate.width }}×{{ candidate.height }}</span>

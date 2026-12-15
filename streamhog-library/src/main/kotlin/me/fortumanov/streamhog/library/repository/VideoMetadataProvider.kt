@@ -1,6 +1,7 @@
 package me.fortumanov.streamhog.library.repository
 
 import me.fortumanov.streamhog.library.domain.EpisodeOrder
+import me.fortumanov.streamhog.library.domain.IdentifyQuery
 import me.fortumanov.streamhog.library.domain.ImageTarget
 import me.fortumanov.streamhog.library.domain.ImageType
 import me.fortumanov.streamhog.library.domain.external.*
@@ -12,6 +13,10 @@ interface VideoMetadataProvider {
     fun identifyMovie(title: String, year: String?, externalIds: ExternalIds): ExternalMovie?
 
     fun identifyTvShow(title: String, year: String?, externalIds: ExternalIds): ExternalTvShow?
+
+    fun searchMovies(query: IdentifyQuery): List<ExternalSearchResult> = emptyList()
+
+    fun searchTvShows(query: IdentifyQuery): List<ExternalSearchResult> = emptyList()
 
     fun findTvSeasonDetails(externalIds: ExternalIds, seasonNumber: Int, episodeOrder: EpisodeOrder): ExternalSeason?
 

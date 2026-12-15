@@ -11,7 +11,7 @@ import {
     viewChild,
     viewChildren,
 } from '@angular/core';
-import { LowerCasePipe, NgTemplateOutlet, UpperCasePipe } from '@angular/common';
+import { LowerCasePipe, NgOptimizedImage, NgTemplateOutlet, UpperCasePipe } from '@angular/common';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { Tab, TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
@@ -46,6 +46,7 @@ interface UploadSelection {
         Listbox,
         Option,
         NgTemplateOutlet,
+        NgOptimizedImage,
         LowerCasePipe,
         UpperCasePipe,
         LucideUpload,

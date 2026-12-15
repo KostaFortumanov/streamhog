@@ -66,6 +66,16 @@ class LibraryRefreshService(
         }
     }
 
+    @Async
+    fun replaceMovieMetadata(movie: Movie) {
+        safely("movie", movie.id) { metadataRefreshService.refreshMovie(movie, REPLACE_ALL) }
+    }
+
+    @Async
+    fun replaceTvShowMetadata(tvShow: TvShow) {
+        refreshTvShowMetadata(tvShow, REPLACE_ALL)
+    }
+
     private fun refreshTvShowMetadata(tvShow: TvShow, options: RefreshOptions) {
         safely("tv show", tvShow.id) { metadataRefreshService.refreshTvShow(tvShow, options) }
         tvShowService.findSeasonsByTvShowId(tvShow.id).forEach { refreshSeasonMetadata(it, options) }
@@ -80,5 +90,10 @@ class LibraryRefreshService(
 
     private fun safely(item: String, id: Long, block: () -> Unit) = runCatching(block).onFailure {
         logger.error("Refreshing [{}] with id [{}] failed with error [{}]", item, id, it.message, it)
+    }
+
+    companion object {
+
+        private val REPLACE_ALL = RefreshOptions(replaceMetadata = true, replaceImages = true)
     }
 }

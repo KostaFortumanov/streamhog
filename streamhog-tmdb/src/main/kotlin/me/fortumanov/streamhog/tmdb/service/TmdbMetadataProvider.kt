@@ -10,6 +10,7 @@ import me.fortumanov.streamhog.omdb.service.OmdbMetadataProvider
 import me.fortumanov.streamhog.tmdb.domain.*
 import me.fortumanov.streamhog.tmdb.repository.TmdbApi
 import org.springframework.stereotype.Service
+import java.time.LocalDate
 
 @Service
 class TmdbMetadataProvider(
@@ -27,6 +28,10 @@ class TmdbMetadataProvider(
         val tmdbId = externalIds[ExternalIdType.TMDB]
         val movieDetails = tmdbId?.let {
             tmdbApi.findMovieByTmdbId(it)
+        } ?: externalIds[ExternalIdType.IMDB]?.let {
+            tmdbApi.findByImdbId(it)?.movieResults?.firstOrNull()
+        }?.let {
+            tmdbApi.findMovieByTmdbId(it.id.toString())
         } ?: searchMovie(title, year)?.id?.let {
             tmdbApi.findMovieByTmdbId(it.toString())
         }
@@ -64,6 +69,10 @@ class TmdbMetadataProvider(
         val tmdbId = externalIds[ExternalIdType.TMDB]
         val tvShowDetails = tmdbId?.let {
             tmdbApi.findTvShowByTmdbId(it)
+        } ?: externalIds[ExternalIdType.IMDB]?.let {
+            tmdbApi.findByImdbId(it)?.tvResults?.firstOrNull()
+        }?.let {
+            tmdbApi.findTvShowByTmdbId(it.id.toString())
         } ?: searchTvShow(title, year)?.id?.let {
             tmdbApi.findTvShowByTmdbId(it.toString())
         }
@@ -95,6 +104,42 @@ class TmdbMetadataProvider(
                 tmdbId,
             )
             null
+        }
+    }
+
+    override fun searchMovies(query: IdentifyQuery): List<ExternalSearchResult> {
+        val byId = listOfNotNull(
+            query.externalIds[ExternalIdType.TMDB]?.let { tmdbApi.findMovieByTmdbId(it) }?.let {
+                searchResult(it.title, it.originalTitle, it.releaseDate, it.overview, it.posterPath, parseExternalIds(it))
+            }
+        ) + query.externalIds[ExternalIdType.IMDB]?.let { imdbId ->
+            tmdbApi.findByImdbId(imdbId)?.movieResults?.map { movieSearchResult(it, imdbId) }
+        }.orEmpty()
+
+        return if (query.externalIds.isNotEmpty()) {
+            byId.distinctBy { it.externalIds[ExternalIdType.TMDB] }
+        } else {
+            query.title?.let { tmdbApi.searchMovie(it, query.year)?.results }.orEmpty()
+                .take(MAX_SEARCH_RESULTS)
+                .map { movieSearchResult(it) }
+        }
+    }
+
+    override fun searchTvShows(query: IdentifyQuery): List<ExternalSearchResult> {
+        val byId = listOfNotNull(
+            query.externalIds[ExternalIdType.TMDB]?.let { tmdbApi.findTvShowByTmdbId(it) }?.let {
+                searchResult(it.name, it.originalName, it.firstAirDate, it.overview, it.posterPath, parseExternalIds(it))
+            }
+        ) + query.externalIds[ExternalIdType.IMDB]?.let { imdbId ->
+            tmdbApi.findByImdbId(imdbId)?.tvResults?.map { tvShowSearchResult(it, imdbId) }
+        }.orEmpty()
+
+        return if (query.externalIds.isNotEmpty()) {
+            byId.distinctBy { it.externalIds[ExternalIdType.TMDB] }
+        } else {
+            query.title?.let { tmdbApi.searchTvShow(it, query.year)?.results }.orEmpty()
+                .take(MAX_SEARCH_RESULTS)
+                .map { tvShowSearchResult(it) }
         }
     }
 
@@ -217,6 +262,46 @@ class TmdbMetadataProvider(
         source = SOURCE,
     )
 
+    private fun movieSearchResult(movie: TmdbMovie, imdbId: String? = null) = searchResult(
+        title = movie.title,
+        originalTitle = movie.originalTitle,
+        releaseDate = movie.releaseDate,
+        overview = movie.overview,
+        posterPath = movie.posterPath,
+        externalIds = searchExternalIds(movie.id, imdbId),
+    )
+
+    private fun tvShowSearchResult(tvShow: TmdbTvShow, imdbId: String? = null) = searchResult(
+        title = tvShow.name,
+        originalTitle = tvShow.originalName,
+        releaseDate = tvShow.firstAirDate,
+        overview = tvShow.overview,
+        posterPath = tvShow.posterPath,
+        externalIds = searchExternalIds(tvShow.id, imdbId),
+    )
+
+    private fun searchExternalIds(tmdbId: Int, imdbId: String?): ExternalIds = listOfNotNull(
+        ExternalIdType.TMDB to tmdbId.toString(),
+        imdbId?.let { ExternalIdType.IMDB to it },
+    ).toMap()
+
+    private fun searchResult(
+        title: String,
+        originalTitle: String?,
+        releaseDate: LocalDate?,
+        overview: String?,
+        posterPath: String?,
+        externalIds: ExternalIds,
+    ) = ExternalSearchResult(
+        title = title,
+        originalTitle = originalTitle?.takeIf { it != title },
+        year = releaseDate?.year,
+        overview = overview?.ifBlank { null },
+        posterUrl = posterPath?.let { "${TmdbUrls.PREVIEW_IMAGE_URL}$it" },
+        externalIds = externalIds,
+        source = SOURCE,
+    )
+
     private fun parsePeople(credits: TmdbCredits): List<ExternalPerson> {
         val cast = parseCast(credits.cast, EpisodePersonType.MAIN_CAST)
         val guestStars = parseCast(credits.guestStars, EpisodePersonType.GUEST_STAR)
@@ -305,16 +390,17 @@ class TmdbMetadataProvider(
         emptyList()
     }
 
-    private fun searchMovie(query: String, year: String?) = year?.let {
+    private fun searchMovie(query: String, year: String?) = if (query.isBlank()) null else year?.let {
         tmdbApi.searchMovie(query, year)?.results?.firstOrNull()
     } ?: tmdbApi.searchMovie(query)?.results?.firstOrNull()
 
-    private fun searchTvShow(query: String, year: String?) = year?.let {
+    private fun searchTvShow(query: String, year: String?) = if (query.isBlank()) null else year?.let {
         tmdbApi.searchTvShow(query, year)?.results?.firstOrNull()
     } ?: tmdbApi.searchTvShow(query)?.results?.firstOrNull()
 
     companion object {
 
         private const val SOURCE = "TMDB"
+        private const val MAX_SEARCH_RESULTS = 10
     }
 }
