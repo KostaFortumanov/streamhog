@@ -1,0 +1,21 @@
+changelog:
+  exclude:
+    labels:
+      - chore
+      - skip-changelog
+  categories:
+    - title: Breaking changes
+      labels:
+        - breaking
+    - title: Features
+      labels:
+        - feature
+    - title: Fixes
+      labels:
+        - fix
+    - title: Performance
+      labels:
+        - performance
+    - title: Other
+      labels:
+        - "*"
