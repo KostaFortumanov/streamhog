@@ -1,0 +1,51 @@
+name: PR labels
+
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const typeLabels = {
+              feat: 'feature',
+              fix: 'fix',
+              perf: 'performance',
+              docs: 'documentation',
+              refactor: 'chore',
+              test: 'chore',
+              build: 'chore',
+              ci: 'chore',
+              chore: 'chore',
+            };
+            const managed = new Set([...Object.values(typeLabels), 'breaking']);
+
+            const pr = context.payload.pull_request;
+            const match = /^(\w+)(\([^)]*\))?(!)?:\s/.exec(pr.title);
+            if (!match || !typeLabels[match[1]]) {
+              core.setFailed(`Title "${pr.title}" doesn't follow Conventional Commits, e.g. "feat(player): ..."`);
+              return;
+            }
+
+            const wanted = new Set([typeLabels[match[1]]]);
+            if (match[3] || /BREAKING[ -]CHANGE/.test(pr.body ?? '')) {
+              wanted.add('breaking');
+            }
+
+            const current = pr.labels.map(it => it.name);
+            const params = { ...context.repo, issue_number: pr.number };
+            for (const name of current.filter(it => managed.has(it) && !wanted.has(it))) {
+              await github.rest.issues.removeLabel({ ...params, name });
+            }
+            const missing = [...wanted].filter(it => !current.includes(it));
+            if (missing.length > 0) {
+              await github.rest.issues.addLabels({ ...params, labels: missing });
+            }
