@@ -48,6 +48,17 @@
                              (close)="showPlaybackInfo.set(false)"/>
   }
 
+  @if (askStillWatching()) {
+    <div class="still-watching" role="alertdialog" aria-labelledby="still-watching-title">
+      <h2 id="still-watching-title">Are you still watching?</h2>
+      <p>{{ mediaInfo()?.tvShowTitle ?? title() }}</p>
+      <div class="controls">
+        <button class="btn btn-primary" (click)="continueWatching()">Continue watching</button>
+        <button class="btn btn-secondary" (click)="onBack()">Back</button>
+      </div>
+    </div>
+  }
+
   <div class="bar bottom-bar" [class.visible]="showControls()">
     <div class="d-flex justify-content-between">
       <span>{{ formattedCurrentTime() }} / {{ formatTime(this.duration()) }}</span>

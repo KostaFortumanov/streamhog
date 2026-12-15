@@ -50,6 +50,7 @@ import { format } from 'date-fns';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { QuicklinkDirective } from 'ngx-quicklink';
 import { Location } from '@angular/common';
+import { IdleTracker } from './idle-tracker';
 
 const TRANSCODE_FRAGMENT_LOAD_POLICY: LoaderConfig = {
     maxTimeToFirstByteMs: 60_000,
@@ -171,6 +172,10 @@ export class VideoPlayer implements OnInit, OnDestroy {
     readonly seekBackSeconds = computed(() => this.clientSettings()?.seekBackSeconds ?? 10);
     readonly seekForwardSeconds = computed(() => this.clientSettings()?.seekForwardSeconds ?? 30);
 
+    private readonly idleTracker = new IdleTracker(this.clientSettings);
+    readonly askStillWatching = signal(false);
+    private stillWatchingNextId?: number;
+
     private lastReportedSeconds: number | null = null;
 
     private hls?: Hls;
@@ -250,6 +255,10 @@ export class VideoPlayer implements OnInit, OnDestroy {
     onTimeUpdate() {
         const video = this.videoElement().nativeElement;
         this.currentTime.set(video.currentTime);
+        if (!video.paused && this.idleTracker.onPlayingTick()) {
+            video.pause();
+            this.showStillWatching();
+        }
         if (Math.abs(this.currentTime() - (this.lastReportedSeconds ?? 0)) >= this.reportIntervalSeconds()) {
             this.updateWatchProgress();
         }
@@ -257,13 +266,23 @@ export class VideoPlayer implements OnInit, OnDestroy {
 
     onPause() {
         this.playing.set(false);
+        this.idleTracker.onPlaybackStopped();
         this.updateWatchProgress();
     }
 
     onEnded() {
         const nextMediaItemId = this.mediaInfo()?.nextMediaItemId;
+        this.idleTracker.onPlaybackStopped();
         if (nextMediaItemId) {
             this.updateWatchProgress();
+            if (!(this.clientSettings()?.autoplayEnabled ?? true)) {
+                this.showControls.set(true);
+                return;
+            }
+            if (this.idleTracker.onAutoAdvance()) {
+                this.showStillWatching(nextMediaItemId);
+                return;
+            }
             this.router.navigate(['/video', nextMediaItemId], { replaceUrl: true }).then();
         } else {
             this.onBack();
@@ -298,7 +317,43 @@ export class VideoPlayer implements OnInit, OnDestroy {
                 title: this.title(),
                 artwork: backdropUrl ? [{ src: backdropUrl }] : [],
             });
+            navigator.mediaSession.setActionHandler('play', () => this.onMediaSessionToggle());
+            navigator.mediaSession.setActionHandler('pause', () => this.onMediaSessionToggle());
         }
+    }
+
+    private onMediaSessionToggle() {
+        this.onUserInteraction();
+        if (this.askStillWatching()) {
+            this.continueWatching();
+        } else {
+            this.togglePlay();
+        }
+    }
+
+    private showStillWatching(nextMediaItemId?: number) {
+        this.stillWatchingNextId = nextMediaItemId;
+        this.askStillWatching.set(true);
+        this.showControls.set(false);
+    }
+
+    continueWatching() {
+        const nextMediaItemId = this.stillWatchingNextId;
+        this.stillWatchingNextId = undefined;
+        this.askStillWatching.set(false);
+        this.idleTracker.onInteraction();
+        if (nextMediaItemId) {
+            this.router.navigate(['/video', nextMediaItemId], { replaceUrl: true }).then();
+        } else {
+            this.videoElement().nativeElement.play().catch(() => this.playing.set(false));
+        }
+    }
+
+    @HostListener('window:keydown')
+    @HostListener('window:pointerdown')
+    @HostListener('window:wheel')
+    onUserInteraction() {
+        this.idleTracker.onInteraction();
     }
 
     onPlaying() {
@@ -525,6 +580,10 @@ export class VideoPlayer implements OnInit, OnDestroy {
     @HostListener('window:keydown.k', ['$event'])
     keyboardPlay(event: Event): void {
         event.preventDefault();
+        if (this.askStillWatching()) {
+            this.continueWatching();
+            return;
+        }
         this.onShowControls();
         this.togglePlay();
     }
@@ -631,6 +690,8 @@ export class VideoPlayer implements OnInit, OnDestroy {
 
         navigator.mediaSession.metadata = null;
         navigator.mediaSession.playbackState = 'none';
+        navigator.mediaSession.setActionHandler('play', null);
+        navigator.mediaSession.setActionHandler('pause', null);
 
         if (document.pictureInPictureElement) {
             document.exitPictureInPicture().then();

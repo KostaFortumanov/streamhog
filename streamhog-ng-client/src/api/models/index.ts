@@ -322,6 +322,10 @@ export interface ClientSettingsResponse {
     progressReportIntervalSeconds: number;
     seekBackSeconds: number;
     seekForwardSeconds: number;
+    autoplayEnabled: boolean;
+    idleCheckEnabled: boolean;
+    idleCheckMinutes: number;
+    idleCheckEpisodes: number;
     subtitleFontSize: 'SMALL' | 'MEDIUM' | 'LARGE' | 'EXTRA_LARGE';
     subtitleTextColor: string;
     subtitleBackgroundColor: string;
