@@ -1,0 +1,94 @@
+<streamhog-modal heading="Identify" size="large" (closed)="closed.emit()">
+  <p class="text-subtext mb-3">
+    Search by title and year, or enter a TMDB or IMDb id (a link to the page works too).
+    Ids take precedence over title and year. The chosen match replaces this item's metadata and images.
+    Locked fields keep their values.
+  </p>
+
+  <form class="search-form" (submit)="search($event)">
+    <label class="field title-field">
+      <span class="field-label">Title</span>
+      <input class="form-control" type="text" autocomplete="off"
+             [value]="title()" (input)="title.set($any($event.target).value)">
+    </label>
+    <label class="field year-field">
+      <span class="field-label">Year</span>
+      <input class="form-control" type="text" inputmode="numeric" maxlength="4" autocomplete="off"
+             [value]="year()" (input)="year.set($any($event.target).value)">
+    </label>
+    <label class="field id-field">
+      <span class="field-label">TMDB id</span>
+      <input class="form-control" type="text" autocomplete="off" placeholder="e.g. 603"
+             [value]="tmdbId()" (input)="tmdbId.set($any($event.target).value)">
+    </label>
+    <label class="field id-field">
+      <span class="field-label">IMDb id</span>
+      <input class="form-control" type="text" autocomplete="off" placeholder="e.g. tt0133093"
+             [value]="imdbId()" (input)="imdbId.set($any($event.target).value)">
+    </label>
+    <button type="submit" class="btn btn-secondary" [disabled]="!canSearch()">
+      <svg lucideSearch></svg>
+      Search
+    </button>
+  </form>
+
+  @if (candidates.isLoading()) {
+    <streamhog-loading inline/>
+  } @else if (candidatesError(); as error) {
+    <p class="text-subtext">{{ error }}</p>
+  } @else if (candidates.hasValue()) {
+    @if (candidates.value().length) {
+      <ul ngListbox class="option-list" selectionMode="explicit" aria-label="Matches"
+          [value]="selectedValues()" (valueChange)="onCandidateChange($event)">
+        @for (candidate of candidates.value(); track candidateKey(candidate)) {
+          <li ngOption class="candidate selectable-option" [value]="candidateKey(candidate)"
+              [label]="candidate.title + (candidate.year ? ' (' + candidate.year + ')' : '')">
+            @if (candidate.posterUrl) {
+              <img class="candidate-poster" [ngSrc]="candidate.posterUrl" width="60" height="90"
+                   disableOptimizedSrcset alt="">
+            } @else {
+              <span class="candidate-poster"></span>
+            }
+            <span class="candidate-text">
+              <span class="candidate-title">
+                {{ candidate.title }}
+                @if (candidate.year) {
+                  <span class="text-subtext">({{ candidate.year }})</span>
+                }
+              </span>
+              @if (candidate.originalTitle) {
+                <span class="text-small-muted">{{ candidate.originalTitle }}</span>
+              }
+              @if (candidate.overview) {
+                <span class="candidate-overview">{{ candidate.overview }}</span>
+              }
+              <span class="option-info">
+                @for (source of candidate.sources; track source) {
+                  <span class="chip">{{ source }}</span>
+                }
+                @if (candidate.tmdbId) {
+                  <span>TMDB {{ candidate.tmdbId }}</span>
+                }
+                @if (candidate.imdbId) {
+                  <span>{{ candidate.imdbId }}</span>
+                }
+              </span>
+            </span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="text-subtext">No matches found.</p>
+    }
+  }
+
+  <div modal-actions class="form-actions">
+    <button type="button" class="btn btn-link" (click)="cancel()">Cancel</button>
+    <button type="button" class="btn btn-primary" [disabled]="!canSave()" (click)="save()">
+      @if (saving()) {
+        <streamhog-loading inline class="button-loading"/>
+      }
+      Identify
+    </button>
+  </div>
+</streamhog-modal>

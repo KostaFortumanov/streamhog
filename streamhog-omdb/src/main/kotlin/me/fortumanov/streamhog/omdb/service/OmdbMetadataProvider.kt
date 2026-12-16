@@ -59,6 +59,10 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
         )
     }
 
+    override fun searchMovies(query: IdentifyQuery): List<ExternalSearchResult> = search(query, OmdbType.MOVIE)
+
+    override fun searchTvShows(query: IdentifyQuery): List<ExternalSearchResult> = search(query, OmdbType.SERIES)
+
     override fun findTvSeasonDetails(
         externalIds: ExternalIds,
         seasonNumber: Int,
@@ -139,10 +143,39 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
         }
     } ?: emptyList()
 
+    private fun search(query: IdentifyQuery, type: OmdbType): List<ExternalSearchResult> {
+        val imdbId = query.externalIds[ExternalIdType.IMDB]
+        val title = query.title
+        return when {
+            imdbId != null -> listOfNotNull(
+                omdbApi.findByImdbId(imdbId)?.takeIf { it.type == type.value }?.let {
+                    searchResult(it.title, it.year, it.plot, it.poster, it.imdbId)
+                }
+            )
+
+            query.externalIds.isNotEmpty() || title == null -> emptyList()
+
+            else -> omdbApi.search(title, query.year, type)?.search.orEmpty().map {
+                searchResult(it.title, it.year, null, it.poster, it.imdbId)
+            }
+        }
+    }
+
+    private fun searchResult(title: String, year: String, plot: String?, poster: String, imdbId: String) =
+        ExternalSearchResult(
+            title = title,
+            originalTitle = null,
+            year = year.take(4).toIntOrNull(),
+            overview = plot?.ifNotNA(),
+            posterUrl = poster.ifNotNA(),
+            externalIds = mapOf(ExternalIdType.IMDB to imdbId),
+            source = SOURCE,
+        )
+
     private fun identify(title: String, year: String?, omdbId: String?, type: OmdbType): OmdbItemResponse? =
         omdbId?.let {
             omdbApi.findByImdbId(it)
-        } ?: omdbApi.search(title, year, type)?.search?.firstOrNull()?.imdbId?.let {
+        } ?: title.takeIf { it.isNotBlank() }?.let { omdbApi.search(it, year, type) }?.search?.firstOrNull()?.imdbId?.let {
             omdbApi.findByImdbId(it)
         } ?: run {
             logger.warn(

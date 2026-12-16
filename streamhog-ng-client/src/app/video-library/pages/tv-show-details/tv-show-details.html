@@ -105,7 +105,7 @@
 
   @if (show.cast.length) {
     <streamhog-horizontal-scroller header="Cast">
-      @for (person of show.cast; track person.personId) {
+      @for (person of show.cast; track castKey(person)) {
         <streamhog-cast-card [personId]="person.personId"
                              [name]="person.name"
                              [character]="person.character ?? null"

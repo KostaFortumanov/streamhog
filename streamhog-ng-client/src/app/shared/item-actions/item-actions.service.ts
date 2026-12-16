@@ -5,6 +5,7 @@ import {
     AdminActionsService,
     AdminSubtitlesService,
     ExternalSubtitleResponse,
+    IdentifyCandidateResponse,
     ImageCandidateResponse,
     ItemMetadataRequest,
     ItemMetadataResponse,
@@ -13,7 +14,7 @@ import {
 } from '../../../api';
 import { ToastService } from '../../layout/toasts/toast.service';
 import { errorMessage } from '../../settings/error-message';
-import { apiActionTarget, ImageType, ItemActionTarget } from './item-action-target';
+import { apiActionTarget, IdentifySearch, ImageType, ItemActionTarget } from './item-action-target';
 
 @Injectable({ providedIn: 'root' })
 export class ItemActionsService {
@@ -58,6 +59,29 @@ export class ItemActionsService {
             tap({
                 next: () => this.notifyChanged(),
                 error: error => this.toastService.error(errorMessage(error, 'Failed saving metadata')),
+            }),
+        );
+    }
+
+    findIdentifyCandidates(target: ItemActionTarget, search: IdentifySearch): Observable<IdentifyCandidateResponse[]> {
+        return this.adminActionsService.findIdentifyCandidates(
+            apiActionTarget(target),
+            target.id,
+            search.title || undefined,
+            search.year,
+            search.tmdbId || undefined,
+            search.imdbId || undefined,
+        );
+    }
+
+    identify(target: ItemActionTarget, candidate: IdentifyCandidateResponse): Observable<unknown> {
+        return this.adminActionsService.identify(apiActionTarget(target), target.id, {
+            tmdbId: candidate.tmdbId,
+            imdbId: candidate.imdbId,
+        }).pipe(
+            tap({
+                next: () => this.toastService.success('Identified, metadata will update shortly'),
+                error: error => this.toastService.error(errorMessage(error, 'Failed identifying')),
             }),
         );
     }

@@ -21,14 +21,16 @@ import {
     allowedImageTypes,
     canMarkWatched,
     ItemActionTarget,
+    supportsIdentify,
     supportsMetadataEdit,
     supportsSubtitles,
     targetKey,
 } from './item-action-target';
 import { SubtitlesDialog } from '../dialogs/subtitles-dialog/subtitles-dialog';
 import { EditMetadataDialog } from '../dialogs/edit-metadata-dialog/edit-metadata-dialog';
+import { IdentifyDialog } from '../dialogs/identify-dialog/identify-dialog';
 
-type ItemAction = 'edit' | 'refresh' | 'images' | 'remove-image' | 'subtitles';
+type ItemAction = 'edit' | 'identify' | 'refresh' | 'images' | 'remove-image' | 'subtitles';
 
 const WATCHED_COMMIT_DELAY_MS = 1500;
 
@@ -70,6 +72,7 @@ export class ItemActions {
 
     menuItems = computed<ActionMenuItem<ItemAction>[]>(() => [
         ...(supportsMetadataEdit(this.target()) ? [{ value: 'edit' as const, label: 'Edit metadata' }] : []),
+        ...(supportsIdentify(this.target()) ? [{ value: 'identify' as const, label: 'Identify' }] : []),
         { value: 'refresh', label: 'Refresh metadata' },
         { value: 'images', label: allowedImageTypes(this.target()).length > 1 ? 'Change images' : 'Change image' },
         ...(this.target().customImage ? [{ value: 'remove-image' as const, label: 'Remove custom image' }] : []),
@@ -108,6 +111,9 @@ export class ItemActions {
         switch (action) {
             case 'edit':
                 this.modalService.open(EditMetadataDialog, { target });
+                break;
+            case 'identify':
+                this.modalService.open(IdentifyDialog, { target });
                 break;
             case 'refresh':
                 this.modalService.open(RefreshMetadataDialog, { target });
