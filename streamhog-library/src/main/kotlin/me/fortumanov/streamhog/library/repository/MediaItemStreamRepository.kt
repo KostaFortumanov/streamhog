@@ -29,8 +29,6 @@ interface MediaItemStreamRepository : JpaRepository<MediaItemStream, Long> {
         """select mis
         from MediaItemStream mis
         join fetch mis.mediaItem mi
-        join fetch mi.library l
-        left join fetch l.image
         where mis.type = :type and mis.external = false
         """
     )

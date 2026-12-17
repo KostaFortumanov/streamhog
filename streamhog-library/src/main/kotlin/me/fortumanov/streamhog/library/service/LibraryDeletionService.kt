@@ -3,8 +3,11 @@ package me.fortumanov.streamhog.library.service
 import me.fortumanov.streamhog.commons.config.CacheKeys
 import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.library.domain.Library
+import me.fortumanov.streamhog.library.event.LibrariesChangedEvent
 import me.fortumanov.streamhog.library.repository.LibraryCleanupRepository
+import me.fortumanov.streamhog.library.repository.MediaItemLibraryRepository
 import org.springframework.cache.annotation.CacheEvict
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionTemplate
 import java.nio.file.Files
@@ -13,7 +16,9 @@ import java.nio.file.Path
 @Service
 class LibraryDeletionService(
     private val repository: LibraryCleanupRepository,
+    private val mediaItemLibraryRepository: MediaItemLibraryRepository,
     private val transactionTemplate: TransactionTemplate,
+    private val eventPublisher: ApplicationEventPublisher,
 ) {
 
     private val logger = loggerFor<LibraryDeletionService>()
@@ -25,30 +30,46 @@ class LibraryDeletionService(
 
         deleteImageFiles(imagePaths)
         logger.info("Deleted library [{}] and [{}] images", library.title, imagePaths.size)
+        eventPublisher.publishEvent(LibrariesChangedEvent)
     }
 
     @CacheEvict(cacheNames = [CacheKeys.IMAGE_BY_ID, CacheKeys.LIBRARY_FILTER_OPTIONS], allEntries = true)
-    fun deleteMediaItems(mediaItemIds: Collection<Long>) {
+    fun removeMediaItems(library: Library, mediaItemIds: Collection<Long>) {
         if (mediaItemIds.isEmpty()) return
 
-        val imagePaths = mediaItemIds.chunked(CHUNK_SIZE).flatMap { chunk ->
-            transactionTemplate.execute { deleteMediaItemsInTransaction(chunk) }
-        }
+        val [deletedCount, imagePaths] = mediaItemIds.chunked(CHUNK_SIZE)
+            .fold(0 to emptyList<String>()) { [deleted, paths], chunk ->
+                transactionTemplate.execute {
+                    mediaItemLibraryRepository.deleteByLibraryIdAndMediaItemIds(library.id, chunk)
+                    val withoutLibrary = mediaItemLibraryRepository.findMediaItemIdsWithoutLibrary(chunk)
+                    val chunkPaths = if (withoutLibrary.isEmpty()) {
+                        emptyList()
+                    } else {
+                        deleteMediaItemsInTransaction(withoutLibrary)
+                    }
+                    deleted + withoutLibrary.size to paths + chunkPaths
+                }
+            }
 
         deleteImageFiles(imagePaths)
-        logger.info("Deleted [{}] media items and [{}] images", mediaItemIds.size, imagePaths.size)
+        logger.info(
+            "Removed [{}] media items from library [{}], deleted [{}] of them and [{}] images",
+            mediaItemIds.size,
+            library.title,
+            deletedCount,
+            imagePaths.size,
+        )
     }
 
-    private fun deleteInTransaction(library: Library): List<String> = with(repository) {
-        val libraryId = library.id
-        val tvShowIds = findTvShowIds(libraryId)
-        val mediaImageIds = findMediaImageIds(libraryId)
+    private fun deleteInTransaction(library: Library): List<String> {
+        val mediaImagePaths = mediaItemLibraryRepository.findMediaItemIdsOnlyInLibrary(library.id)
+            .chunked(CHUNK_SIZE)
+            .flatMap(::deleteMediaItemsInTransaction)
         val libraryImageIds = listOfNotNull(library.image?.takeIf { library.customImage }?.id)
 
-        deleteLibrary(libraryId)
+        repository.deleteLibrary(library.id)
 
-        val tvShowImageIds = deleteTvShowsWithoutMedia(tvShowIds)
-        deleteImageRows((mediaImageIds + libraryImageIds + tvShowImageIds).toSet())
+        return mediaImagePaths + deleteImageRows(libraryImageIds)
     }
 
     private fun deleteMediaItemsInTransaction(mediaItemIds: List<Long>): List<String> = with(repository) {

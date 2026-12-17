@@ -26,8 +26,15 @@ class SubtitleService(
         return text?.let { setVttLinePosition(it, "-3") }
     }
 
+    fun evictExtractedSubtitles(streamIds: Collection<Long>) {
+        streamIds.forEach { extractedSubtitleFile(it).deleteIfExists() }
+    }
+
+    private fun extractedSubtitleFile(streamId: Long): Path =
+        transcodingConfiguration.cacheDirectory.resolve("subtitles").resolve("$streamId.vtt")
+
     private fun extractSubtitles(stream: MediaItemStream): String? {
-        val cacheFile = transcodingConfiguration.cacheDirectory.resolve("subtitles").resolve("${stream.id}.vtt")
+        val cacheFile = extractedSubtitleFile(stream.id)
         if (cacheFile.exists()) {
             return cacheFile.readText()
         }

@@ -1,9 +1,6 @@
 package me.fortumanov.streamhog.library.repository
 
-import me.fortumanov.streamhog.library.domain.Image
-import me.fortumanov.streamhog.library.domain.Library
-import me.fortumanov.streamhog.library.domain.LibraryItemView
-import me.fortumanov.streamhog.library.domain.LibraryType
+import me.fortumanov.streamhog.library.domain.*
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
@@ -42,13 +39,18 @@ interface LibraryRepository : JpaRepository<Library, Long> {
     fun findRecentlyAdded(libraryId: Long, userId: Long): List<LibraryItemView>
 
     @Query(
-        """select v from LibraryItemView v
+        """select new me.fortumanov.streamhog.library.domain.LibraryItemKey(v.libraryType, v.id)
+        from LibraryItemView v
         where v.userId = :userId and not v.watched
-        order by v.dateAdded desc
+        group by v.libraryType, v.id
+        order by max(v.dateAdded) desc, v.libraryType, v.id
         limit 16
     """
     )
-    fun findFeaturedItems(userId: Long): List<LibraryItemView>
+    fun findFeaturedItemKeys(userId: Long): List<LibraryItemKey>
+
+    @Query("select v from LibraryItemView v where v.userId = :userId and v.id in :ids")
+    fun findLibraryItemsByIds(userId: Long, ids: Collection<Long>): List<LibraryItemView>
 
     @Modifying
     @Transactional
@@ -72,23 +74,35 @@ interface LibraryRepository : JpaRepository<Library, Long> {
 
     @Query(
         """select count(*) from Movie m
-        join Image i on m.backdrop.id = i.id 
-        where m.mediaItem.library.id = :libraryId
+        join Image i on m.backdrop.id = i.id
+        join MediaItemLibrary mil on mil.mediaItem = m.mediaItem
+        where mil.library.id = :libraryId
     """
     )
     fun countMovieBackdropImagesForLibrary(libraryId: Long): Int
 
-    @Query("select m.backdrop from Movie m where m.mediaItem.library.id = :libraryId")
+    @Query(
+        """select m.backdrop from Movie m
+        join MediaItemLibrary mil on mil.mediaItem = m.mediaItem
+        where mil.library.id = :libraryId
+    """
+    )
     fun findMovieBackdropsForLibrary(libraryId: Long, pageable: Pageable): List<Image>
 
     @Query(
         """select count(*) from Episode e
-        join Image i on e.season.tvShow.backdrop.id = i.id 
-        where e.mediaItem.library.id = :libraryId
+        join Image i on e.season.tvShow.backdrop.id = i.id
+        join MediaItemLibrary mil on mil.mediaItem = e.mediaItem
+        where mil.library.id = :libraryId
     """
     )
     fun countTvShowBackdropImagesForLibrary(libraryId: Long): Int
 
-    @Query("select e.season.tvShow.backdrop from Episode e where e.mediaItem.library.id = :libraryId")
+    @Query(
+        """select e.season.tvShow.backdrop from Episode e
+        join MediaItemLibrary mil on mil.mediaItem = e.mediaItem
+        where mil.library.id = :libraryId
+    """
+    )
     fun findTvShowBackdropsForLibrary(libraryId: Long, pageable: Pageable): List<Image>
 }

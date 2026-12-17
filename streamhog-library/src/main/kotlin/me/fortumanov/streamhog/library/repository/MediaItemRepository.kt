@@ -12,11 +12,11 @@ interface MediaItemRepository : JpaRepository<MediaItem, Long> {
     @Query("select mi.path from MediaItem mi where mi.id = :id")
     fun findPathById(id: Long): String?
 
-    fun findByPathAndLibraryId(path: String, libraryId: Long): MediaItem?
+    fun findByPath(path: String): MediaItem?
 
     @Query(
-        """select new me.fortumanov.streamhog.library.domain.MediaItemPath(mi.id, mi.path)
-        from MediaItem mi where mi.library.id = :libraryId
+        """select new me.fortumanov.streamhog.library.domain.MediaItemPath(mil.mediaItem.id, mil.mediaItem.path)
+        from MediaItemLibrary mil where mil.library.id = :libraryId
         """
     )
     fun findPathsByLibraryId(libraryId: Long): List<MediaItemPath>

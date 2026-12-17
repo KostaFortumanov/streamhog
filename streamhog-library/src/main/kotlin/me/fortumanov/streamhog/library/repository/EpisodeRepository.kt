@@ -21,10 +21,20 @@ interface EpisodeRepository : JpaRepository<Episode, Long> {
     @Query("select e.mediaItem.id from Episode e where e.season.tvShow.id = :tvShowId")
     fun findMediaItemIdsByTvShowId(tvShowId: Long): List<Long>
 
-    @Query("select e.mediaItem.library from Episode e where e.season.tvShow.id = :tvShowId limit 1")
-    fun findLibraryByTvShowId(tvShowId: Long): Library?
+    @Query(
+        """select distinct mil.library from Episode e
+        join MediaItemLibrary mil on mil.mediaItem = e.mediaItem
+        where e.season.tvShow.id = :tvShowId
+        """
+    )
+    fun findLibrariesByTvShowId(tvShowId: Long): List<Library>
 
-    @Query("select distinct e.season.tvShow from Episode e where e.mediaItem.library.id = :libraryId")
+    @Query(
+        """select distinct e.season.tvShow from Episode e
+        join MediaItemLibrary mil on mil.mediaItem = e.mediaItem
+        where mil.library.id = :libraryId
+        """
+    )
     fun findTvShowsByLibraryId(libraryId: Long): List<TvShow>
 
     @Query(

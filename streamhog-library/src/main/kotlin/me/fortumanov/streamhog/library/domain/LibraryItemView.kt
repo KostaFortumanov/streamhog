@@ -25,6 +25,7 @@ data class LibraryItemView(
     @Enumerated(EnumType.STRING)
     val libraryType: LibraryType,
 
+    @Id
     @Column(name = "library_id")
     val libraryId: Long,
 
@@ -79,11 +80,4 @@ data class LibraryItemView(
     @Column(name = "ratings")
     @Convert(converter = ExternalRatingsConverter::class)
     val ratings: ExternalRatings,
-)
-
-@Suppress("unused")
-class LibraryItemViewId(
-    val userId: Long = 0,
-    val libraryType: LibraryType? = null,
-    val id: Long = 0,
 )
