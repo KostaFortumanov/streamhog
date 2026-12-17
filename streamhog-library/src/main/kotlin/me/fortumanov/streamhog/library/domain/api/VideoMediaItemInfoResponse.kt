@@ -13,6 +13,7 @@ data class VideoMediaItemInfoResponse(
     val tvShowTitle: String?,
     val seasonNumber: Int?,
     val episodeNumber: Int?,
+    val episodeEndNumber: Int?,
     val previousMediaItemId: Long?,
     val nextMediaItemId: Long?,
     val audioStreams: List<StreamResponse>,

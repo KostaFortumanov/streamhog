@@ -270,6 +270,7 @@ export interface VideoMediaItemInfoResponse {
     tvShowTitle?: string | null;
     seasonNumber?: number | null;
     episodeNumber?: number | null;
+    episodeEndNumber?: number | null;
     previousMediaItemId?: number | null;
     nextMediaItemId?: number | null;
     audioStreams: Array<StreamResponse>;
@@ -426,6 +427,7 @@ export interface MediaItemDetailsResponse {
     seasonLabel?: string | null;
     seasonNumber?: number | null;
     episodeNumber?: number | null;
+    episodeEndNumber?: number | null;
     nextUp: Array<MediaCardItemResponse>;
 }
 

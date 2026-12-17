@@ -22,12 +22,9 @@ class Mapper(private val imageUrlService: ImageUrlService) {
         }.orEmpty()
         val subTitle = when (type) {
             MediaItemType.EPISODE -> {
-                val seasonNumber = seasonNumber?.toString()?.padStart(2, '0')
-                val episodeNumber = episodeNumber?.toString()?.padStart(2, '0')
-
                 listOfNotNull(
                     episodeTitle,
-                    "S${seasonNumber}E$episodeNumber"
+                    episodeLabel(seasonNumber, episodeNumber, episodeEndNumber),
                 ).joinToString(" - ")
             }
 
@@ -108,5 +105,11 @@ class Mapper(private val imageUrlService: ImageUrlService) {
         ExternalRatingType.ROTTEN_TOMATOES -> "Rotten Tomatoes"
         ExternalRatingType.META_CRITIC -> "Metacritic"
         ExternalRatingType.COMMUNITY -> "Community"
+    }
+
+    private fun episodeLabel(seasonNumber: Int?, episodeNumber: Int?, episodeEndNumber: Int?): String {
+        fun pad(number: Int?) = number?.toString()?.padStart(2, '0')
+        val range = episodeEndNumber?.let { "-E${pad(it)}" }.orEmpty()
+        return "S${pad(seasonNumber)}E${pad(episodeNumber)}$range"
     }
 }

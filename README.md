@@ -124,6 +124,30 @@ On an empty database the app opens a three-step setup wizard:
 
 After the scan finishes, the libraries appear in the sidebar.
 
+## Naming your files
+
+**Movies**
+
+```
+Movies/Heat (1995)/Heat (1995).mkv
+Movies/Heat.1995.1080p.mkv
+```
+
+**TV shows**
+
+```
+TV/The Office (2005)/Season 3/The Office S03E01.mkv
+TV/The Office (2005)/The.Office.S03.E01.mkv
+```
+
+**Multi-episode files**
+
+```
+The Office S03E24E25.mkv
+The Office S03E24-E25.mkv
+The Office S03E24-25.mkv
+```
+
 ## Configuration
 
 Almost everything is configured in the UI and stored in the database (`app_configuration`), not in YAML.

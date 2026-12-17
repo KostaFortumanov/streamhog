@@ -70,6 +70,7 @@ interface EpisodeRepository : JpaRepository<Episode, Long> {
             e.season.number,
             e.id,
             e.number,
+            e.endNumber,
             e.image.id,
             e.title
         ) from Episode e
@@ -100,6 +101,7 @@ interface EpisodeRepository : JpaRepository<Episode, Long> {
             e.season.number,
             e.id,
             e.number,
+            e.endNumber,
             e.image.id,
             e.title
         ) from Episode e
@@ -130,6 +132,7 @@ interface EpisodeRepository : JpaRepository<Episode, Long> {
             e.season.number,
             e.id,
             e.number,
+            e.endNumber,
             e.image.id,
             e.title
         ) from Episode e
@@ -161,6 +164,7 @@ interface EpisodeRepository : JpaRepository<Episode, Long> {
             e.season.number,
             e.id,
             e.number,
+            e.endNumber,
             e.image.id,
             e.title
         ) from Episode e

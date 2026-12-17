@@ -152,7 +152,11 @@ export class VideoPlayer implements OnInit, OnDestroy {
         const mediaInfo = this.mediaInfo();
         if (mediaInfo !== undefined) {
             if (mediaInfo.type == 'EPISODE') {
-                return `${mediaInfo.tvShowTitle} - S${mediaInfo.seasonNumber?.toString().padStart(2, '0')}E${mediaInfo.episodeNumber?.toString().padStart(2, '0')} - ${mediaInfo.title ?? ''}`;
+                const pad = (n?: number | null) => n?.toString().padStart(2, '0');
+                const episodes = mediaInfo.episodeEndNumber
+                    ? `E${pad(mediaInfo.episodeNumber)}-E${pad(mediaInfo.episodeEndNumber)}`
+                    : `E${pad(mediaInfo.episodeNumber)}`;
+                return `${mediaInfo.tvShowTitle} - S${pad(mediaInfo.seasonNumber)}${episodes} - ${mediaInfo.title ?? ''}`;
             } else {
                 return mediaInfo.title ?? '';
             }

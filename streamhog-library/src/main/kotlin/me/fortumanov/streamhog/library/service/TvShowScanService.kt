@@ -100,18 +100,23 @@ class TvShowScanService(
         subtitlePaths: List<Path>,
         season: Season,
         episodeNumber: Int,
+        endEpisodeNumber: Int?,
         library: Library,
     ): Boolean {
         val mediaItem = mediaItemService.scanAndSaveMediaItem(episodePath, subtitlePaths, library)
         return if (mediaItem != null) {
-            val externalEpisode = metadataProviders.ordered().firstNotNullOfOrNull { provider ->
-                provider.findTvEpisodeDetails(tvShow.externalIds, season.number, episodeNumber, tvShow.episodeOrder)
-            }
+            val externalEpisode = metadataProviders.findTvEpisodeDetails(
+                externalIds = tvShow.externalIds,
+                seasonNumber = season.number,
+                episodeNumbers = episodeNumber..(endEpisodeNumber ?: episodeNumber),
+                episodeOrder = tvShow.episodeOrder,
+            )
             tvShowService.saveEpisode(
                 Episode(
                     id = 0L,
                     title = externalEpisode?.title ?: episodePath.name,
                     number = episodeNumber,
+                    endNumber = endEpisodeNumber,
                     overview = externalEpisode?.overview,
                     releaseDate = externalEpisode?.releaseDate,
                     mediaItem = mediaItem,

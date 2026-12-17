@@ -25,5 +25,6 @@ data class MediaItemDetailsResponse(
     val seasonLabel: String? = null,
     val seasonNumber: Int? = null,
     val episodeNumber: Int? = null,
+    val episodeEndNumber: Int? = null,
     val nextUp: List<MediaCardItemResponse> = emptyList(),
 )
