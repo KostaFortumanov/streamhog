@@ -5,6 +5,7 @@
 #
 # Usage: deploy/install.sh                     build + install/upgrade
 #        SKIP_BUILD=1 deploy/install.sh        install already-built artifacts
+#        SKIP_BACKUP=1 deploy/install.sh       upgrade without backing up the database first
 #
 # Settings (environment variables). They are saved to /etc/streamhog/install.env and reused on the next run,
 # so upgrades only need `deploy/install.sh`. A variable set on the command line overrides the saved value.
@@ -143,6 +144,11 @@ render() {
 render "$REPO/deploy/streamhog.nginx.conf" | $SUDO tee /etc/nginx/conf.d/streamhog.conf >/dev/null
 render "$REPO/deploy/streamhog.service" | $SUDO tee /etc/systemd/system/streamhog.service >/dev/null
 $SUDO chmod 644 /etc/nginx/conf.d/streamhog.conf /etc/systemd/system/streamhog.service
+
+# Upgrade: back up the database with the installed version before the new one migrates it
+if [[ -z "${SKIP_BACKUP:-}" && -f "$DEST/data/streamhogdb.mv.db" && -f "$DEST/streamhog-api.jar" ]]; then
+    BACKUP_NAME=streamhog-pre-upgrade "$REPO/deploy/backup.sh"
+fi
 
 # Service user and files
 nologin="$(command -v nologin || echo /usr/sbin/nologin)"

@@ -72,6 +72,10 @@ li {
   .logo {
     display: none;
   }
+
+  .nav-item-text.version {
+    text-wrap: wrap;
+  }
 }
 
 @media (max-width: 900px) {

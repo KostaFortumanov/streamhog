@@ -48,7 +48,8 @@ class FfMpegCommandBuilderTest : FunSpec({
 
         command.valueOf("-ss") shouldBe "6.000000"
         command.valueOf("-output_ts_offset") shouldBe "6.000000"
-        command.valueOf("-filter_complex") shouldBe "[0:0]format=yuv420p[vout]"
+        command.valueOf("-t") shouldBe "14.000000"
+        command.valueOf("-filter_complex") shouldBe "[0:0]format=yuv420p,tpad=stop_mode=clone:stop=-1[vout]"
         command.valueOf("-c:v") shouldBe "libx264"
         command.valueOf("-force_key_frames") shouldBe "6.000000,12.000000"
         command.valueOf("-segment_times") shouldBe "6.000000,12.000000"
@@ -98,6 +99,7 @@ class FfMpegCommandBuilderTest : FunSpec({
         val command = builder.build(decision(StreamAction.TRANSCODE, StreamAction.COPY), plan, 3, directory)
         command shouldNotContain "-segment_times"
         command shouldNotContain "-force_key_frames"
+        command.valueOf("-segment_time") shouldBe "3.000000"
     }
 
     val vaapiBuilder = commandBuilder(
@@ -118,7 +120,7 @@ class FfMpegCommandBuilderTest : FunSpec({
             "-hwaccel", "vaapi", "-hwaccel_device", "va", "-hwaccel_output_format", "vaapi",
             "-ss", "0.000000", "-i", "/media/movie.mkv",
         )
-        command.valueOf("-filter_complex") shouldBe "[0:0]scale_vaapi=w=1920:h=1080:format=nv12[vout]"
+        command.valueOf("-filter_complex") shouldBe "[0:0]scale_vaapi=w=1920:h=1080:format=nv12,tpad=stop_mode=clone:stop=-1[vout]"
         command shouldContainInOrder listOf("-c:v", "h264_vaapi", "-qp", "23", "-profile:v", "high", "-force_key_frames")
     }
 
@@ -131,7 +133,7 @@ class FfMpegCommandBuilderTest : FunSpec({
 
         command shouldContainInOrder listOf("-i", "/media/movie.mkv", "-ss", "0.000000", "-i", "/media/movie.mkv")
         command.valueOf("-filter_complex") shouldBe
-                "[0:0]scale_vaapi=w=1920:h=1080:format=nv12[base];" +
+                "[0:0]scale_vaapi=w=1920:h=1080:format=nv12,tpad=stop_mode=clone:stop=-1[base];" +
                 "[1:3]format=bgra,hwupload,scale_vaapi=w=1920:h=1080[sub];" +
                 "[base][sub]overlay_vaapi=eof_action=pass:repeatlast=0[vout]"
     }
@@ -147,7 +149,7 @@ class FfMpegCommandBuilderTest : FunSpec({
             command shouldContainInOrder listOf("-init_hw_device", "vaapi=va:/dev/dri/renderD128")
             command shouldNotContain "-hwaccel"
             command.valueOf("-filter_complex") shouldBe
-                    "[0:0]format=nv12,hwupload,scale_vaapi=w=${video.width}:h=${video.height}:format=nv12[vout]"
+                    "[0:0]format=nv12,hwupload,scale_vaapi=w=${video.width}:h=${video.height}:format=nv12,tpad=stop_mode=clone:stop=-1[vout]"
         }
     }
 
@@ -161,7 +163,7 @@ class FfMpegCommandBuilderTest : FunSpec({
         val command = builder.build(
             decision(StreamAction.TRANSCODE, StreamAction.COPY).copy(videoStream = hevc), plan, 0, directory,
         )
-        command.valueOf("-filter_complex") shouldBe "[0:0]scale=-2:1080,format=yuv420p[vout]"
+        command.valueOf("-filter_complex") shouldBe "[0:0]scale=-2:1080,format=yuv420p,tpad=stop_mode=clone:stop=-1[vout]"
     }
 
     test("should burn in image subtitles read through a second input") {
@@ -173,7 +175,7 @@ class FfMpegCommandBuilderTest : FunSpec({
 
         command shouldContainInOrder listOf("-ss", "6.000000", "-i", "/media/movie.mkv", "-ss", "6.000000", "-i", "/media/movie.mkv")
         command.valueOf("-filter_complex") shouldBe
-                "[0:0]format=yuv420p[base];[1:3]scale=1920:1080[sub];[base][sub]overlay=eof_action=pass:repeatlast=0[vout]"
+                "[0:0]format=yuv420p,tpad=stop_mode=clone:stop=-1[base];[1:3]scale=1920:1080[sub];[base][sub]overlay=eof_action=pass:repeatlast=0[vout]"
     }
 
     fun toneMappingBuilder(acceleration: HardwareAcceleration, mode: ToneMappingMode) = commandBuilder(
@@ -191,33 +193,33 @@ class FfMpegCommandBuilderTest : FunSpec({
     test("should tone map hdr with libplacebo between gpu scaling and encoding") {
         filterGraph(toneMappingBuilder(HardwareAcceleration.VAAPI, ToneMappingMode.LIBPLACEBO), hdr) shouldBe
                 "[0:0]scale_vaapi=w=1920:h=1080:format=p010,hwdownload,format=p010," +
-                "libplacebo=tonemapping=bt.2390:$libplaceboOptions:format=nv12,hwupload[vout]"
+                "libplacebo=tonemapping=bt.2390:$libplaceboOptions:format=nv12,hwupload,tpad=stop_mode=clone:stop=-1[vout]"
     }
 
     test("should tone map hdr before burning in subtitles") {
         val subtitle = stream(30, 3, MediaStreamType.SUBTITLE, "hdmv_pgs_subtitle", mediaItem)
         filterGraph(toneMappingBuilder(HardwareAcceleration.VAAPI, ToneMappingMode.LIBPLACEBO), hdr, subtitle) shouldBe
                 "[0:0]scale_vaapi=w=1920:h=1080:format=p010,hwdownload,format=p010," +
-                "libplacebo=tonemapping=bt.2390:$libplaceboOptions:format=nv12,hwupload[base];" +
+                "libplacebo=tonemapping=bt.2390:$libplaceboOptions:format=nv12,hwupload,tpad=stop_mode=clone:stop=-1[base];" +
                 "[1:3]format=bgra,hwupload,scale_vaapi=w=1920:h=1080[sub];" +
                 "[base][sub]overlay_vaapi=eof_action=pass:repeatlast=0[vout]"
     }
 
     test("should tone map hdr with tonemap_vaapi") {
         filterGraph(toneMappingBuilder(HardwareAcceleration.VAAPI, ToneMappingMode.VAAPI), hdr) shouldBe
-                "[0:0]tonemap_vaapi=format=nv12:t=bt709:m=bt709:p=bt709,scale_vaapi=w=1920:h=1080[vout]"
+                "[0:0]tonemap_vaapi=format=nv12:t=bt709:m=bt709:p=bt709,scale_vaapi=w=1920:h=1080,tpad=stop_mode=clone:stop=-1[vout]"
     }
 
     test("should tone map hdr with libplacebo in software") {
         filterGraph(toneMappingBuilder(HardwareAcceleration.NONE, ToneMappingMode.LIBPLACEBO), hdr) shouldBe
-                "[0:0]libplacebo=tonemapping=bt.2390:w=1920:h=1080:$libplaceboOptions:format=yuv420p[vout]"
+                "[0:0]libplacebo=tonemapping=bt.2390:w=1920:h=1080:$libplaceboOptions:format=yuv420p,tpad=stop_mode=clone:stop=-1[vout]"
     }
 
     test("should not tone map sdr video or use tonemap_vaapi without vaapi") {
         filterGraph(toneMappingBuilder(HardwareAcceleration.VAAPI, ToneMappingMode.LIBPLACEBO), hevc) shouldBe
-                "[0:0]scale_vaapi=w=1920:h=1080:format=nv12[vout]"
+                "[0:0]scale_vaapi=w=1920:h=1080:format=nv12,tpad=stop_mode=clone:stop=-1[vout]"
         filterGraph(toneMappingBuilder(HardwareAcceleration.NONE, ToneMappingMode.VAAPI), hdr) shouldBe
-                "[0:0]scale=-2:1080,format=yuv420p[vout]"
+                "[0:0]scale=-2:1080,format=yuv420p,tpad=stop_mode=clone:stop=-1[vout]"
     }
 
     test("should add external image subtitle as second input") {
@@ -231,6 +233,6 @@ class FfMpegCommandBuilderTest : FunSpec({
 
         command shouldContainInOrder listOf("-ss", "12.000000", "-i", "/media/movie.sup")
         command.valueOf("-filter_complex") shouldBe
-                "[0:0]format=yuv420p[base];[1:0]scale=1920:1080[sub];[base][sub]overlay=eof_action=pass:repeatlast=0[vout]"
+                "[0:0]format=yuv420p,tpad=stop_mode=clone:stop=-1[base];[1:0]scale=1920:1080[sub];[base][sub]overlay=eof_action=pass:repeatlast=0[vout]"
     }
 })

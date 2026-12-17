@@ -7,6 +7,13 @@ export interface ItemActionTarget {
     customImage?: boolean;
 }
 
+export interface IdentifySearch {
+    title: string;
+    year?: number;
+    tmdbId: string;
+    imdbId: string;
+}
+
 export const IMAGE_TYPE_LABELS: Record<ImageType, string> = {
     POSTER: 'Poster',
     BACKDROP: 'Backdrop',
@@ -34,6 +41,10 @@ export function supportsExternalImages(target: ItemActionTarget): boolean {
 
 export function supportsMetadataEdit(target: ItemActionTarget): boolean {
     return target.type !== 'LIBRARY';
+}
+
+export function supportsIdentify(target: ItemActionTarget): boolean {
+    return target.type === 'MOVIE' || target.type === 'TV_SHOW';
 }
 
 export function supportsSubtitles(target: ItemActionTarget): boolean {

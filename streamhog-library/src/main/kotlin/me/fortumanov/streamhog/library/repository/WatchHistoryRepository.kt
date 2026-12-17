@@ -47,6 +47,7 @@ interface WatchHistoryRepository : JpaRepository<WatchHistory, Long> {
             e.season.number,
             e.id,
             e.number,
+            e.endNumber,
             e.image.id,
             e.title
         ) from WatchHistory wh
@@ -82,6 +83,7 @@ interface WatchHistoryRepository : JpaRepository<WatchHistory, Long> {
             s.number,
             e.id,
             e.number,
+            e.endNumber,
             e.image.id,
             e.title
         ) from NextUpView nuv
@@ -118,6 +120,7 @@ interface WatchHistoryRepository : JpaRepository<WatchHistory, Long> {
             s.number,
             e.id,
             e.number,
+            e.endNumber,
             e.image.id,
             e.title
         ) from NextUpView nuv

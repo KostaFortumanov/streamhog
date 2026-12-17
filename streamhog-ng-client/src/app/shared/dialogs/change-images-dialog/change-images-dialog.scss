@@ -32,57 +32,38 @@
     --candidate-width: 240px;
   }
 
-  &.poster img {
+  &.poster .candidate-image {
     aspect-ratio: 2 / 3;
   }
 
-  &.backdrop img,
-  &.thumbnail img {
+  &.backdrop .candidate-image,
+  &.thumbnail .candidate-image,
+  &.logo .candidate-image {
     aspect-ratio: 16 / 9;
   }
 
-  &.logo img {
-    aspect-ratio: 16 / 9;
+  &.logo .candidate-image img {
     object-fit: contain;
     padding: var(--spacing-2);
+  }
+}
+
+.candidate-image {
+  position: relative;
+  display: block;
+  background-color: var(--bg-tertiary);
+
+  img {
+    object-fit: cover;
   }
 }
 
 .candidate {
   display: flex;
   flex-direction: column;
-  border: 2px solid transparent;
-  border-radius: 8px;
   overflow: hidden;
-  cursor: pointer;
-  background-color: var(--bg-secondary);
 
-  img {
-    display: block;
-    width: 100%;
-    object-fit: cover;
-    background-color: var(--bg-tertiary);
+  .option-info {
+    padding: var(--spacing-1) var(--spacing-2);
   }
-
-  &:hover {
-    border-color: var(--border-color);
-  }
-
-  &[aria-selected='true'] {
-    border-color: var(--primary);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--secondary);
-    outline-offset: 2px;
-  }
-}
-
-.candidate-info {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-1);
-  padding: var(--spacing-1) var(--spacing-2);
-  font-size: 0.75rem;
-  color: var(--text-subtext);
 }

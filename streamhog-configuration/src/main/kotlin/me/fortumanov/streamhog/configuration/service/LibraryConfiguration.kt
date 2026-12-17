@@ -18,6 +18,12 @@ class LibraryConfiguration internal constructor(private val config: Configuratio
     val scanThreads: Int
         get() = config.getInt(keys.SCAN_THREADS)
 
+    val watchForChanges: Boolean
+        get() = config.getBoolean(keys.WATCH_FOR_CHANGES)
+
+    val watchDelaySeconds: Long
+        get() = config.getInt(keys.WATCH_DELAY_SECONDS).toLong()
+
     val ffprobeProbeSize: String?
         get() = config.getString(keys.FFPROBE_PROBE_SIZE).ifBlank { null }
 

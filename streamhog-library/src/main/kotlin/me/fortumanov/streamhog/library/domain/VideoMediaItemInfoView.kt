@@ -40,6 +40,9 @@ data class VideoMediaItemInfoView(
 
     @Column(name = "episode_number")
     val episodeNumber: Int?,
+
+    @Column(name = "episode_end_number")
+    val episodeEndNumber: Int?,
 ) {
 
     fun <T> withEpisodeIds(block: (tvShowId: Long, season: Int, episode: Int) -> T): T? {

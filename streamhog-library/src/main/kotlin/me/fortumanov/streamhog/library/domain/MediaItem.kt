@@ -22,6 +22,9 @@ data class MediaItem(
     @Column(name = "size_bytes")
     val sizeBytes: Long,
 
+    @Column(name = "file_hash")
+    val fileHash: String?,
+
     @Column(name = "total_bitrate")
     val totalBitrate: Long,
 
@@ -32,10 +35,6 @@ data class MediaItem(
     @Column(name = "media_type")
     @Enumerated(EnumType.STRING)
     val mediaType: MediaType,
-
-    @ManyToOne
-    @JoinColumn(name = "library_id")
-    val library: Library,
 
     @Column(name = "date_created")
     val dateCreated: LocalDateTime,

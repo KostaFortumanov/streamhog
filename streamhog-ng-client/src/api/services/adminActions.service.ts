@@ -12,7 +12,7 @@ import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { BASE_PATH_STREAMHOGAPI, CLIENT_CONTEXT_TOKEN_STREAMHOGAPI } from "../tokens";
 import { HttpParamsBuilder } from "../utils/http-params-builder";
-import { RequestOptions, ItemMetadataResponse, ItemMetadataRequest, ImageUrlRequest, RefreshRequest, ImageCandidateResponse } from "../models";
+import { RequestOptions, ItemMetadataResponse, ItemMetadataRequest, ImageUrlRequest, RefreshRequest, IdentifyCandidateResponse, IdentifyRequest, ImageCandidateResponse } from "../models";
 
 @Injectable({ providedIn: "root" })
 export class AdminActionsService {
@@ -176,6 +176,74 @@ export class AdminActionsService {
 
         return this.httpClient.request('post', url, {
             body: formData,
+            observe,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        });
+    }
+
+    findIdentifyCandidates(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, title?: string, year?: number, tmdbId?: string, imdbId?: string, observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<IdentifyCandidateResponse>>;
+    findIdentifyCandidates(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, title?: string, year?: number, tmdbId?: string, imdbId?: string, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<IdentifyCandidateResponse>>>;
+    findIdentifyCandidates(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, title?: string, year?: number, tmdbId?: string, imdbId?: string, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<IdentifyCandidateResponse>>>;
+    findIdentifyCandidates(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, title?: string, year?: number, tmdbId?: string, imdbId?: string, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/api/admin/${target}/${id}/identify`;
+
+        let params = new HttpParams();
+        if (title != null) {
+            params = HttpParamsBuilder.addToHttpParams(params, title, 'title');
+        }
+        if (year != null) {
+            params = HttpParamsBuilder.addToHttpParams(params, year, 'year');
+        }
+        if (tmdbId != null) {
+            params = HttpParamsBuilder.addToHttpParams(params, tmdbId, 'tmdbId');
+        }
+        if (imdbId != null) {
+            params = HttpParamsBuilder.addToHttpParams(params, imdbId, 'imdbId');
+        }
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+        // Advertise the response content type declared in the spec
+        if (!headers.has('Accept')) {
+            headers = headers.set('Accept', 'application/json');
+        }
+
+        return this.httpClient.request('get', url, {
+            observe,
+            headers,
+            params,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        });
+    }
+
+    identify(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, identifyRequest: IdentifyRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
+    identify(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, identifyRequest: IdentifyRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
+    identify(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, identifyRequest: IdentifyRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
+    identify(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, identifyRequest: IdentifyRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/api/admin/${target}/${id}/identify`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+        // Set Content-Type for JSON requests if not already set
+        if (!headers.has('Content-Type')) {
+            headers = headers.set('Content-Type', 'application/json');
+        }
+
+        return this.httpClient.request('post', url, {
+            body: identifyRequest,
             observe,
             headers,
             reportProgress: options?.reportProgress,

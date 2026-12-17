@@ -11,6 +11,7 @@ import org.springframework.cache.annotation.CacheEvict
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.nio.file.Path
 
 @Service
 class MetadataRefreshService(
@@ -161,18 +162,19 @@ class MetadataRefreshService(
             return
         }
 
-        val external = metadataProviders.ordered().firstNotNullOfOrNull {
-            it.findTvEpisodeDetails(
-                episode.season.tvShow.externalIds,
-                episode.season.number,
-                episode.number,
-                episode.season.tvShow.episodeOrder,
-            )
-        } ?: return
+        val endNumber = if (options.replaceMetadata) parseEndNumber(episode) else episode.endNumber
+
+        val external = metadataProviders.findTvEpisodeDetails(
+            externalIds = episode.season.tvShow.externalIds,
+            seasonNumber = episode.season.number,
+            episodeNumbers = episode.number..(endNumber ?: episode.number),
+            episodeOrder = episode.season.tvShow.episodeOrder,
+        ) ?: return
 
         val updated = if (options.replaceMetadata) {
             tvShowService.saveEpisode(
                 episode.copy(
+                    endNumber = endNumber,
                     title = lockedOr(
                         lockedFields = episode.lockedFields,
                         field = MetadataField.TITLE,
@@ -206,6 +208,17 @@ class MetadataRefreshService(
 
         external.image?.takeIf { options.replaceImages || episode.image == null }?.let {
             eventPublisher.publishEvent(EpisodeSavedEvent(updated, it))
+        }
+    }
+
+    private fun parseEndNumber(episode: Episode): Int? {
+        val parsed = runCatching {
+            nameParser.parseSeasonAndEpisode(Path.of(episode.season.tvShow.path), Path.of(episode.mediaItem.path))
+        }.getOrNull()
+        return if (parsed != null && parsed.season == episode.season.number && parsed.episode == episode.number) {
+            parsed.endEpisode
+        } else {
+            episode.endNumber
         }
     }
 

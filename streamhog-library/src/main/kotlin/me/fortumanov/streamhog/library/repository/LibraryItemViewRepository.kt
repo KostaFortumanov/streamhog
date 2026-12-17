@@ -14,7 +14,8 @@ interface LibraryItemViewRepository : JpaRepository<LibraryItemView, LibraryItem
 
     @Query(
         """select distinct mg.genre.name from MovieGenre mg
-        where mg.movie.mediaItem.library.id = :libraryId
+        join MediaItemLibrary mil on mil.mediaItem = mg.movie.mediaItem
+        where mil.library.id = :libraryId
         order by mg.genre.name
     """
     )

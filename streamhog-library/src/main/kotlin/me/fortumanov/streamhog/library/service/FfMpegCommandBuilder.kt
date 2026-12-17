@@ -87,10 +87,15 @@ class FfMpegCommandBuilder(
             add("-an")
         }
 
+        // bounds the padded video to the end of the last segment
+        addAll(listOf("-t", format(plan.end(plan.count - 1) - seek)))
         addAll(listOf("-sn", "-dn", "-output_ts_offset", format(seek), "-muxdelay", "0", "-muxpreload", "0"))
         addAll(listOf("-f", "segment", "-segment_format", "mpegts"))
         if (cutTimes.isNotEmpty()) {
             addAll(listOf("-segment_times", cutTimes.joinToString(","), "-segment_time_delta", "0.05"))
+        } else {
+            // without cut times the segment muxer splits every 2s, the last segment must stay whole
+            addAll(listOf("-segment_time", format(plan.end(plan.count - 1) - seek + 1)))
         }
         addAll(
             listOf(
@@ -114,7 +119,7 @@ class FfMpegCommandBuilder(
                 "format=yuv420p",
             ).joinToString(",")
         }
-        val video = "[0:${videoStream.index}]$filters"
+        val video = "[0:${videoStream.index}]$filters,$PAD_VIDEO"
 
         return if (subtitleInput != null) {
             val subtitleScale = size?.let { [width, height] -> "scale=$width:$height" } ?: "null"
@@ -148,7 +153,7 @@ class FfMpegCommandBuilder(
 
             ToneMappingMode.NONE -> (if (hardwareDecode) "" else "format=nv12,hwupload,") + scaleVaapi(size, "nv12")
         }
-        val video = "[0:${videoStream.index}]$filters"
+        val video = "[0:${videoStream.index}]$filters,$PAD_VIDEO"
 
         return if (subtitleInput != null) {
             val subtitleScale = size?.let { ",${scaleVaapi(it, null)}" }.orEmpty()
@@ -231,5 +236,6 @@ class FfMpegCommandBuilder(
         const val SEGMENT_LIST = "segments.csv"
         private const val COPY_SEEK_OFFSET = 0.2
         private const val KEYFRAME_EPSILON = 0.001
+        private const val PAD_VIDEO = "tpad=stop_mode=clone:stop=-1"
     }
 }

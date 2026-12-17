@@ -4,12 +4,17 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import me.fortumanov.streamhog.errors.NotFoundException
 import me.fortumanov.streamhog.library.domain.ActionTarget
+import me.fortumanov.streamhog.library.domain.ExternalIdType
+import me.fortumanov.streamhog.library.domain.IdentifyQuery
 import me.fortumanov.streamhog.library.domain.ImageOwner
 import me.fortumanov.streamhog.library.domain.ImageType
 import me.fortumanov.streamhog.library.domain.RefreshOptions
+import me.fortumanov.streamhog.library.domain.api.IdentifyCandidateResponse
 import me.fortumanov.streamhog.library.domain.api.ImageCandidateResponse
 import me.fortumanov.streamhog.library.domain.api.ItemMetadataResponse
+import me.fortumanov.streamhog.library.domain.external.ExternalIds
 import me.fortumanov.streamhog.library.service.*
+import me.fortumanov.streamhog.requests.IdentifyRequest
 import me.fortumanov.streamhog.requests.ImageUrlRequest
 import me.fortumanov.streamhog.requests.ItemMetadataRequest
 import me.fortumanov.streamhog.requests.RefreshRequest
@@ -29,6 +34,7 @@ class AdminActionController(
     private val imageManagementService: ImageManagementService,
     private val movieService: MovieService,
     private val metadataEditService: MetadataEditService,
+    private val metadataIdentifyService: MetadataIdentifyService,
 ) {
 
     @PostMapping("/{target}/{id}/refresh")
@@ -96,6 +102,42 @@ class AdminActionController(
         }
     }
 
+    @GetMapping("/{target}/{id}/identify")
+    fun findIdentifyCandidates(
+        @PathVariable target: ActionTarget,
+        @PathVariable id: Long,
+        @RequestParam title: String?,
+        @RequestParam year: Int?,
+        @RequestParam tmdbId: String?,
+        @RequestParam imdbId: String?,
+    ): List<IdentifyCandidateResponse> {
+        val query = IdentifyQuery(
+            title = title,
+            year = year?.toString(),
+            externalIds = externalIds(tmdbId, imdbId),
+        )
+        return when (target) {
+            ActionTarget.TV_SHOW -> findTvShow(id).let { metadataIdentifyService.findTvShowCandidates(query) }
+            ActionTarget.MEDIA_ITEM -> findMovie(id).let { metadataIdentifyService.findMovieCandidates(query) }
+            else -> throw IllegalArgumentException("Only movies and tv shows can be identified")
+        }
+    }
+
+    @PostMapping("/{target}/{id}/identify")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    fun identify(
+        @PathVariable target: ActionTarget,
+        @PathVariable id: Long,
+        @RequestBody request: IdentifyRequest,
+    ) {
+        val externalIds = externalIds(request.tmdbId, request.imdbId)
+        when (target) {
+            ActionTarget.TV_SHOW -> metadataIdentifyService.identifyTvShow(findTvShow(id), externalIds)
+            ActionTarget.MEDIA_ITEM -> metadataIdentifyService.identifyMovie(findMovie(id), externalIds)
+            else -> throw IllegalArgumentException("Only movies and tv shows can be identified")
+        }
+    }
+
     @GetMapping("/{target}/{id}/images")
     fun findImageCandidates(
         @PathVariable target: ActionTarget,
@@ -129,12 +171,21 @@ class AdminActionController(
         @PathVariable type: ImageType,
     ) = imageManagementService.removeCustomImage(findImageOwner(target, id), type)
 
+    private fun externalIds(tmdbId: String?, imdbId: String?): ExternalIds = listOfNotNull(
+        tmdbId?.takeIf { it.isNotBlank() }?.let { ExternalIdType.TMDB to it },
+        imdbId?.takeIf { it.isNotBlank() }?.let { ExternalIdType.IMDB to it },
+    ).toMap()
+
     private fun findImageOwner(target: ActionTarget, id: Long): ImageOwner =
         imageManagementService.findImageOwner(target, id)
             ?: throw NotFoundException("No ${target.name.lowercase()} with id $id found")
 
     private fun findTvShow(id: Long) =
         tvShowService.findTvShowById(id) ?: throw NotFoundException("Tv show with id $id not found")
+
+    private fun findMovie(mediaItemId: Long) =
+        movieService.findMovieByMediaItemId(mediaItemId)
+            ?: throw NotFoundException("Movie with media id [$mediaItemId] not found")
 
     private fun findSeason(id: Long) =
         tvShowService.findSeasonById(id) ?: throw NotFoundException("Season with id $id not found")

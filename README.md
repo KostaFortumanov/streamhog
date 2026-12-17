@@ -58,7 +58,8 @@ It needs JDK 21 and Node.js to build, and `sudo` to install. It also:
 
 The settings are saved to `/etc/streamhog/install.env`, so to upgrade just pull and run `deploy/install.sh`
 again. A variable passed on the command line replaces the saved value. Set `SKIP_BUILD=1` to install
-artifacts you already built. Flyway migrates the database on startup; back up `<DEST>/data/` before upgrading.
+artifacts you already built. Flyway migrates the database on startup, so an upgrade first backs up the
+database (`streamhog-pre-upgrade-*.tar`, see [Backup and restore](#backup-and-restore)); `SKIP_BACKUP=1` skips that.
 
 The service user still needs read access to your media folders (and write access for subtitle downloads); see
 [Media folder permissions](#media-folder-permissions). On SELinux systems
@@ -108,6 +109,24 @@ Use the files in `deploy/` as a reference: `streamhog.service` (systemd unit wit
 `streamhog.nginx.conf` (nginx site) and `nginx.conf` (minimal main config). The service and site files are
 templates: replace the `@PLACEHOLDERS@` the way `install.sh` does.
 
+### Backup and restore
+
+```bash
+deploy/backup.sh                         # database only, while the service keeps running
+deploy/backup.sh --metadata              # also posters, backdrops and other files in <DEST>/data/metadata
+deploy/restore.sh --list                 # list backups
+deploy/restore.sh streamhog-20261217-204100.tar
+```
+
+Backups are tar files in `<DEST>/backups` (`BACKUP_DIR` to change it). `backup.sh` keeps the newest 10
+(`BACKUP_KEEP`, `0` keeps all); for a daily backup, run it from cron or a systemd timer as root.
+
+`restore.sh` asks for confirmation (`-y` to skip it), stops the service, saves the current database as
+`streamhog-pre-restore-*.tar`, restores and starts the service again. If the backup has metadata, the current
+`data/metadata` is moved aside to `metadata.pre-restore-*`. A backup without metadata keeps the current images;
+images the restored database doesn't know about stay on disk unused. Backups from older versions are migrated on
+startup; a backup from a newer version needs that version installed first.
+
 ## First-run setup
 
 On an empty database the app opens a three-step setup wizard:
@@ -123,6 +142,30 @@ On an empty database the app opens a three-step setup wizard:
    *Finish setup* saves them and starts the first scan.
 
 After the scan finishes, the libraries appear in the sidebar.
+
+## Naming your files
+
+**Movies**
+
+```
+Movies/Heat (1995)/Heat (1995).mkv
+Movies/Heat.1995.1080p.mkv
+```
+
+**TV shows**
+
+```
+TV/The Office (2005)/Season 3/The Office S03E01.mkv
+TV/The Office (2005)/The.Office.S03.E01.mkv
+```
+
+**Multi-episode files**
+
+```
+The Office S03E24E25.mkv
+The Office S03E24-E25.mkv
+The Office S03E24-25.mkv
+```
 
 ## Configuration
 

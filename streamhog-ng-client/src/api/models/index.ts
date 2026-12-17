@@ -212,6 +212,11 @@ export interface RefreshRequest {
     replaceImages: boolean;
 }
 
+export interface IdentifyRequest {
+    tmdbId?: string | null;
+    imdbId?: string | null;
+}
+
 export interface CreateUserRequest {
     username: string;
     password: string;
@@ -265,6 +270,7 @@ export interface VideoMediaItemInfoResponse {
     tvShowTitle?: string | null;
     seasonNumber?: number | null;
     episodeNumber?: number | null;
+    episodeEndNumber?: number | null;
     previousMediaItemId?: number | null;
     nextMediaItemId?: number | null;
     audioStreams: Array<StreamResponse>;
@@ -322,6 +328,10 @@ export interface ClientSettingsResponse {
     progressReportIntervalSeconds: number;
     seekBackSeconds: number;
     seekForwardSeconds: number;
+    autoplayEnabled: boolean;
+    idleCheckEnabled: boolean;
+    idleCheckMinutes: number;
+    idleCheckEpisodes: number;
     subtitleFontSize: 'SMALL' | 'MEDIUM' | 'LARGE' | 'EXTRA_LARGE';
     subtitleTextColor: string;
     subtitleBackgroundColor: string;
@@ -417,6 +427,7 @@ export interface MediaItemDetailsResponse {
     seasonLabel?: string | null;
     seasonNumber?: number | null;
     episodeNumber?: number | null;
+    episodeEndNumber?: number | null;
     nextUp: Array<MediaCardItemResponse>;
 }
 
@@ -516,6 +527,17 @@ export interface ImageCandidateResponse {
     height?: number | null;
     language?: string | null;
     source: string;
+}
+
+export interface IdentifyCandidateResponse {
+    title: string;
+    originalTitle?: string | null;
+    year?: number | null;
+    overview?: string | null;
+    posterUrl?: string | null;
+    tmdbId?: string | null;
+    imdbId?: string | null;
+    sources: Array<string>;
 }
 
 export interface SubtitleLanguagesResponse {

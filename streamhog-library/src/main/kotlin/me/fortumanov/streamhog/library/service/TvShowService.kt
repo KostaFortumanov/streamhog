@@ -147,7 +147,7 @@ class TvShowService(
 
     fun findMediaItemIdsByTvShowId(tvShowId: Long): List<Long> = episodeRepository.findMediaItemIdsByTvShowId(tvShowId)
 
-    fun findLibraryByTvShowId(tvShowId: Long): Library? = episodeRepository.findLibraryByTvShowId(tvShowId)
+    fun findLibrariesByTvShowId(tvShowId: Long): List<Library> = episodeRepository.findLibrariesByTvShowId(tvShowId)
 
     fun findTvShowsByLibraryId(libraryId: Long): List<TvShow> = episodeRepository.findTvShowsByLibraryId(libraryId)
 

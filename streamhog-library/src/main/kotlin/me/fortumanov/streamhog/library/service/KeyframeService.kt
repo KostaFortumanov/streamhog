@@ -8,6 +8,7 @@ import java.nio.file.Path
 import java.time.Duration
 import java.util.concurrent.TimeUnit
 import kotlin.io.path.createParentDirectories
+import kotlin.io.path.deleteIfExists
 import kotlin.io.path.exists
 import kotlin.io.path.readLines
 import kotlin.io.path.writeLines
@@ -20,6 +21,10 @@ class KeyframeService(
     private val logger = loggerFor<KeyframeService>()
 
     fun hasCachedKeyframes(mediaItemId: Long): Boolean = cacheFile(mediaItemId).exists()
+
+    fun evictKeyframes(mediaItemId: Long) {
+        cacheFile(mediaItemId).deleteIfExists()
+    }
 
     fun findKeyframes(videoStream: MediaItemStream, timeout: Duration): List<Double>? {
         val cacheFile = cacheFile(videoStream.mediaItem.id)

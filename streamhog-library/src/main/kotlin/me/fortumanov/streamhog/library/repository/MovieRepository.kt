@@ -12,7 +12,13 @@ interface MovieRepository : JpaRepository<Movie, Long> {
 
     fun findMovieByMediaItemId(mediaItemId: Long): Movie?
 
-    fun findByMediaItemLibraryId(libraryId: Long): List<Movie>
+    @Query(
+        """select m from Movie m
+        join MediaItemLibrary mil on mil.mediaItem = m.mediaItem
+        where mil.library.id = :libraryId
+    """
+    )
+    fun findByLibraryId(libraryId: Long): List<Movie>
 
     @Modifying
     @Query(

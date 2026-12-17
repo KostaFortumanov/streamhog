@@ -24,6 +24,7 @@ data class MediaItemWithWatchHistory(
     val seasonNumber: Int?,
     val episodeId: Long?,
     val episodeNumber: Int?,
+    val episodeEndNumber: Int?,
     val episodeThumbnailId: Long?,
     val episodeTitle: String?,
 )

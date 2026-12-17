@@ -94,6 +94,28 @@ object ConfigKeys {
             min = 1,
             max = 16,
         )
+        val WATCH_FOR_CHANGES = key(
+            name = "watch_for_changes",
+            type = ConfigType.BOOLEAN,
+            default = "true",
+            label = "Watch library folders",
+            description = """
+                Scan added, changed and removed files as soon as they change,
+                network shares may not report changes and rely on the scheduled scan
+            """.trimIndent(),
+        )
+        val WATCH_DELAY_SECONDS = key(
+            name = "watch_delay_seconds",
+            type = ConfigType.INTEGER,
+            default = "10",
+            label = "Watch delay (seconds)",
+            description = """
+                How long a folder has to stay unchanged before it is scanned,
+                so files that are still being copied aren't scanned too early
+            """.trimIndent(),
+            min = 1,
+            max = 600,
+        )
         val FFPROBE_PROBE_SIZE = key(
             name = "ffprobe_probe_size",
             type = ConfigType.TEXT,

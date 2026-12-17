@@ -1,5 +1,6 @@
 package me.fortumanov.streamhog.library.service
 
+import me.fortumanov.streamhog.commons.config.CacheKeys
 import me.fortumanov.streamhog.commons.util.alsoIfFalse
 import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.configuration.service.LibraryConfiguration
@@ -8,10 +9,9 @@ import me.fortumanov.streamhog.library.domain.Library
 import me.fortumanov.streamhog.library.domain.LibraryType
 import me.fortumanov.streamhog.library.domain.MediaItemPath
 import org.slf4j.Logger
+import org.springframework.cache.annotation.CacheEvict
 import org.springframework.dao.ConcurrencyFailureException
 import org.springframework.dao.DataIntegrityViolationException
-import me.fortumanov.streamhog.commons.config.CacheKeys
-import org.springframework.cache.annotation.CacheEvict
 import org.springframework.stereotype.Service
 import java.nio.file.Files
 import java.nio.file.Path
@@ -43,7 +43,7 @@ class LibraryScannerService(
 
         try {
             val walkedPaths = availableRoots(library).mapNotNull { path ->
-                runCatching { path to findVideoFiles(path, fileWalkDepth(library)) }.onFailure {
+                runCatching { path to findVideoFiles(path, library.type.scanDepth) }.onFailure {
                     logger.error(
                         "Walking library [{}] path [{}] failed with error [{}]",
                         library.title,
@@ -77,7 +77,7 @@ class LibraryScannerService(
             return
         }
 
-        val [videoFiles, subtitlesPerVideo] = findVideoFiles(tvShowPath, fileWalkDepth(library) - 1)
+        val [videoFiles, subtitlesPerVideo] = findVideoFiles(tvShowPath, library.type.scanDepth - 1)
         scanTvShow(
             tvShowPath = tvShowPath,
             episodePaths = videoFiles,
@@ -107,6 +107,45 @@ class LibraryScannerService(
         }
         val subtitlesPerVideo = subtitleService.matchSubtitles(listOf(mediaItemPath), subtitleFiles)
         mediaItemService.scanAndSaveMediaItem(mediaItemPath, subtitlesPerVideo[mediaItemPath].orEmpty(), library)
+    }
+
+    fun isScanning(libraryId: Long): Boolean = libraryId in scanningLibraryIds
+
+    @CacheEvict(CacheKeys.LIBRARY_FILTER_OPTIONS, allEntries = true)
+    fun scanChangedEntry(library: Library, libraryRoot: Path, entry: Path) {
+        when (library.type) {
+            LibraryType.TV_SHOWS -> if (!entry.isRegularFile()) {
+                scanTvShowFolder(library, entry)
+            }
+
+            LibraryType.MOVIES -> scanMovieEntry(library, libraryRoot, entry)
+        }
+    }
+
+    private fun scanMovieEntry(library: Library, libraryRoot: Path, entry: Path) {
+        val [videoFiles, subtitlesPerVideo] = when {
+            entry.isDirectory() -> findVideoFiles(entry, library.type.scanDepth - 1)
+            libraryRoot.isDirectory() -> findVideoFiles(libraryRoot, 1)
+            else -> emptyList<Path>() to emptyMap()
+        }
+        videoFiles.forEach {
+            runWithRetry(
+                ScanTask("movie [$it]") {
+                    movieScanService.scanMovie(
+                        moviePath = it,
+                        subtitlePaths = subtitlesPerVideo[it].orEmpty(),
+                        library = library,
+                    )
+                },
+                logger,
+            )
+        }
+        removeMissingMediaItems(
+            library = library,
+            availableRoots = availableRoots(library),
+            foundPaths = videoFiles.map { it.absolutePathString() }.toSet(),
+            scope = entry,
+        )
     }
 
     private fun scanTasks(
@@ -179,6 +218,7 @@ class LibraryScannerService(
                         subtitlePaths = subtitlesPerVideo[episodePath].orEmpty(),
                         season = seasonMap.getValue(numbering.season),
                         episodeNumber = numbering.episode,
+                        endEpisodeNumber = numbering.endEpisode,
                         library = library,
                     )
                 },
@@ -207,7 +247,7 @@ class LibraryScannerService(
         if (missing.isEmpty()) return
 
         missing.forEach { logger.info("Removing missing media item [{}] from library [{}]", it.path, library.title) }
-        libraryDeletionService.deleteMediaItems(missing.map { it.id })
+        libraryDeletionService.removeMediaItems(library, missing.map { it.id })
     }
 
     private fun availableRoots(library: Library) = library.paths
@@ -226,11 +266,6 @@ class LibraryScannerService(
             val showFolder = libraryPath.relativize(episodePath).getName(0)
             libraryPath.resolve(showFolder).takeIf { it.isDirectory() }?.let { it to episodePath }
         }.groupBy({ it.first }, { it.second })
-
-    private fun fileWalkDepth(library: Library) = when (library.type) {
-        LibraryType.MOVIES -> 2
-        LibraryType.TV_SHOWS -> 3
-    }
 
     companion object {
 

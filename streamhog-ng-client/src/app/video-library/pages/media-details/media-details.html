@@ -7,7 +7,11 @@
           <svg lucideChevronRight></svg>
           <a [routerLink]="['/tv_show', info.tvShowId, 'season', info.seasonNumber]">{{ info.seasonLabel }}</a>
           <svg lucideChevronRight></svg>
-          <span class="current">Episode {{ info.episodeNumber }}</span>
+          @if (info.episodeEndNumber) {
+            <span class="current">Episodes {{ info.episodeNumber }}–{{ info.episodeEndNumber }}</span>
+          } @else {
+            <span class="current">Episode {{ info.episodeNumber }}</span>
+          }
         </nav>
         <h1>{{ info.title }}</h1>
       } @else if (info.logoUrl) {
@@ -70,13 +74,13 @@
   @if (info.overview) {
     <section>
       <h2>Overview</h2>
-      <p class="text-subtext">{{ info.overview }}</p>
+      <p class="text-subtext overview">{{ info.overview }}</p>
     </section>
   }
 
   @if (info.cast.length) {
     <streamhog-horizontal-scroller header="Cast">
-      @for (person of info.cast; track person.personId) {
+      @for (person of info.cast; track castKey(person)) {
         <streamhog-cast-card [personId]="person.personId"
                              [name]="person.name"
                              [character]="person.character ?? null"
@@ -87,7 +91,7 @@
 
   @if (info.guestStars.length) {
     <streamhog-horizontal-scroller header="Guest Stars">
-      @for (person of info.guestStars; track person.personId) {
+      @for (person of info.guestStars; track castKey(person)) {
         <streamhog-cast-card [personId]="person.personId"
                              [name]="person.name"
                              [character]="person.character ?? null"

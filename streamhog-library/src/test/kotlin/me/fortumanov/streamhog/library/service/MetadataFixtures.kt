@@ -1,6 +1,7 @@
 package me.fortumanov.streamhog.library.service
 
 import me.fortumanov.streamhog.library.domain.*
+import me.fortumanov.streamhog.library.domain.external.ExternalEpisode
 import me.fortumanov.streamhog.library.domain.external.ExternalTvShow
 import java.time.LocalDate
 
@@ -55,5 +56,32 @@ object MetadataFixtures {
         overview = null,
         releaseDate = null,
         tvShow = tvShow,
+    )
+
+    fun episode(
+        path: String,
+        number: Int,
+        endNumber: Int? = null,
+        season: Season = season(),
+    ) = Episode(
+        id = 3L,
+        title = "Episode $number",
+        number = number,
+        endNumber = endNumber,
+        overview = null,
+        releaseDate = null,
+        mediaItem = PlaybackFixtures.mediaItem(path = path),
+        season = season,
+        externalIds = emptyMap(),
+    )
+
+    fun externalEpisode(title: String, overview: String? = null) = ExternalEpisode(
+        title = title,
+        overview = overview,
+        releaseDate = null,
+        externalIds = emptyMap(),
+        ratings = emptyList(),
+        image = null,
+        people = emptyList(),
     )
 }
