@@ -9,20 +9,6 @@ import org.springframework.stereotype.Repository
 @Repository
 interface LibraryCleanupRepository : JpaRepository<Library, Long> {
 
-    @Query("select distinct e.season.tvShow.id from Episode e where e.mediaItem.library.id = :libraryId")
-    fun findTvShowIds(libraryId: Long): List<Long>
-
-    @Query(
-        """select i.id from Image i
-        where exists (
-            select 1 from Movie m where m.mediaItem.library.id = :libraryId
-            and i.id in (m.poster.id, m.backdrop.id, m.thumbnail.id, m.logo.id)
-        )
-        or exists (select 1 from Episode e where e.mediaItem.library.id = :libraryId and e.image.id = i.id)
-    """
-    )
-    fun findMediaImageIds(libraryId: Long): List<Long>
-
     @Query(
         """select t.id from TvShow t where t.id in :tvShowIds and not exists (
             select 1 from Episode e where e.season.tvShow.id = t.id and e.mediaItem is not null

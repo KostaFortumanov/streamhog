@@ -23,7 +23,7 @@ class MovieService(
 
     fun saveMovie(movie: Movie): Movie = repository.save(movie)
 
-    fun findMoviesByLibraryId(libraryId: Long): List<Movie> = repository.findByMediaItemLibraryId(libraryId)
+    fun findMoviesByLibraryId(libraryId: Long): List<Movie> = repository.findByLibraryId(libraryId)
 
     @Transactional
     fun updateMovieImages(movie: Movie, images: List<Image>) {

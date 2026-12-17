@@ -12,6 +12,7 @@ class LibraryRefreshService(
     private val metadataRefreshService: MetadataRefreshService,
     private val tvShowService: TvShowService,
     private val movieService: MovieService,
+    private val mediaItemService: MediaItemService,
 ) {
 
     private val logger = loggerFor<LibraryRefreshService>()
@@ -32,7 +33,7 @@ class LibraryRefreshService(
 
     @Async
     fun refreshTvShow(tvShow: TvShow, options: RefreshOptions) {
-        tvShowService.findLibraryByTvShowId(tvShow.id)?.let { library ->
+        tvShowService.findLibrariesByTvShowId(tvShow.id).forEach { library ->
             safely("tv show folder", tvShow.id) {
                 libraryScannerService.scanTvShowFolder(library, Path.of(tvShow.path))
             }
@@ -42,7 +43,7 @@ class LibraryRefreshService(
 
     @Async
     fun refreshSeason(season: Season, options: RefreshOptions) {
-        tvShowService.findLibraryByTvShowId(season.tvShow.id)?.let { library ->
+        tvShowService.findLibrariesByTvShowId(season.tvShow.id).forEach { library ->
             safely("season folder", season.id) {
                 libraryScannerService.scanTvShowFolder(library, Path.of(season.tvShow.path), season.number)
             }
@@ -52,8 +53,10 @@ class LibraryRefreshService(
 
     @Async
     fun refreshMediaItem(mediaItem: MediaItem, options: RefreshOptions) {
-        safely("media item file", mediaItem.id) {
-            libraryScannerService.rescanMediaItemFile(mediaItem.library, Path.of(mediaItem.path))
+        mediaItemService.findLibrariesByMediaItemId(mediaItem.id).forEach { library ->
+            safely("media item file", mediaItem.id) {
+                libraryScannerService.rescanMediaItemFile(library, Path.of(mediaItem.path))
+            }
         }
 
         val movie = movieService.findMovieByMediaItemId(mediaItem.id)

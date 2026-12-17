@@ -18,6 +18,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.BasicFileAttributes
 import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 import kotlin.io.path.absolutePathString
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
@@ -37,7 +38,11 @@ class MediaItemService(
     private val mapper: Mapper,
     private val subtitleService: SubtitleService,
     private val subtitlesConfiguration: UserSubtitlesConfiguration,
+    private val keyframeService: KeyframeService,
+    private val mediaItemLibraryRepository: MediaItemLibraryRepository,
 ) {
+
+    private val logger = loggerFor<MediaItemService>()
 
     fun findMediaItemDetails(mediaItemId: Long, user: StreamhogUser): MediaItemDetailsResponse? =
         repository.findByIdOrNull(mediaItemId)?.let { mediaItem ->
@@ -95,15 +100,29 @@ class MediaItemService(
     fun findMediaItemPathsByLibraryId(libraryId: Long): List<MediaItemPath> =
         repository.findPathsByLibraryId(libraryId)
 
+    fun findLibrariesByMediaItemId(mediaItemId: Long): List<Library> =
+        mediaItemLibraryRepository.findLibrariesByMediaItemId(mediaItemId)
+
     @Transactional
     fun scanAndSaveMediaItem(mediaItemPath: Path, subtitlePaths: List<Path>, library: Library): MediaItem? {
-        val existingMediaItem = repository.findByPathAndLibraryId(mediaItemPath.absolutePathString(), library.id)
+        val existingMediaItem = repository.findByPath(mediaItemPath.absolutePathString())
+        val fileAttributes = Files.readAttributes(mediaItemPath, BasicFileAttributes::class.java)
         return if (existingMediaItem != null) {
-            syncSubtitles(existingMediaItem, subtitlePaths)
+            if (existingMediaItem.type != mediaItemType(library)) {
+                logger.warn(
+                    "Skipping [{}] in library [{}], it's already a [{}] in another library",
+                    mediaItemPath,
+                    library.title,
+                    existingMediaItem.type,
+                )
+                return null
+            }
+            addToLibrary(existingMediaItem, library)
+            val mediaItem = updateIfModified(existingMediaItem, mediaItemPath, fileAttributes)
+            syncSubtitles(mediaItem, subtitlePaths)
             null
         } else {
             ffProbeService.probeFile(mediaItemPath)?.let { mediaInfo ->
-                val fileAttributes = Files.readAttributes(mediaItemPath, BasicFileAttributes::class.java)
                 repository.save(
                     MediaItem(
                         id = 0L,
@@ -111,18 +130,16 @@ class MediaItemService(
                         container = mediaInfo.container,
                         durationMillis = mediaInfo.durationMillis,
                         sizeBytes = mediaInfo.sizeBytes,
+                        fileHash = fileHash(mediaItemPath),
                         totalBitrate = mediaInfo.totalBitrate,
-                        type = when (library.type) {
-                            LibraryType.MOVIES -> MediaItemType.MOVIE
-                            LibraryType.TV_SHOWS -> MediaItemType.EPISODE
-                        },
+                        type = mediaItemType(library),
                         mediaType = MediaType.VIDEO,
-                        library = library,
                         dateCreated = fileAttributes.creationTime().toLocalDateTime(),
-                        dateLastModified = fileAttributes.lastModifiedTime().toLocalDateTime(),
+                        dateLastModified = lastModified(fileAttributes),
                         dateAdded = LocalDateTime.now(),
                     )
                 ).also { mediaItem ->
+                    addToLibrary(mediaItem, library)
                     val externalSubtitles = subtitlePaths.mapIndexed { index, path ->
                         subtitleService.parseExternalSubtitle(path, index, mediaItem)
                     }
@@ -155,10 +172,13 @@ class MediaItemService(
 
     @Transactional
     fun addExternalSubtitle(mediaItem: MediaItem, subtitlePath: Path): MediaItemStream {
-        val maxIndex = mediaItemStreamRepository.findAllByMediaItemAndTypeAndExternalIsTrue(
+        val existing = mediaItemStreamRepository.findAllByMediaItemAndTypeAndExternalIsTrue(
             mediaItem = mediaItem,
             type = MediaStreamType.SUBTITLE,
-        ).maxOfOrNull { it.index } ?: -1
+        )
+        existing.firstOrNull { it.path == subtitlePath.absolutePathString() }?.let { return it }
+
+        val maxIndex = existing.maxOfOrNull { it.index } ?: -1
 
         return mediaItemStreamRepository.save(
             subtitleService.parseExternalSubtitle(subtitlePath, maxIndex + 1, mediaItem)
@@ -168,6 +188,94 @@ class MediaItemService(
     fun removeExternalSubtitle(stream: MediaItemStream) {
         require(stream.external && stream.type == MediaStreamType.SUBTITLE) { "Only external subtitles can be removed" }
         mediaItemStreamRepository.delete(stream)
+    }
+
+    private fun mediaItemType(library: Library): MediaItemType = when (library.type) {
+        LibraryType.MOVIES -> MediaItemType.MOVIE
+        LibraryType.TV_SHOWS -> MediaItemType.EPISODE
+    }
+
+    private fun addToLibrary(mediaItem: MediaItem, library: Library) {
+        if (!mediaItemLibraryRepository.existsByMediaItemIdAndLibraryId(mediaItem.id, library.id)) {
+            mediaItemLibraryRepository.save(MediaItemLibrary(id = 0L, mediaItem = mediaItem, library = library))
+        }
+    }
+
+    private fun updateIfModified(
+        mediaItem: MediaItem,
+        mediaItemPath: Path,
+        fileAttributes: BasicFileAttributes,
+    ): MediaItem {
+        val lastModified = lastModified(fileAttributes)
+        val sizeChanged = fileAttributes.size() != mediaItem.sizeBytes
+        val timeChanged = lastModified != mediaItem.dateLastModified.truncatedTo(ChronoUnit.MILLIS)
+
+        if (!sizeChanged && !timeChanged) {
+            if (mediaItem.fileHash != null) return mediaItem
+            return fileHash(mediaItemPath)?.let { repository.save(mediaItem.copy(fileHash = it)) } ?: mediaItem
+        }
+
+        val fileHash = fileHash(mediaItemPath)
+        if (!sizeChanged && fileHash != null && fileHash == mediaItem.fileHash) {
+            logger.debug("Media item [{}] has a new modified time but the same content", mediaItemPath)
+            return repository.save(mediaItem.copy(dateLastModified = lastModified))
+        }
+
+        return updateModifiedMediaItem(mediaItem, mediaItemPath, lastModified, fileHash) ?: mediaItem
+    }
+
+    private fun lastModified(fileAttributes: BasicFileAttributes): LocalDateTime =
+        fileAttributes.lastModifiedTime().toLocalDateTime().truncatedTo(ChronoUnit.MILLIS)
+
+    private fun fileHash(mediaItemPath: Path): String? = runCatching { MovieHash.compute(mediaItemPath) }
+        .onFailure { logger.warn("Hashing [{}] failed with error [{}]", mediaItemPath, it.message) }
+        .getOrNull()
+
+    private fun updateModifiedMediaItem(
+        mediaItem: MediaItem,
+        mediaItemPath: Path,
+        lastModified: LocalDateTime,
+        fileHash: String?,
+    ): MediaItem? {
+        val mediaInfo = ffProbeService.probeFile(mediaItemPath)
+        if (mediaInfo == null) {
+            logger.warn("Probing modified media item [{}] failed, keeping its previous streams", mediaItemPath)
+            return null
+        }
+
+        logger.info("Updating streams and chapters of modified media item [{}]", mediaItemPath)
+        val updated = repository.save(
+            mediaItem.copy(
+                container = mediaInfo.container,
+                durationMillis = mediaInfo.durationMillis,
+                sizeBytes = mediaInfo.sizeBytes,
+                fileHash = fileHash,
+                totalBitrate = mediaInfo.totalBitrate,
+                dateLastModified = lastModified,
+            )
+        )
+
+        val previousStreams = mediaItemStreamRepository.findAllByMediaItemIdOrderByIndex(mediaItem.id)
+            .filterNot { it.external }
+        val previousByKey = previousStreams.associateBy { Triple(it.index, it.type, it.language) }
+        val streams = mediaInfo.streams.map { probed ->
+            val stream = toMediaItemStream(probed, updated)
+            previousByKey[Triple(stream.index, stream.type, stream.language)]
+                ?.let { stream.copy(id = it.id) }
+                ?: stream
+        }
+        val keptIds = streams.map { it.id }.toSet()
+        mediaItemStreamRepository.deleteAll(previousStreams.filter { it.id !in keptIds })
+        mediaItemStreamRepository.saveAll(streams)
+
+        mediaItemChapterRepository.deleteByMediaItemId(mediaItem.id)
+        mediaItemChapterRepository.saveAll(mediaInfo.chapters.map { toMediaItemChapter(it, updated) })
+
+        keyframeService.evictKeyframes(mediaItem.id)
+        subtitleService.evictExtractedSubtitles(
+            previousStreams.filter { it.type == MediaStreamType.SUBTITLE }.map { it.id }
+        )
+        return updated
     }
 
     private fun syncSubtitles(mediaItem: MediaItem, subtitlePaths: List<Path>) {

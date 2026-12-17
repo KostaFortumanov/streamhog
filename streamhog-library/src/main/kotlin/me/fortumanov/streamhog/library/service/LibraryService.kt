@@ -9,12 +9,14 @@ import me.fortumanov.streamhog.library.domain.*
 import me.fortumanov.streamhog.library.domain.api.LibraryFilterOptionsResponse
 import me.fortumanov.streamhog.library.domain.api.LibraryItemResponse
 import me.fortumanov.streamhog.library.domain.api.RecentlyAddedSectionResponse
+import me.fortumanov.streamhog.library.event.LibrariesChangedEvent
 import me.fortumanov.streamhog.library.repository.LibraryItemSpecifications
 import me.fortumanov.streamhog.library.repository.LibraryItemViewRepository
 import me.fortumanov.streamhog.library.repository.LibraryRepository
 import me.fortumanov.streamhog.library.repository.UserLibraryOrderRepository
 import me.fortumanov.streamhog.security.domain.StreamhogUser
 import org.springframework.cache.annotation.Cacheable
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.data.jpa.domain.Specification
@@ -36,6 +38,7 @@ class LibraryService(
     private val imageDownloadService: ImageDownloadService,
     private val mapper: Mapper,
     private val libraryConfiguration: LibraryConfiguration,
+    private val eventPublisher: ApplicationEventPublisher,
 ) {
 
     private val logger = loggerFor<LibraryService>()
@@ -69,7 +72,7 @@ class LibraryService(
 
     @Transactional
     fun createLibrary(title: String, type: LibraryType, paths: List<String>): Library {
-        val trimmedTitle = validateLibrary(title, paths)
+        val trimmedTitle = validateLibrary(title, type, paths)
         val slug = uniqueSlug(trimmedTitle, null)
         logger.info("Creating library [{}] with paths {}", trimmedTitle, paths)
         return repository.save(
@@ -83,12 +86,12 @@ class LibraryService(
                 image = null,
                 dateLastRefreshed = null,
             )
-        )
+        ).also { eventPublisher.publishEvent(LibrariesChangedEvent) }
     }
 
     @Transactional
     fun updateLibrary(library: Library, title: String, paths: List<String>): Library {
-        val trimmedTitle = validateLibrary(title, paths, library.id)
+        val trimmedTitle = validateLibrary(title, library.type, paths, library.id)
         logger.info("Updating library [{}] with paths {}", trimmedTitle, paths)
         return repository.save(
             library.copy(
@@ -96,7 +99,7 @@ class LibraryService(
                 slug = if (trimmedTitle == library.title) library.slug else uniqueSlug(trimmedTitle, library.id),
                 paths = paths.map(String::trim).distinct(),
             )
-        )
+        ).also { eventPublisher.publishEvent(LibrariesChangedEvent) }
     }
 
     @Transactional
@@ -106,8 +109,14 @@ class LibraryService(
         ids.forEachIndexed { index, id -> repository.updateSort(id, index) }
     }
 
-    fun findFeaturedItems(user: StreamhogUser): List<LibraryItemResponse> =
-        repository.findFeaturedItems(user.id).map(::mapToLibraryItemResponse)
+    fun findFeaturedItems(user: StreamhogUser): List<LibraryItemResponse> {
+        val keys = repository.findFeaturedItemKeys(user.id)
+        if (keys.isEmpty()) return emptyList()
+
+        val items = repository.findLibraryItemsByIds(user.id, keys.map { it.id }.toSet())
+            .associateBy { LibraryItemKey(it.libraryType, it.id) }
+        return keys.mapNotNull { items[it] }.map(::mapToLibraryItemResponse)
+    }
 
     fun findLibraryItems(library: Library, user: StreamhogUser, filter: LibraryItemFilter): List<LibraryItemResponse> {
         val specification = Specification.allOf(
@@ -144,7 +153,7 @@ class LibraryService(
         type = type,
         ids = ids,
         userId = userId
-    ).map(::mapToLibraryItemResponse)
+    ).distinctBy { it.id }.map(::mapToLibraryItemResponse)
 
     fun findRecentlyAdded(user: StreamhogUser): List<RecentlyAddedSectionResponse> =
         findLibrariesForUser(user.id).map { library ->
@@ -245,7 +254,7 @@ class LibraryService(
         )
     }
 
-    private fun validateLibrary(title: String, paths: List<String>, id: Long? = null): String {
+    private fun validateLibrary(title: String, type: LibraryType, paths: List<String>, id: Long? = null): String {
         val trimmedTitle = title.trim()
         require(trimmedTitle.isNotEmpty()) { "Title is required" }
         require(repository.findAll().none { it.id != id && it.title.equals(trimmedTitle, ignoreCase = true) }) {
@@ -253,7 +262,21 @@ class LibraryService(
         }
         require(paths.isNotEmpty()) { "At least one path is required" }
         paths.forEach { require(Path.of(it.trim()).isDirectory()) { "[$it] is not a directory" } }
+        validateNoOverlapWithOtherType(type, paths, id)
         return trimmedTitle
+    }
+
+    private fun validateNoOverlapWithOtherType(type: LibraryType, paths: List<String>, id: Long?) {
+        val newPaths = paths.map { Path.of(it.trim()).toAbsolutePath().normalize() }
+        repository.findAll().filter { it.id != id && it.type != type }.forEach { other ->
+            other.paths.map { Path.of(it).toAbsolutePath().normalize() }.forEach { otherPath ->
+                newPaths.forEach { path ->
+                    require(!path.startsWith(otherPath) && !otherPath.startsWith(path)) {
+                        "Movie and tv show libraries can't share folders: [$path] overlaps [${other.title}]"
+                    }
+                }
+            }
+        }
     }
 
     private fun uniqueSlug(title: String, id: Long?): String {
