@@ -71,6 +71,7 @@ class MediaItemService(
                 tvShowTitle = info.tvShowTitle,
                 seasonNumber = info.seasonNumber,
                 episodeNumber = info.episodeNumber,
+                episodeEndNumber = info.episodeEndNumber,
                 previousMediaItemId = info.withEpisodeIds(episodeRepository::findPrevEpisodeMediaItemId),
                 nextMediaItemId = info.withEpisodeIds(episodeRepository::findNextEpisodeMediaItemId),
                 chapters = chapters,
@@ -269,6 +270,7 @@ class MediaItemService(
                 seasonLabel = episode.season.label,
                 seasonNumber = episode.season.number,
                 episodeNumber = episode.number,
+                episodeEndNumber = episode.endNumber,
                 nextUp = nextUp,
             )
         }

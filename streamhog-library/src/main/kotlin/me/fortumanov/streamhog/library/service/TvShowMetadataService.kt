@@ -75,16 +75,20 @@ class TvShowMetadataService(
         })
 
         episodePersonRepository.saveAll(
-            commonExternalMetadataImportService.findOrCreatePeople(externalPeople).map { [externalPerson, person] ->
-                EpisodePerson(
-                    id = 0L,
-                    episode = episode,
-                    person = person,
-                    role = externalPerson.character ?: externalPerson.role,
-                    episodePersonType = externalPerson.episodePersonType,
-                    sort = externalPerson.order,
-                )
-            }
+            commonExternalMetadataImportService.findOrCreatePeople(externalPeople)
+                .distinctBy { [externalPerson, person] ->
+                    person.id to (externalPerson.character ?: externalPerson.role)
+                }
+                .map { [externalPerson, person] ->
+                    EpisodePerson(
+                        id = 0L,
+                        episode = episode,
+                        person = person,
+                        role = externalPerson.character ?: externalPerson.role,
+                        episodePersonType = externalPerson.episodePersonType,
+                        sort = externalPerson.order,
+                    )
+                }
         )
     }
 

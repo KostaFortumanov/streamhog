@@ -1,5 +1,6 @@
 package me.fortumanov.streamhog.library.service
 
+import me.fortumanov.streamhog.commons.config.CacheKeys
 import me.fortumanov.streamhog.commons.util.alsoIfFalse
 import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.configuration.service.LibraryConfiguration
@@ -8,10 +9,9 @@ import me.fortumanov.streamhog.library.domain.Library
 import me.fortumanov.streamhog.library.domain.LibraryType
 import me.fortumanov.streamhog.library.domain.MediaItemPath
 import org.slf4j.Logger
+import org.springframework.cache.annotation.CacheEvict
 import org.springframework.dao.ConcurrencyFailureException
 import org.springframework.dao.DataIntegrityViolationException
-import me.fortumanov.streamhog.commons.config.CacheKeys
-import org.springframework.cache.annotation.CacheEvict
 import org.springframework.stereotype.Service
 import java.nio.file.Files
 import java.nio.file.Path
@@ -179,6 +179,7 @@ class LibraryScannerService(
                         subtitlePaths = subtitlesPerVideo[episodePath].orEmpty(),
                         season = seasonMap.getValue(numbering.season),
                         episodeNumber = numbering.episode,
+                        endEpisodeNumber = numbering.endEpisode,
                         library = library,
                     )
                 },

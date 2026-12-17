@@ -1,8 +1,8 @@
 package me.fortumanov.streamhog.library.domain
 
 import jakarta.persistence.*
-import me.fortumanov.streamhog.library.converter.MetadataFieldsConverter
 import me.fortumanov.streamhog.library.converter.ExternalIdsConverter
+import me.fortumanov.streamhog.library.converter.MetadataFieldsConverter
 import me.fortumanov.streamhog.library.domain.external.ExternalIds
 import java.time.LocalDate
 
@@ -18,6 +18,9 @@ data class Episode(
 
     @Column(name = "number")
     val number: Int,
+
+    @Column(name = "end_number")
+    val endNumber: Int? = null,
 
     @Column(name = "overview")
     val overview: String?,

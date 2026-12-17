@@ -28,8 +28,16 @@ class NameParser {
     val episodeAndSeasonRegex = listOf(
         Regex("""[Ss](\d+)[Ee](\d+)"""),
         Regex("""[Ss](\d+)\.[Ee](\d+)"""),
-        Regex("""[Ss](\d+)[Ee](\d+)"""),
     )
+
+    // S03E24E25
+    // S03E24-E25
+    // S03E24.E25
+    // S03E24_E25
+    // S03E24-25
+    // S03E24-S03E25
+    // S03E23E24E25
+    val episodeRangeContinuationRegex = Regex("""(?:[-_.]?[Ee]|-|-[Ss]\d+[Ee])(\d{1,3})(?![\dpPiIkK])""")
 
     fun parseNameAndYear(filePath: Path, libraryPaths: List<String>): ParsedFileName {
         val libraryPath = libraryPaths.map { Path.of(it) }.firstOrNull { filePath.startsWith(it) }
@@ -48,19 +56,30 @@ class NameParser {
     fun parseSeasonAndEpisode(tvShowPath: Path, episodePath: Path): ParsedEpisodeNumbering {
         val path = episodePath.relativeTo(tvShowPath)
 
-        val episodeAndSeason = episodeAndSeasonRegex.firstNotNullOfOrNull {
+        val episodeAndSeasonMatch = episodeAndSeasonRegex.firstNotNullOfOrNull {
             it.find(path.name)
-        }?.groupValues
+        }
+        val episodeAndSeason = episodeAndSeasonMatch?.groupValues
         val season = seasonFolderRegex.firstNotNullOfOrNull {
             path.parent?.name?.let { seasonFolderPath -> it.find(seasonFolderPath) }
         }?.groupValues?.get(1)?.toIntOrNull()
         val episode = Regex("""(\d+)""").find(path.name)?.groupValues?.get(1)?.toIntOrNull()
 
+        val parsedEpisode = episodeAndSeason?.get(2)?.toIntOrNull() ?: episode ?: 0
+
         return ParsedEpisodeNumbering(
             season = episodeAndSeason?.get(1)?.toIntOrNull() ?: season ?: 0,
-            episode = episodeAndSeason?.get(2)?.toIntOrNull() ?: episode ?: 0,
+            episode = parsedEpisode,
+            endEpisode = episodeAndSeasonMatch?.let { parseEndEpisode(path.name, it.range.last + 1, parsedEpisode) },
         )
     }
+
+    private fun parseEndEpisode(fileName: String, startIndex: Int, episode: Int): Int? =
+        generateSequence(episodeRangeContinuationRegex.matchAt(fileName, startIndex)) {
+            episodeRangeContinuationRegex.matchAt(fileName, it.range.last + 1)
+        }.lastOrNull()
+            ?.groupValues?.get(1)?.toInt()
+            ?.takeIf { it > episode }
 
     fun parseSubtitle(subtitlePath: Path, mediaPath: Path): ParsedSubtitle {
         val defaultTag = "default"

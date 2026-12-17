@@ -10,7 +10,8 @@ select mi.id,
        ts.id                                               as tv_show_id,
        ts.title                                            as tv_show_title,
        s.number                                            as season_number,
-       e.number                                            as episode_number
+       e.number                                            as episode_number,
+       e.end_number                                        as episode_end_number
 from media_items mi
          left join movies m on mi.id = m.media_item_id and mi.type = 'MOVIE'
          left join episodes e on mi.id = e.media_item_id and mi.type = 'EPISODE'
