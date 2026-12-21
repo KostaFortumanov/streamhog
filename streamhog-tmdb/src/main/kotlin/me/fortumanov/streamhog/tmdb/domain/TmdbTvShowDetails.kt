@@ -108,7 +108,7 @@ data class TmdbTvShowDetails(
     val episodeGroups: TmdbResultsListResponse<TmdbEpisodeGroupSummary> = TmdbResultsListResponse(emptyList()),
 ) : TmdbIds {
 
-    override val imdbId: String
+    override val imdbId: String?
         get() = externalIds.imdbId
 }
 
