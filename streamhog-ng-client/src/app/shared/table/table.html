@@ -1,0 +1,39 @@
+@if (page().items.length) {
+  <div class="table-container">
+    <table [attr.aria-label]="label()" [attr.aria-busy]="loading()">
+      <thead>
+      <tr>
+        @for (column of columns(); track column) {
+          <th scope="col">{{ column.header() }}</th>
+        }
+      </tr>
+      </thead>
+      <tbody>
+        @for (item of page().items; track item.id) {
+          <tr>
+            @for (column of columns(); track column) {
+              <td [class.secondary]="column.secondary()">
+                <ng-container [ngTemplateOutlet]="column.template" [ngTemplateOutletContext]="{ $implicit: item }"/>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <p class="text-subtext">{{ emptyText() }}</p>
+}
+@if (page().page > 0 || hasNext()) {
+  <nav class="pager" [attr.aria-label]="label() + ' pages'">
+    <button type="button" class="btn btn-secondary" [disabled]="page().page === 0 || loading()"
+            (click)="pageChange.emit(page().page - 1)">
+      Previous
+    </button>
+    <span class="text-small-muted" aria-live="polite">{{ range() }}</span>
+    <button type="button" class="btn btn-secondary" [disabled]="!hasNext() || loading()"
+            (click)="pageChange.emit(page().page + 1)">
+      Next
+    </button>
+  </nav>
+}

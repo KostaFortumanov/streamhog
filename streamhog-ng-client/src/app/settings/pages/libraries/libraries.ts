@@ -9,7 +9,7 @@ import {
     LucidePencil,
     LucidePlus,
     LucideRefreshCw,
-    LucideTrash2,
+    LucideTrash,
     LucideTv,
 } from '@lucide/angular';
 import { AdminLibrariesService, LibrarySettingsResponse } from '../../../../api';
@@ -32,7 +32,7 @@ import { LibraryOrderService } from '../../library-order.service';
         DateFormatPipe,
         LucidePlus,
         LucidePencil,
-        LucideTrash2,
+        LucideTrash,
         LucideRefreshCw,
         LucideArrowUp,
         LucideArrowDown,

@@ -39,6 +39,9 @@ data class WatchHistory(
     @JoinColumn(name = "subtitle_stream_id")
     val subtitleStream: MediaItemStream?,
 
+    @Column(name = "last_streamed")
+    val lastStreamed: LocalDateTime?,
+
     @Column(name = "last_played")
     val lastPlayed: LocalDateTime = LocalDateTime.now(),
 ) {

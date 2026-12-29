@@ -1,0 +1,35 @@
+<div class="filters">
+  <div class="field">
+    <span class="field-label" id="user-label">User</span>
+    <streamhog-select role="group" aria-labelledby="user-label" [options]="userOptions()" bindLabel="label"
+                      [value]="user()" (change)="selectedUser.set($event)"/>
+  </div>
+  <div class="field">
+    <span class="field-label" id="period-label">Period</span>
+    <streamhog-select role="group" aria-labelledby="period-label" [options]="periods" bindLabel="label"
+                      [value]="period()" (change)="period.set($event)"/>
+  </div>
+  <div class="field">
+    <span class="field-label" id="grouping-label">Show per</span>
+    <streamhog-select role="group" aria-labelledby="grouping-label" [options]="period().groupings" bindLabel="label"
+                      [disabled]="period().groupings.length === 1" [value]="grouping()"
+                      (change)="grouping.set($event)"/>
+  </div>
+</div>
+
+<section aria-labelledby="watch-time-heading">
+  <streamhog-watch-time [userId]="userId()" [period]="period().value" [grouping]="grouping().value"/>
+</section>
+
+<section aria-labelledby="history-heading">
+  <h2 id="history-heading">Recently watched</h2>
+  <p class="text-small-muted mb-2">Items marked as watched by hand aren't included.</p>
+  @if (recentlyWatched.error()) {
+    <p class="text-subtext">Failed loading activity.</p>
+  } @else if (shown(); as shown) {
+    <streamhog-recently-watched [page]="shown" [loading]="recentlyWatched.isLoading()"
+                                (pageChange)="page.set($event)"/>
+  } @else {
+    <streamhog-loading inline/>
+  }
+</section>

@@ -8,7 +8,7 @@ import {
     LucideClapperboard,
     LucidePencil,
     LucidePlus,
-    LucideTrash2,
+    LucideTrash,
     LucideTv,
 } from '@lucide/angular';
 import { AdminLibrariesService, LibrarySettingsResponse } from '../../../../api';
@@ -30,7 +30,7 @@ import { errorMessage } from '../../../settings/error-message';
         LucideClapperboard,
         LucidePencil,
         LucidePlus,
-        LucideTrash2,
+        LucideTrash,
         LucideTv,
     ],
     templateUrl: './libraries-step.html',

@@ -129,6 +129,7 @@ export interface WatchProgressRequest {
     playbackPositionMillis: number;
     audioId?: number | null;
     subtitleId?: number | null;
+    state?: 'PLAYING' | 'PAUSED' | 'STOPPED';
 }
 
 export interface ClientCapabilities {
@@ -578,6 +579,199 @@ export interface DirectoryResponse {
     name: string;
     path: string;
 }
+
+export interface CpuUsageResponse {
+    percent: number;
+    threads: number;
+    temperatureCelsius?: number | null;
+}
+
+export interface GpuUsageResponse {
+    id: string;
+    percent: number;
+    videoEnginePercent?: number | null;
+    memoryUsedBytes?: number | null;
+    memoryTotalBytes?: number | null;
+    temperatureCelsius?: number | null;
+}
+
+export interface MemoryUsageResponse {
+    usedBytes: number;
+    totalBytes: number;
+}
+
+export interface SystemSampleResponse {
+    timeMillis: number;
+    cpu: CpuUsageResponse;
+    memory: MemoryUsageResponse;
+    gpus: Array<GpuUsageResponse>;
+}
+
+export interface SystemUsageResponse {
+    historyMillis: number;
+    samples: Array<SystemSampleResponse>;
+}
+
+export interface AppDataStorageResponse {
+    name: string;
+    path: string;
+    sizeBytes: number;
+}
+
+export interface LibraryStorageResponse {
+    libraryId: number;
+    title: string;
+    fileCount: number;
+    sizeBytes: number;
+}
+
+export interface StorageResponse {
+    volumes: Array<StorageVolumeResponse>;
+    libraries: Array<LibraryStorageResponse>;
+    appData: Array<AppDataStorageResponse>;
+    unavailablePaths: Array<string>;
+}
+
+export interface StorageVolumeResponse {
+    mountPoint: string;
+    totalBytes: number;
+    freeBytes: number;
+    paths: Array<string>;
+}
+
+export interface TitleWatchTimeResponse {
+    id: string;
+    title: string;
+    mediaItemId?: number | null;
+    tvShowId?: number | null;
+    watchedMillis: number;
+}
+
+export interface UserWatchTimeResponse {
+    userId: number;
+    username: string;
+    watchedMillis: number;
+}
+
+export interface WatchStatisticsResponse {
+    watchedMillis: number;
+    timeline: Array<WatchTimeBucketResponse>;
+    titles: Array<TitleWatchTimeResponse>;
+    users: Array<UserWatchTimeResponse>;
+}
+
+export interface WatchTimeBucketResponse {
+    start: string;
+    watchedMillis: number;
+    titles: Array<WatchTimeBucketTitleResponse>;
+}
+
+export interface WatchTimeBucketTitleResponse {
+    titleId: string;
+    watchedMillis: number;
+}
+
+export interface LibraryStatisticsResponse {
+    movies: number;
+    tvShows: number;
+    seasons: number;
+    episodes: number;
+    people: number;
+    durationMillis: number;
+}
+
+export interface SessionResponse {
+    id: number;
+    username: string;
+    deviceName: string;
+    dateCreated: string;
+    lastUsed?: string | null;
+    current: boolean;
+}
+
+export interface ActivityMediaResponse {
+    mediaItemId: number;
+    title: string;
+    subtitle?: string | null;
+    imageUrl?: string | null;
+    durationMillis: number;
+}
+
+export interface RecentWatchPageResponse {
+    items: Array<RecentWatchResponse>;
+    page: number;
+    pageSize: number;
+    totalItems: number;
+}
+
+export interface RecentWatchResponse {
+    id: number;
+    username: string;
+    media: ActivityMediaResponse;
+    progressPercentage: number;
+    watched: boolean;
+    lastPlayed: string;
+}
+
+export interface NetworkSampleResponse {
+    timeMillis: number;
+    bitsPerSecond: number;
+    streams: Array<StreamNetworkSampleResponse>;
+}
+
+export interface NetworkUsageResponse {
+    historyMillis: number;
+    samples: Array<NetworkSampleResponse>;
+}
+
+export interface StreamNetworkSampleResponse {
+    playbackId: string;
+    bitsPerSecond: number;
+}
+
+export interface ActivePlaybackResponse {
+    id: string;
+    sessionId: number;
+    username: string;
+    deviceName: string;
+    media: ActivityMediaResponse;
+    state: 'PLAYING' | 'PAUSED' | 'STOPPED';
+    positionMillis: number;
+    startedAt: string;
+    audioTrack?: string | null;
+    subtitleTrack?: string | null;
+    playback?: PlaybackResponse | null;
+    transcode?: ActiveTranscodeResponse | null;
+}
+
+export interface ActiveTranscodeResponse {
+    running: boolean;
+    finished: boolean;
+    positionMillis: number;
+    speed?: number | null;
+    fps?: number | null;
+}
+
+export interface LiveMessage {
+    activity?: Array<ActivePlaybackResponse>;
+    network?: NetworkSampleResponse | null;
+    system?: SystemSampleResponse | null;
+}
+
+export type StatisticsPeriod = 'WEEK' | 'MONTH' | 'QUARTER' | 'YEAR' | 'ALL';
+export const StatisticsPeriod = {
+    WEEK: 'WEEK' as StatisticsPeriod,
+    MONTH: 'MONTH' as StatisticsPeriod,
+    QUARTER: 'QUARTER' as StatisticsPeriod,
+    YEAR: 'YEAR' as StatisticsPeriod,
+    ALL: 'ALL' as StatisticsPeriod
+};
+export type StatisticsGrouping = 'DAY' | 'WEEK' | 'MONTH';
+export const StatisticsGrouping = {
+    DAY: 'DAY' as StatisticsGrouping,
+    WEEK: 'WEEK' as StatisticsGrouping,
+    MONTH: 'MONTH' as StatisticsGrouping
+};
 
 /** Request Options for Angular HttpClient requests */
 export interface RequestOptions<TResponseType extends 'arraybuffer' | 'blob' | 'json' | 'text'> {

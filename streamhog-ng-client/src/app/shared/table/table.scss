@@ -1,0 +1,67 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.table-container {
+  overflow-x: auto;
+  border-radius: 1rem;
+  background-color: var(--bg-secondary);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: var(--spacing-1) var(--spacing-3);
+  text-align: start;
+}
+
+th {
+  font-size: 0.8rem;
+  color: var(--text-subtext);
+}
+
+tbody tr {
+  border-top: 1px solid var(--bg-tertiary);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-3);
+  margin-top: var(--spacing-3);
+}
+
+@container (max-width: 560px) {
+  table, tbody {
+    display: block;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--spacing-3);
+    padding: var(--spacing-2) var(--spacing-3);
+
+    &:first-child {
+      border-top: none;
+    }
+  }
+
+  td {
+    padding: 0;
+  }
+
+  .secondary {
+    grid-row: 2;
+    font-size: 0.8rem;
+  }
+}

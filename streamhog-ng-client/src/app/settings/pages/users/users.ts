@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
-import { LucidePencil, LucideShieldUser, LucideTrash2, LucideUserPlus, LucideUserRound } from '@lucide/angular';
+import { LucidePencil, LucideShieldUser, LucideTrash, LucideUserPlus, LucideUserRound } from '@lucide/angular';
 import { AdminUsersService, UserResponse } from '../../../../api';
 import { Loading } from '../../../shared/loading/loading';
 import { ModalService } from '../../../shared/modal/modal.service';
@@ -14,7 +14,7 @@ import { errorMessage } from '../../error-message';
 
 @Component({
     selector: 'streamhog-users-settings',
-    imports: [Loading, DateFormatPipe, LucideUserPlus, LucidePencil, LucideTrash2, LucideUserRound, LucideShieldUser],
+    imports: [Loading, DateFormatPipe, LucideUserPlus, LucidePencil, LucideTrash, LucideUserRound, LucideShieldUser],
     templateUrl: './users.html',
     styleUrl: './users.scss',
 })

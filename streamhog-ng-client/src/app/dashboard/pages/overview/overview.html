@@ -1,0 +1,90 @@
+<div class="layout">
+  <div class="main">
+    <section aria-labelledby="sessions-heading">
+      <div class="section-header">
+        <h2 id="sessions-heading">Sessions</h2>
+        @if (activity()) {
+          <span class="connection text-small-muted" [class.live]="live()">
+            {{ live() ? 'Live' : 'Reconnecting, updates every 10 seconds' }}
+          </span>
+        }
+        <div class="chart-mode">
+          <span id="chart-mode-label" class="text-small-muted">All usage charts</span>
+          <streamhog-select role="group" aria-labelledby="chart-mode-label" [options]="chartModes" bindLabel="label"
+                            [value]="chartMode()" (change)="selectChartMode($event)"/>
+        </div>
+      </div>
+      @if (activity(); as activity) {
+        <streamhog-now-playing [activity]="activity" [network]="network()"
+                               [averagedNetwork]="chartMode().averaged" [currentSessionId]="currentSessionId()"
+                               (remove)="removeSession($event.sessionId, $event)"/>
+        @if (sessions.hasValue()) {
+          @if (idleSessions().length) {
+            <streamhog-idle-sessions class="idle-sessions" [sessions]="idleSessions()" (remove)="removeSession($event.id, $event)"/>
+          }
+        } @else if (sessions.error()) {
+          <p class="text-subtext">Failed loading sessions.</p>
+        }
+      } @else {
+        <streamhog-loading inline/>
+      }
+    </section>
+
+    <section aria-labelledby="network-heading">
+      <div class="section-header">
+        <h2 id="network-heading">Network</h2>
+        <span class="text-small-muted">Sent by the server</span>
+      </div>
+      @if (network(); as network) {
+        <streamhog-network-chart class="card" label="Total upload speed" [points]="networkPoints()"
+                                 [historyMillis]="network.historyMillis" [averaged]="chartMode().averaged"/>
+      } @else {
+        <streamhog-loading inline/>
+      }
+    </section>
+
+    <section aria-labelledby="system-heading">
+      <div class="section-header">
+        <h2 id="system-heading">System</h2>
+        <span class="text-small-muted">The whole server, not only StreamHog</span>
+      </div>
+      @if (system(); as system) {
+        <streamhog-system-usage [usage]="system" [averaged]="chartMode().averaged"/>
+      } @else {
+        <streamhog-loading inline/>
+      }
+    </section>
+  </div>
+
+  <div class="side">
+    <section aria-labelledby="library-heading">
+      <div class="section-header">
+        <h2 id="library-heading">Library contents</h2>
+      </div>
+      @if (library.hasValue()) {
+        <streamhog-library-statistics [statistics]="library.value()"/>
+      } @else if (library.error()) {
+        <p class="text-subtext">Failed loading library statistics.</p>
+      } @else {
+        <streamhog-loading inline/>
+      }
+    </section>
+
+    <section aria-labelledby="storage-heading">
+      <div class="section-header">
+        <h2 id="storage-heading">Storage</h2>
+        <button type="button" class="btn btn-icon" title="Refresh storage" aria-label="Refresh storage"
+                [disabled]="storage.isLoading()" (click)="storage.reload()">
+          <svg lucideRefreshCw size="18"></svg>
+        </button>
+      </div>
+      @if (storage.hasValue()) {
+        <streamhog-storage [storage]="storage.value()"/>
+      } @else if (storage.error()) {
+        <p class="text-subtext">Failed loading storage.</p>
+      } @else {
+        <streamhog-loading inline/>
+      }
+    </section>
+  </div>
+</div>

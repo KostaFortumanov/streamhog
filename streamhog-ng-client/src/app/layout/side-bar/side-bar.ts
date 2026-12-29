@@ -4,6 +4,7 @@ import {
     LucideArrowRightToLine,
     LucideClapperboard,
     LucideHouse,
+    LucideLayoutDashboard,
     LucideSettings,
     LucideTv,
 } from '@lucide/angular';
@@ -24,6 +25,7 @@ import { reloadOnItemActions } from '../../shared/item-actions/reload-on-item-ac
         QuicklinkDirective,
         RouterLinkActive,
         LucideTv,
+        LucideLayoutDashboard,
         LucideSettings,
         LucideArrowLeftToLine,
         NgOptimizedImage,

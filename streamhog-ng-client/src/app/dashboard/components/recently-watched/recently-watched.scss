@@ -1,0 +1,32 @@
+:host {
+  display: block;
+}
+
+a {
+  color: var(--text-primary);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.progress-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+
+  .progress {
+    width: 100px;
+  }
+}
+
+.date {
+  white-space: nowrap;
+}
+
+@container (max-width: 560px) {
+  .progress-cell .progress {
+    width: 60px;
+  }
+}

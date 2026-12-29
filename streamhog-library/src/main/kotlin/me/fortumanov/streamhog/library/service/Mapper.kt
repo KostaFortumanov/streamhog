@@ -107,7 +107,7 @@ class Mapper(private val imageUrlService: ImageUrlService) {
         ExternalRatingType.COMMUNITY -> "Community"
     }
 
-    private fun episodeLabel(seasonNumber: Int?, episodeNumber: Int?, episodeEndNumber: Int?): String {
+    fun episodeLabel(seasonNumber: Int?, episodeNumber: Int?, episodeEndNumber: Int?): String {
         fun pad(number: Int?) = number?.toString()?.padStart(2, '0')
         val range = episodeEndNumber?.let { "-E${pad(it)}" }.orEmpty()
         return "S${pad(seasonNumber)}E${pad(episodeNumber)}$range"

@@ -10,6 +10,7 @@
 export { AccountService } from "./account.service";
 export { ActionsService } from "./actions.service";
 export { AdminActionsService } from "./adminActions.service";
+export { AdminDashboardService } from "./adminDashboard.service";
 export { AdminLibrariesService } from "./adminLibraries.service";
 export { AdminMetadataService } from "./adminMetadata.service";
 export { AdminSettingsService } from "./adminSettings.service";

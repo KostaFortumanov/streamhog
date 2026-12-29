@@ -2,6 +2,8 @@ package me.fortumanov.streamhog.library.service
 
 import me.fortumanov.streamhog.library.domain.Image
 import me.fortumanov.streamhog.library.domain.Library
+import me.fortumanov.streamhog.library.domain.MediaItemType
+import me.fortumanov.streamhog.library.domain.VideoMediaItemInfoView
 import me.fortumanov.streamhog.library.repository.ImageRepository
 import org.springframework.stereotype.Service
 
@@ -34,6 +36,13 @@ class ImageUrlService(private val imageRepository: ImageRepository) {
 
     fun libraryImageUrl(library: Library): String? = library.image?.let {
         "/api/image/library/${library.id}?tag=${it.tag()}"
+    }
+
+    fun backdropUrl(info: VideoMediaItemInfoView): String? = info.backdropId?.let { backdropId ->
+        when (info.type) {
+            MediaItemType.MOVIE -> info.movieId?.let { movieImageUrl(it, backdropId) }
+            MediaItemType.EPISODE -> info.tvShowId?.let { tvShowImageUrl(it, backdropId) }
+        }
     }
 
     private fun findImage(imageId: Long): Image = imageRepository.findCachedById(imageId)

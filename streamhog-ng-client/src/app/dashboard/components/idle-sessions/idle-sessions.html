@@ -1,0 +1,45 @@
+<h3>
+  <button type="button" class="toggle text-small-muted" aria-controls="idle-sessions" [attr.aria-expanded]="expanded()"
+          (click)="expanded.set(!expanded())">
+    Not playing ({{ sessions().length }})
+    <svg lucideChevronDown size="18"></svg>
+  </button>
+</h3>
+@if (expanded()) {
+  <ul id="idle-sessions">
+    @for (session of shown(); track session.id) {
+      <li>
+        <div class="icon">
+          @switch (session.kind) {
+            @case ('tv') {
+              <svg lucideTv size="20"></svg>
+            }
+            @case ('phone') {
+              <svg lucideSmartphone size="20"></svg>
+            }
+            @default {
+              <svg lucideMonitor size="20"></svg>
+            }
+          }
+        </div>
+        <div class="info">
+          <p class="user">
+            <strong>{{ session.username }}</strong>
+            @if (session.current) {
+              <span class="chip">This device</span>
+            }
+          </p>
+          <p class="device">{{ session.deviceName }}</p>
+          <p class="text-small-muted" [title]="session.lastUsed | dateFormat: 'PPp'">Active {{ session.lastUsedAgo }}</p>
+        </div>
+        @if (!session.current) {
+          <button type="button" class="btn btn-icon" title="Remove session"
+                  [attr.aria-label]="'Remove session of ' + session.username + ' on ' + session.deviceName"
+                  (click)="remove.emit(session)">
+            <svg lucideTrash size="18"></svg>
+          </button>
+        }
+      </li>
+    }
+  </ul>
+}

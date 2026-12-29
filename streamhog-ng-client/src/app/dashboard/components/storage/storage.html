@@ -1,0 +1,62 @@
+@for (path of storage().unavailablePaths; track path) {
+  <p class="warning mb-2">
+    <svg lucideTriangleAlert size="18"></svg>
+    {{ path }} is not available
+  </p>
+}
+
+<div class="cards">
+  @for (volume of volumes(); track volume.mountPoint) {
+    <div class="card">
+      <h3>
+        <svg lucideHardDrive size="18"></svg>
+        {{ volume.mountPoint }}
+      </h3>
+      <div class="progress" role="meter" aria-valuemin="0" aria-valuemax="100" [class.low]="volume.low"
+           [attr.aria-label]="volume.mountPoint + ' used space'"
+           [attr.aria-valuenow]="volume.percent.toFixed(0)" [style.--progress.%]="volume.percent"></div>
+      <div class="usage">
+        <span>{{ volume.usedBytes | fileSize }} of {{ volume.totalBytes | fileSize }} used</span>
+        <span class="text-subtext">{{ volume.freeBytes | fileSize }} free</span>
+      </div>
+      @if (volume.low) {
+        <p class="warning">
+          <svg lucideTriangleAlert size="18"></svg>
+          Running out of space
+        </p>
+      }
+      <ul class="paths text-small-muted">
+        @for (path of volume.paths; track path) {
+          <li>{{ path }}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  <div class="card">
+    <h3>Libraries</h3>
+    <dl>
+      @for (library of storage().libraries; track library.libraryId) {
+        <div>
+          <dt>
+            {{ library.title }}
+            <span class="text-small-muted">{{ library.fileCount | number }} {{ library.fileCount === 1 ? 'file' : 'files' }}</span>
+          </dt>
+          <dd>{{ library.sizeBytes | fileSize }}</dd>
+        </div>
+      }
+    </dl>
+  </div>
+
+  <div class="card">
+    <h3>StreamHog data</h3>
+    <dl>
+      @for (data of storage().appData; track data.name) {
+        <div>
+          <dt [title]="data.path">{{ data.name }}</dt>
+          <dd>{{ data.sizeBytes | fileSize }}</dd>
+        </div>
+      }
+    </dl>
+  </div>
+</div>

@@ -16,7 +16,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { Tab, TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
 import { Listbox, Option } from '@angular/aria/listbox';
-import { LucideSearch, LucideTrash2, LucideUpload } from '@lucide/angular';
+import { LucideSearch, LucideTrash, LucideUpload } from '@lucide/angular';
 import { Modal } from '../../modal/modal';
 import { ModalComponent } from '../../modal/modal.service';
 import { Loading } from '../../loading/loading';
@@ -52,7 +52,7 @@ const FORCED_TAGS = ['forced', 'foreign'];
         DecimalPipe,
         NgTemplateOutlet,
         LucideSearch,
-        LucideTrash2,
+        LucideTrash,
         LucideUpload,
         Loading,
         Select,

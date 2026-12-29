@@ -1,0 +1,23 @@
+@for (resource of resources(); track resource.id) {
+  <div class="card">
+    <h3>{{ resource.name }}</h3>
+    <streamhog-usage-chart compact [label]="resource.name + ' usage'" [points]="resource.points" [max]="resource.max"
+                           [format]="resource.format" [historyMillis]="usage().historyMillis" [averaged]="averaged()"/>
+    <dl class="text-small-muted">
+      @for (detail of resource.details; track detail.label) {
+        <div>
+          <dt>{{ detail.label }}</dt>
+          <dd>{{ detail.value }}</dd>
+        </div>
+      }
+    </dl>
+  </div>
+} @empty {
+  <p class="text-subtext">Measuring, this takes a few seconds.</p>
+}
+@if (missingGpu(); as message) {
+  <div class="card">
+    <h3>GPU</h3>
+    <p class="text-small-muted">{{ message }}</p>
+  </div>
+}

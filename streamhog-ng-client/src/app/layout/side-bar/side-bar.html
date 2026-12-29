@@ -32,6 +32,13 @@
     <ul>
       @if (isAdmin()) {
         <li>
+          <a class="nav-item" [routerLink]="['dashboard']" routerLinkActive="active"
+             (click)="closeMobile.emit()">
+            <svg lucideLayoutDashboard></svg>
+            <span class="nav-item-text">Dashboard</span>
+          </a>
+        </li>
+        <li>
           <a class="nav-item" [routerLink]="['settings']" routerLinkActive="active"
              (click)="closeMobile.emit()">
             <svg lucideSettings></svg>

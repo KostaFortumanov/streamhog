@@ -1,17 +1,24 @@
 package me.fortumanov.streamhog.api
 
 import io.swagger.v3.oas.annotations.tags.Tag
+import jakarta.servlet.http.HttpServletRequest
+import me.fortumanov.streamhog.commons.util.authToken
 import me.fortumanov.streamhog.errors.NotFoundException
 import me.fortumanov.streamhog.library.domain.MediaStreamType
 import me.fortumanov.streamhog.library.domain.api.MediaCardItemResponse
 import me.fortumanov.streamhog.library.domain.api.PlaybackResponse
 import me.fortumanov.streamhog.library.domain.api.VideoMediaItemInfoResponse
+import me.fortumanov.streamhog.library.domain.playback.PlaybackState
 import me.fortumanov.streamhog.library.service.MediaItemService
+import me.fortumanov.streamhog.library.service.PlaybackActivityService
 import me.fortumanov.streamhog.library.service.PlaybackService
 import me.fortumanov.streamhog.library.service.SubtitleService
 import me.fortumanov.streamhog.library.service.WatchHistoryService
+import me.fortumanov.streamhog.network.NetworkUsageFilter
 import me.fortumanov.streamhog.requests.PlaybackRequest
 import me.fortumanov.streamhog.requests.WatchProgressRequest
+import me.fortumanov.streamhog.security.domain.StreamhogSession
+import me.fortumanov.streamhog.security.service.SessionService
 import me.fortumanov.streamhog.security.service.StreamhogUserService
 import org.springframework.core.io.FileSystemResource
 import org.springframework.http.HttpStatus
@@ -32,6 +39,8 @@ class VideoController(
     val watchHistoryService: WatchHistoryService,
     val playbackService: PlaybackService,
     val userService: StreamhogUserService,
+    val sessionService: SessionService,
+    val playbackActivityService: PlaybackActivityService,
 ) {
 
     @GetMapping("/{mediaItemId}")
@@ -47,6 +56,7 @@ class VideoController(
         @PathVariable mediaItemId: Long,
         @RequestBody request: PlaybackRequest,
         authentication: Authentication,
+        httpRequest: HttpServletRequest,
     ): PlaybackResponse = playbackService.createPlayback(
         mediaItemId = mediaItemId,
         user = currentUser(authentication),
@@ -54,14 +64,26 @@ class VideoController(
         audioStreamId = request.audioStreamId,
         subtitleStreamId = request.subtitleStreamId,
         startPositionMillis = request.startPositionMillis,
-    ) ?: throw NotFoundException("Media with id [$mediaItemId] not found")
+    )?.also {
+        playbackActivityService.started(
+            session = currentSession(httpRequest),
+            mediaItemId = mediaItemId,
+            positionMillis = request.startPositionMillis,
+            subtitleStreamId = request.subtitleStreamId,
+            playback = it,
+        )
+    } ?: throw NotFoundException("Media with id [$mediaItemId] not found")
 
     @GetMapping("/{mediaItemId}/stream")
-    fun getVideo(@PathVariable mediaItemId: Long): ResponseEntity<FileSystemResource> {
+    fun getVideo(
+        @PathVariable mediaItemId: Long,
+        httpRequest: HttpServletRequest,
+    ): ResponseEntity<FileSystemResource> {
         val mediaItemPath = mediaItemService.findMediaItemPathById(mediaItemId)
             ?: throw NotFoundException("Media with id $mediaItemId not found")
 
         val file = FileSystemResource(File(mediaItemPath))
+        httpRequest.setAttribute(NetworkUsageFilter.MEDIA_ITEM_ID, mediaItemId)
 
         return ResponseEntity.ok()
             .contentType(
@@ -97,17 +119,32 @@ class VideoController(
         @PathVariable mediaItemId: Long,
         @RequestBody request: WatchProgressRequest,
         authentication: Authentication,
-    ): Unit = watchHistoryService.updateWatchProgress(
-        mediaItem = findMediaItem(mediaItemId),
-        user = currentUser(authentication),
-        playbackPositionMillis = request.playbackPositionMillis,
-        audioId = request.audioId,
-        subtitleId = request.subtitleId,
-    )
+        httpRequest: HttpServletRequest,
+    ) {
+        watchHistoryService.updateWatchProgress(
+            mediaItem = findMediaItem(mediaItemId),
+            user = currentUser(authentication),
+            playbackPositionMillis = request.playbackPositionMillis,
+            audioId = request.audioId,
+            subtitleId = request.subtitleId,
+        )
+        playbackActivityService.progressed(
+            session = currentSession(httpRequest),
+            mediaItemId = mediaItemId,
+            positionMillis = request.playbackPositionMillis,
+            audioStreamId = request.audioId,
+            subtitleStreamId = request.subtitleId,
+            state = request.state ?: PlaybackState.PLAYING,
+        )
+    }
 
     private fun findMediaItem(id: Long) =
         mediaItemService.findMediaItemById(id)
             ?: throw NotFoundException("Media with id [$id] not found")
+
+    private fun currentSession(request: HttpServletRequest): StreamhogSession =
+        request.authToken()?.let(sessionService::findSessionByToken)
+            ?: throw IllegalStateException("No authenticated session")
 
     private fun currentUser(authentication: Authentication) =
         userService.findByUsername(authentication.name)

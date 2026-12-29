@@ -16,6 +16,7 @@ the file, otherwise as HLS transcoded by ffmpeg (software or VAAPI).
 - Browser player with direct play or HLS transcoding (compatible streams are copied), audio and subtitle track selection
 - Subtitle search and download from OpenSubtitles
 - Multiple users with roles, per-user library order and visibility, per-user playback and subtitle style settings
+- Admin dashboard with live playback activity, removable login sessions, network, CPU, memory, GPU and storage usage, watch activity per user and watch statistics per title
 - Scheduled tasks (library scan, keyframe extraction) and a full server settings UI
 
 ## Requirements
@@ -98,7 +99,8 @@ cd streamhog-ng-client && npm ci && npm run build    # dist/streamhog-ng-client/
 ```
 
 The jar does not serve the client. Serve the static files with a reverse proxy that forwards `/api` to the
-backend and falls back to `index.html` for client routes. Run the jar (Java 21+) from the directory that
+backend and falls back to `index.html` for client routes. The proxy should also pass websocket upgrades under
+`/api`; without them the admin dashboard falls back to polling. Run the jar (Java 21+) from the directory that
 should hold `data/` (database, metadata, cache, transcodes):
 
 ```bash

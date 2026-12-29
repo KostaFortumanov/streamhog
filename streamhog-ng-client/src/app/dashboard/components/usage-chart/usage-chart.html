@@ -1,0 +1,22 @@
+<div class="summary">
+  <span class="current">{{ format()(current()) }}</span>
+  <span class="text-small-muted">Peak {{ format()(peak()) }}</span>
+  <span class="note text-small-muted">{{ averaged() ? '30 second average' : 'Every 5 seconds' }}</span>
+</div>
+
+<div role="img"
+     [attr.aria-label]="label() + ' in the last ' + minutes() + ' minutes: now ' + format()(current()) + ', peak ' + format()(peak())">
+  <streamhog-canvas-chart [options]="options()" [data]="data()" [(hoveredIndex)]="hoveredIndex">
+    @if (hovered(); as point) {
+      <strong>{{ format()(point.value) }}</strong>
+      <span class="text-small-muted">{{ date(point.timeMillis) | dateFormat: 'pp' }}</span>
+    }
+  </streamhog-canvas-chart>
+</div>
+
+@if (compact()) {
+  <div class="axis text-small-muted" aria-hidden="true">
+    <span>{{ minutes() }} min ago</span>
+    <span>Now</span>
+  </div>
+}

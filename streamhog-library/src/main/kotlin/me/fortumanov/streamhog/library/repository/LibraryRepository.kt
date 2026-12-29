@@ -49,6 +49,21 @@ interface LibraryRepository : JpaRepository<Library, Long> {
     )
     fun findFeaturedItemKeys(userId: Long): List<LibraryItemKey>
 
+    @Query(
+        """select new me.fortumanov.streamhog.library.domain.LibraryStorage(
+            l.id,
+            l.title,
+            count(mi.id),
+            coalesce(sum(mi.sizeBytes), 0L)
+        ) from Library l
+            left join MediaItemLibrary mil on mil.library = l
+            left join mil.mediaItem mi
+            group by l.id, l.title, l.sort
+            order by l.sort
+        """
+    )
+    fun findStorage(): List<LibraryStorage>
+
     @Query("select v from LibraryItemView v where v.userId = :userId and v.id in :ids")
     fun findLibraryItemsByIds(userId: Long, ids: Collection<Long>): List<LibraryItemView>
 

@@ -3,7 +3,10 @@ package me.fortumanov.streamhog.library.repository
 import jakarta.transaction.Transactional
 import me.fortumanov.streamhog.library.domain.MediaItemStream
 import me.fortumanov.streamhog.library.domain.MediaItemWithWatchHistory
+import me.fortumanov.streamhog.library.domain.RecentWatch
 import me.fortumanov.streamhog.library.domain.WatchHistory
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
@@ -136,6 +139,27 @@ interface WatchHistoryRepository : JpaRepository<WatchHistory, Long> {
     )
     fun findNextUpForShow(userId: Long, tvShowId: Long): MediaItemWithWatchHistory?
 
+    @Query(
+        value = """select new me.fortumanov.streamhog.library.domain.RecentWatch(
+            wh.id,
+            wh.user.username,
+            v,
+            wh.playbackPositionMillis,
+            wh.watched,
+            wh.continueWatching,
+            wh.lastStreamed
+        ) from WatchHistory wh
+            join VideoMediaItemInfoView v on v.id = wh.mediaItem.id
+            where wh.lastStreamed >= :since
+              and (:userId is null or wh.user.id = :userId)
+            order by wh.lastStreamed desc, wh.id desc""",
+        countQuery = """select count(wh.id) from WatchHistory wh
+            join VideoMediaItemInfoView v on v.id = wh.mediaItem.id
+            where wh.lastStreamed >= :since
+              and (:userId is null or wh.user.id = :userId)""",
+    )
+    fun findRecentlyWatched(userId: Long?, since: LocalDateTime, pageable: Pageable): Page<RecentWatch>
+
     @Modifying
     @Transactional
     @Query(
@@ -145,6 +169,7 @@ interface WatchHistoryRepository : JpaRepository<WatchHistory, Long> {
             wh.watched = :watched,
             wh.continueWatching = :continueWatching,
             wh.lastPlayed = :lastPlayed,
+            wh.lastStreamed = :lastStreamed,
             wh.playCount = :playCount,
             wh.audioStream = :audioStream,
             wh.subtitleStream = :subtitleStream
@@ -159,6 +184,7 @@ interface WatchHistoryRepository : JpaRepository<WatchHistory, Long> {
         playCount: Int,
         audioStream: MediaItemStream?,
         subtitleStream: MediaItemStream?,
+        lastStreamed: LocalDateTime?,
         lastPlayed: LocalDateTime = LocalDateTime.now(),
     ): Int
 }

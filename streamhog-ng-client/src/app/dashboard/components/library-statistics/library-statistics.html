@@ -1,0 +1,12 @@
+<dl>
+  @for (count of counts(); track count.label) {
+    <div>
+      <dt class="text-small-muted">{{ count.label }}</dt>
+      <dd>{{ count.value | number }}</dd>
+    </div>
+  }
+  <div>
+    <dt class="text-small-muted">Total length</dt>
+    <dd>{{ statistics().durationMillis | watchTime }}</dd>
+  </div>
+</dl>

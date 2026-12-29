@@ -21,6 +21,7 @@ import {
     TranscodeService,
     VideoMediaItemInfoResponse,
     VideoService,
+    WatchProgressRequest,
 } from '../../../../api';
 import { subtitleStyleProperties } from '../../../service/subtitle-style';
 import { DeviceCapabilities } from '../../../service/device-capabilities';
@@ -51,6 +52,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { QuicklinkDirective } from 'ngx-quicklink';
 import { Location } from '@angular/common';
 import { IdleTracker } from './idle-tracker';
+
+type PlaybackState = WatchProgressRequest['state'];
 
 const TRANSCODE_FRAGMENT_LOAD_POLICY: LoaderConfig = {
     maxTimeToFirstByteMs: 60_000,
@@ -181,6 +184,7 @@ export class VideoPlayer implements OnInit, OnDestroy {
     private stillWatchingNextId?: number;
 
     private lastReportedSeconds: number | null = null;
+    private lastReportedState?: PlaybackState;
 
     private hls?: Hls;
     private playbackSubscription?: Subscription;
@@ -364,6 +368,9 @@ export class VideoPlayer implements OnInit, OnDestroy {
         this.playing.set(true);
         this.mediaErrorRecovered = false;
         this.networkErrorRetried = false;
+        if (this.initialized && this.lastReportedState !== 'PLAYING') {
+            this.updateWatchProgress();
+        }
     }
 
     onLoadError() {
@@ -678,8 +685,33 @@ export class VideoPlayer implements OnInit, OnDestroy {
         }, 2000);
     }
 
+    /**
+     * Closing the tab doesn't destroy the component, and requests of the services are cancelled when the page goes away.
+     * A beacon isn't, and works in more browsers than fetch with keepalive, but it can only send POST requests.
+     * That's why fetch is used for the DELETE.
+     */
+    @HostListener('window:pagehide')
+    onPageHide() {
+        const sessionId = this.playback()?.sessionId;
+        if (sessionId) {
+            fetch(`/api/transcode/${sessionId}`, { method: 'DELETE', keepalive: true }).catch(() => undefined);
+        }
+
+        const mediaItemId = this.mediaInfo()?.id;
+        if (mediaItemId === undefined || !this.initialized) {
+            return;
+        }
+        this.lastReportedState = 'STOPPED';
+        navigator.sendBeacon(
+            `/api/video/${mediaItemId}/watch_progress`,
+            new Blob([JSON.stringify(this.watchProgress('STOPPED'))], { type: 'application/json' }),
+        );
+    }
+
     ngOnDestroy() {
-        this.updateWatchProgress();
+        if (this.initialized) {
+            this.updateWatchProgress(true, 'STOPPED');
+        }
         clearTimeout(this.hideTimeout);
         clearTimeout(this.clickTimeout);
 
@@ -702,18 +734,29 @@ export class VideoPlayer implements OnInit, OnDestroy {
         }
     }
 
-    private updateWatchProgress(force = false) {
+    private updateWatchProgress(force = false, state = this.playbackState()) {
         const mediaItemId = this.mediaInfo()?.id;
         const positionSeconds = this.currentTime();
-        if (mediaItemId === undefined || (!force && positionSeconds === this.lastReportedSeconds)) {
+        const changed = positionSeconds !== this.lastReportedSeconds || state !== this.lastReportedState;
+        if (mediaItemId === undefined || (!force && !changed)) {
             return;
         }
 
         this.lastReportedSeconds = positionSeconds;
-        this.videoService.updateWatchProgress(mediaItemId, {
-            playbackPositionMillis: Math.floor(positionSeconds * 1000),
+        this.lastReportedState = state;
+        this.videoService.updateWatchProgress(mediaItemId, this.watchProgress(state)).subscribe();
+    }
+
+    private watchProgress(state: PlaybackState): WatchProgressRequest {
+        return {
+            playbackPositionMillis: Math.floor(this.currentTime() * 1000),
             audioId: this.selectedAudioId(),
             subtitleId: this.selectedSubtitleId(),
-        }).subscribe();
+            state,
+        };
+    }
+
+    private playbackState(): PlaybackState {
+        return this.videoElement().nativeElement.paused ? 'PAUSED' : 'PLAYING';
     }
 }

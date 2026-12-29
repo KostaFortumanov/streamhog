@@ -28,6 +28,8 @@ class SessionService(
     fun findSessionByToken(token: String): StreamhogSession? =
         repository.findByToken(tokenService.hashSHA256(token))
 
+    fun findSessions(): List<StreamhogSession> = repository.findAllByMostRecentlyUsed()
+
     fun touchSession(session: StreamhogSession) {
         val now = Instant.now()
         val previous = lastTouched[session.id]
@@ -55,6 +57,13 @@ class SessionService(
     fun revokeSession(username: String, token: String) {
         logger.info("Revoking session for user [{}]", username)
         repository.deleteByUserUsernameAndToken(username, tokenService.hashSHA256(token))
+    }
+
+    @CacheEvict(CacheKeys.SESSION_BY_TOKEN, allEntries = true)
+    fun revokeSession(id: Long): Boolean {
+        logger.info("Revoking session [{}]", id)
+        lastTouched.remove(id)
+        return repository.deleteBySessionId(id) > 0
     }
 
     @CacheEvict(CacheKeys.SESSION_BY_TOKEN, allEntries = true)

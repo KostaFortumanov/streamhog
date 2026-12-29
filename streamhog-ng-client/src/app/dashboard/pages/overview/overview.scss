@@ -1,0 +1,78 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.layout,
+.main,
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--spacing-4);
+}
+
+@container (min-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 30%, 480px);
+  }
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-height: 2rem;
+  margin-bottom: var(--spacing-2);
+
+  h2 {
+    font-size: 1.15rem;
+  }
+}
+
+.card {
+  padding: var(--spacing-3);
+  border-radius: 1rem;
+  background-color: var(--bg-secondary);
+}
+
+.connection {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+
+  &::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background-color: var(--warning);
+  }
+
+  &.live::before {
+    background-color: var(--success);
+  }
+}
+
+.chart-mode {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin-left: auto;
+
+  streamhog-select {
+    width: 230px;
+  }
+}
+
+@container (min-width: 600px) {
+  .chart-mode {
+    margin-block: -0.5rem;
+  }
+}
+
+.idle-sessions {
+  display: block;
+  margin-top: var(--spacing-2);
+}
