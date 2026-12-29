@@ -14,7 +14,7 @@ data class NextUpView(
     @Column(name = "watch_history_id")
     val watchHistoryId: Long,
 
-    @Column("user_id")
+    @Column(name = "user_id")
     val userId: Long,
 
     @Column(name = "media_item_id")

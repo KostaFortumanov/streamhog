@@ -17,6 +17,20 @@ export interface SettingUpdateRequest {
     value?: string | null;
 }
 
+export type ConfigType = 'TEXT' | 'PASSWORD' | 'INTEGER' | 'LONG' | 'DOUBLE' | 'BOOLEAN' | 'ENUM' | 'LIST' | 'COLOR' | 'ORDER';
+export const ConfigType = {
+    TEXT: 'TEXT' as ConfigType,
+    PASSWORD: 'PASSWORD' as ConfigType,
+    INTEGER: 'INTEGER' as ConfigType,
+    LONG: 'LONG' as ConfigType,
+    DOUBLE: 'DOUBLE' as ConfigType,
+    BOOLEAN: 'BOOLEAN' as ConfigType,
+    ENUM: 'ENUM' as ConfigType,
+    LIST: 'LIST' as ConfigType,
+    COLOR: 'COLOR' as ConfigType,
+    ORDER: 'ORDER' as ConfigType
+};
+
 export interface SettingOptionResponse {
     value: string;
     label: string;
@@ -24,7 +38,7 @@ export interface SettingOptionResponse {
 
 export interface SettingResponse {
     key: string;
-    type: 'TEXT' | 'PASSWORD' | 'INTEGER' | 'LONG' | 'DOUBLE' | 'BOOLEAN' | 'ENUM' | 'LIST' | 'COLOR' | 'ORDER';
+    type: ConfigType;
     label: string;
     description?: string | null;
     value: string;
@@ -45,6 +59,24 @@ export interface LibraryOrderRequest {
     ids: Array<number>;
 }
 
+export type ActionTarget = 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM';
+export const ActionTarget = {
+    LIBRARY: 'LIBRARY' as ActionTarget,
+    TV_SHOW: 'TV_SHOW' as ActionTarget,
+    SEASON: 'SEASON' as ActionTarget,
+    MEDIA_ITEM: 'MEDIA_ITEM' as ActionTarget
+};
+export type EpisodeOrder = 'AIRED' | 'ABSOLUTE' | 'DVD' | 'DIGITAL' | 'STORY_ARC' | 'PRODUCTION' | 'TV';
+export const EpisodeOrder = {
+    AIRED: 'AIRED' as EpisodeOrder,
+    ABSOLUTE: 'ABSOLUTE' as EpisodeOrder,
+    DVD: 'DVD' as EpisodeOrder,
+    DIGITAL: 'DIGITAL' as EpisodeOrder,
+    STORY_ARC: 'STORY_ARC' as EpisodeOrder,
+    PRODUCTION: 'PRODUCTION' as EpisodeOrder,
+    TV: 'TV' as EpisodeOrder
+};
+
 export interface ItemMetadataRequest {
     title: string;
     sortTitle?: string | null;
@@ -52,65 +84,126 @@ export interface ItemMetadataRequest {
     overview?: string | null;
     parentalRating?: string | null;
     releaseDate?: string | null;
-    status?: 'CONTINUING' | 'ENDED' | 'CANCELED' | 'UPCOMING';
-    lockedFields: Array<'TITLE' | 'SORT_TITLE' | 'ORIGINAL_TITLE' | 'OVERVIEW' | 'PARENTAL_RATING' | 'RELEASE_DATE' | 'STATUS'>;
-    episodeOrder?: 'AIRED' | 'ABSOLUTE' | 'DVD' | 'DIGITAL' | 'STORY_ARC' | 'PRODUCTION' | 'TV';
+    status?: TvShowStatus | null;
+    lockedFields: Array<MetadataField>;
+    episodeOrder?: EpisodeOrder | null;
 }
+
+export type MetadataField = 'TITLE' | 'SORT_TITLE' | 'ORIGINAL_TITLE' | 'OVERVIEW' | 'PARENTAL_RATING' | 'RELEASE_DATE' | 'STATUS';
+export const MetadataField = {
+    TITLE: 'TITLE' as MetadataField,
+    SORT_TITLE: 'SORT_TITLE' as MetadataField,
+    ORIGINAL_TITLE: 'ORIGINAL_TITLE' as MetadataField,
+    OVERVIEW: 'OVERVIEW' as MetadataField,
+    PARENTAL_RATING: 'PARENTAL_RATING' as MetadataField,
+    RELEASE_DATE: 'RELEASE_DATE' as MetadataField,
+    STATUS: 'STATUS' as MetadataField
+};
+export type TvShowStatus = 'CONTINUING' | 'ENDED' | 'CANCELED' | 'UPCOMING';
+export const TvShowStatus = {
+    CONTINUING: 'CONTINUING' as TvShowStatus,
+    ENDED: 'ENDED' as TvShowStatus,
+    CANCELED: 'CANCELED' as TvShowStatus,
+    UPCOMING: 'UPCOMING' as TvShowStatus
+};
+export type ImageType = 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO';
+export const ImageType = {
+    POSTER: 'POSTER' as ImageType,
+    BACKDROP: 'BACKDROP' as ImageType,
+    THUMBNAIL: 'THUMBNAIL' as ImageType,
+    LOGO: 'LOGO' as ImageType
+};
 
 export interface ImageUrlRequest {
     url: string;
 }
 
 export interface UpdateUserRequest {
-    role: 'ADMIN' | 'USER';
+    role: UserRole;
     password?: string | null;
 }
+
+export type UserRole = 'ADMIN' | 'USER';
+export const UserRole = {
+    ADMIN: 'ADMIN' as UserRole,
+    USER: 'USER' as UserRole
+};
 
 export interface UserResponse {
     id: number;
     username: string;
-    role: 'ADMIN' | 'USER';
+    role: UserRole;
     dateCreated: string;
 }
 
+export type DayOfWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+export const DayOfWeek = {
+    MONDAY: 'MONDAY' as DayOfWeek,
+    TUESDAY: 'TUESDAY' as DayOfWeek,
+    WEDNESDAY: 'WEDNESDAY' as DayOfWeek,
+    THURSDAY: 'THURSDAY' as DayOfWeek,
+    FRIDAY: 'FRIDAY' as DayOfWeek,
+    SATURDAY: 'SATURDAY' as DayOfWeek,
+    SUNDAY: 'SUNDAY' as DayOfWeek
+};
+
 export interface ScheduledTaskUpdateRequest {
     enabled: boolean;
-    occurrence: 'INTERVAL' | 'DAILY' | 'WEEKLY';
+    occurrence: TaskOccurrence;
     intervalMinutes?: number | null;
     timeOfDay?: string | null;
-    dayOfWeek?: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+    dayOfWeek?: DayOfWeek | null;
 }
+
+export type TaskOccurrence = 'INTERVAL' | 'DAILY' | 'WEEKLY';
+export const TaskOccurrence = {
+    INTERVAL: 'INTERVAL' as TaskOccurrence,
+    DAILY: 'DAILY' as TaskOccurrence,
+    WEEKLY: 'WEEKLY' as TaskOccurrence
+};
 
 export interface ScheduledTaskResponse {
     key: string;
     name: string;
     description: string;
     enabled: boolean;
-    occurrence: 'INTERVAL' | 'DAILY' | 'WEEKLY';
+    occurrence: TaskOccurrence;
     intervalMinutes?: number | null;
     timeOfDay?: string | null;
-    dayOfWeek?: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+    dayOfWeek?: DayOfWeek | null;
     running: boolean;
     progressCurrent?: number | null;
     progressTotal?: number | null;
     lastStarted?: string | null;
     lastFinished?: string | null;
-    lastResult?: 'SUCCESS' | 'FAILED';
+    lastResult?: TaskResult | null;
     lastError?: string | null;
     nextRun?: string | null;
 }
 
+export type TaskResult = 'SUCCESS' | 'FAILED';
+export const TaskResult = {
+    SUCCESS: 'SUCCESS' as TaskResult,
+    FAILED: 'FAILED' as TaskResult
+};
+
 export interface LibraryRequest {
     title: string;
-    type: 'MOVIES' | 'TV_SHOWS';
+    type: LibraryType;
     paths: Array<string>;
 }
+
+export type LibraryType = 'MOVIES' | 'TV_SHOWS';
+export const LibraryType = {
+    MOVIES: 'MOVIES' as LibraryType,
+    TV_SHOWS: 'TV_SHOWS' as LibraryType
+};
 
 export interface LibrarySettingsResponse {
     id: number;
     title: string;
     slug: string;
-    type: 'MOVIES' | 'TV_SHOWS';
+    type: LibraryType;
     paths: Array<string>;
     imageUrl?: string | null;
     dateLastRefreshed?: string | null;
@@ -125,35 +218,48 @@ export interface ChangePasswordRequest {
     newPassword: string;
 }
 
+export type PlaybackState = 'PLAYING' | 'PAUSED' | 'STOPPED';
+export const PlaybackState = {
+    PLAYING: 'PLAYING' as PlaybackState,
+    PAUSED: 'PAUSED' as PlaybackState,
+    STOPPED: 'STOPPED' as PlaybackState
+};
+
 export interface WatchProgressRequest {
     playbackPositionMillis: number;
     audioId?: number | null;
     subtitleId?: number | null;
-    state?: 'PLAYING' | 'PAUSED' | 'STOPPED';
+    state?: PlaybackState | null;
 }
 
 export interface ClientCapabilities {
-    containers: Array<string>;
-    videoCodecs: Array<CodecCapability>;
-    audioCodecs: Array<CodecCapability>;
+    containers?: Array<string>;
+    videoCodecs?: Array<CodecCapability>;
+    audioCodecs?: Array<CodecCapability>;
     maxBitrate?: number | null;
-    hls: boolean;
+    hls?: boolean;
 }
 
 export interface CodecCapability {
     codec: string;
-    conditions: Array<string>;
+    conditions?: Array<string>;
 }
 
 export interface PlaybackRequest {
     capabilities: ClientCapabilities;
     audioStreamId?: number | null;
     subtitleStreamId?: number | null;
-    startPositionMillis: number;
+    startPositionMillis?: number;
 }
 
+export type HardwareAcceleration = 'NONE' | 'VAAPI';
+export const HardwareAcceleration = {
+    NONE: 'NONE' as HardwareAcceleration,
+    VAAPI: 'VAAPI' as HardwareAcceleration
+};
+
 export interface PlaybackAudioInfo {
-    action: 'COPY' | 'TRANSCODE';
+    action: StreamAction;
     codec: string;
     profile?: string | null;
     channels?: number | null;
@@ -162,15 +268,21 @@ export interface PlaybackAudioInfo {
     bitrate?: string | null;
 }
 
+export type PlaybackMethod = 'DIRECT' | 'TRANSCODE';
+export const PlaybackMethod = {
+    DIRECT: 'DIRECT' as PlaybackMethod,
+    TRANSCODE: 'TRANSCODE' as PlaybackMethod
+};
+
 export interface PlaybackResponse {
-    method: 'DIRECT' | 'TRANSCODE';
+    method: PlaybackMethod;
     url: string;
     sessionId?: string | null;
-    videoAction: 'COPY' | 'TRANSCODE';
-    audioAction: 'COPY' | 'TRANSCODE';
+    videoAction: StreamAction;
+    audioAction: StreamAction;
     audioStreamId?: number | null;
     burnInSubtitleStreamId?: number | null;
-    reasons: Array<'CONTAINER_NOT_SUPPORTED' | 'VIDEO_CODEC_NOT_SUPPORTED' | 'AUDIO_CODEC_NOT_SUPPORTED' | 'BITRATE_TOO_HIGH' | 'AUDIO_TRACK_NOT_DEFAULT' | 'SUBTITLE_BURN_IN'>;
+    reasons: Array<TranscodeReason>;
     container: string;
     bitrate: number;
     video: PlaybackVideoInfo;
@@ -178,7 +290,7 @@ export interface PlaybackResponse {
 }
 
 export interface PlaybackVideoInfo {
-    action: 'COPY' | 'TRANSCODE';
+    action: StreamAction;
     codec: string;
     profile?: string | null;
     width?: number | null;
@@ -188,11 +300,32 @@ export interface PlaybackVideoInfo {
     encoder?: string | null;
     outputWidth?: number | null;
     outputHeight?: number | null;
-    hardwareAcceleration: 'NONE' | 'VAAPI';
+    hardwareAcceleration: HardwareAcceleration;
     hardwareDecode: boolean;
-    toneMapping: 'NONE' | 'VAAPI' | 'LIBPLACEBO';
+    toneMapping: ToneMappingMode;
     burnInSubtitle?: string | null;
 }
+
+export type StreamAction = 'COPY' | 'TRANSCODE';
+export const StreamAction = {
+    COPY: 'COPY' as StreamAction,
+    TRANSCODE: 'TRANSCODE' as StreamAction
+};
+export type ToneMappingMode = 'NONE' | 'VAAPI' | 'LIBPLACEBO';
+export const ToneMappingMode = {
+    NONE: 'NONE' as ToneMappingMode,
+    VAAPI: 'VAAPI' as ToneMappingMode,
+    LIBPLACEBO: 'LIBPLACEBO' as ToneMappingMode
+};
+export type TranscodeReason = 'CONTAINER_NOT_SUPPORTED' | 'VIDEO_CODEC_NOT_SUPPORTED' | 'AUDIO_CODEC_NOT_SUPPORTED' | 'BITRATE_TOO_HIGH' | 'AUDIO_TRACK_NOT_DEFAULT' | 'SUBTITLE_BURN_IN';
+export const TranscodeReason = {
+    CONTAINER_NOT_SUPPORTED: 'CONTAINER_NOT_SUPPORTED' as TranscodeReason,
+    VIDEO_CODEC_NOT_SUPPORTED: 'VIDEO_CODEC_NOT_SUPPORTED' as TranscodeReason,
+    AUDIO_CODEC_NOT_SUPPORTED: 'AUDIO_CODEC_NOT_SUPPORTED' as TranscodeReason,
+    BITRATE_TOO_HIGH: 'BITRATE_TOO_HIGH' as TranscodeReason,
+    AUDIO_TRACK_NOT_DEFAULT: 'AUDIO_TRACK_NOT_DEFAULT' as TranscodeReason,
+    SUBTITLE_BURN_IN: 'SUBTITLE_BURN_IN' as TranscodeReason
+};
 
 export interface SetupAdminRequest {
     username: string;
@@ -221,7 +354,7 @@ export interface IdentifyRequest {
 export interface CreateUserRequest {
     username: string;
     password: string;
-    role: 'ADMIN' | 'USER';
+    role: UserRole;
 }
 
 export interface MetadataValidationRequest {
@@ -229,23 +362,42 @@ export interface MetadataValidationRequest {
     omdbApiKey?: string | null;
 }
 
+export type KeyStatus = 'VALID' | 'INVALID' | 'NOT_SET';
+export const KeyStatus = {
+    VALID: 'VALID' as KeyStatus,
+    INVALID: 'INVALID' as KeyStatus,
+    NOT_SET: 'NOT_SET' as KeyStatus
+};
+
 export interface MetadataValidationResponse {
-    tmdb: 'VALID' | 'INVALID' | 'NOT_SET';
-    omdb: 'VALID' | 'INVALID' | 'NOT_SET';
+    tmdb: KeyStatus;
+    omdb: KeyStatus;
 }
 
 export interface SubtitleDownloadRequest {
     source: string;
     fileId: string;
     language?: string | null;
-    forced: boolean;
-    hearingImpaired: boolean;
+    forced?: boolean;
+    hearingImpaired?: boolean;
 }
 
 export interface ChapterResponse {
     title: string;
     startMillis: number;
 }
+
+export type MediaItemType = 'MOVIE' | 'EPISODE';
+export const MediaItemType = {
+    MOVIE: 'MOVIE' as MediaItemType,
+    EPISODE: 'EPISODE' as MediaItemType
+};
+export type MediaStreamType = 'VIDEO' | 'AUDIO' | 'SUBTITLE';
+export const MediaStreamType = {
+    VIDEO: 'VIDEO' as MediaStreamType,
+    AUDIO: 'AUDIO' as MediaStreamType,
+    SUBTITLE: 'SUBTITLE' as MediaStreamType
+};
 
 export interface StreamResponse {
     id: number;
@@ -254,7 +406,7 @@ export interface StreamResponse {
     default: boolean;
     forced: boolean;
     hearingImpaired: boolean;
-    type: 'VIDEO' | 'AUDIO' | 'SUBTITLE';
+    type: MediaStreamType;
     displayLabel: string;
     textStream: boolean;
     imageStream: boolean;
@@ -262,7 +414,7 @@ export interface StreamResponse {
 
 export interface VideoMediaItemInfoResponse {
     id: number;
-    type: 'MOVIE' | 'EPISODE';
+    type: MediaItemType;
     durationMillis: number;
     title?: string | null;
     overview?: string | null;
@@ -285,7 +437,7 @@ export interface VideoMediaItemInfoResponse {
 
 export interface MediaCardItemResponse {
     mediaItemId: number;
-    type: 'MOVIE' | 'EPISODE';
+    type: MediaItemType;
     title: string;
     subtitle: string;
     overview?: string | null;
@@ -308,9 +460,9 @@ export interface TranscodeProgress {
 export interface TranscodeStatusResponse {
     sessionId: string;
     mediaItemId: number;
-    videoAction: 'COPY' | 'TRANSCODE';
-    audioAction: 'COPY' | 'TRANSCODE';
-    reasons: Array<'CONTAINER_NOT_SUPPORTED' | 'VIDEO_CODEC_NOT_SUPPORTED' | 'AUDIO_CODEC_NOT_SUPPORTED' | 'BITRATE_TOO_HIGH' | 'AUDIO_TRACK_NOT_DEFAULT' | 'SUBTITLE_BURN_IN'>;
+    videoAction: StreamAction;
+    audioAction: StreamAction;
+    reasons: Array<TranscodeReason>;
     segmentCount: number;
     completedSegments: Array<number>;
     jobStartSegment?: number | null;
@@ -321,8 +473,15 @@ export interface TranscodeStatusResponse {
     errors: Array<string>;
 }
 
+export type SetupStatus = 'ADMIN_REQUIRED' | 'IN_PROGRESS' | 'COMPLETE';
+export const SetupStatus = {
+    ADMIN_REQUIRED: 'ADMIN_REQUIRED' as SetupStatus,
+    IN_PROGRESS: 'IN_PROGRESS' as SetupStatus,
+    COMPLETE: 'COMPLETE' as SetupStatus
+};
+
 export interface SetupStatusResponse {
-    status: 'ADMIN_REQUIRED' | 'IN_PROGRESS' | 'COMPLETE';
+    status: SetupStatus;
 }
 
 export interface ClientSettingsResponse {
@@ -333,17 +492,38 @@ export interface ClientSettingsResponse {
     idleCheckEnabled: boolean;
     idleCheckMinutes: number;
     idleCheckEpisodes: number;
-    subtitleFontSize: 'SMALL' | 'MEDIUM' | 'LARGE' | 'EXTRA_LARGE';
+    subtitleFontSize: SubtitleFontSize;
     subtitleTextColor: string;
     subtitleBackgroundColor: string;
     subtitleBackgroundOpacity: number;
-    subtitleEdgeStyle: 'NONE' | 'SHADOW' | 'OUTLINE';
+    subtitleEdgeStyle: SubtitleEdgeStyle;
 }
+
+export type SubtitleEdgeStyle = 'NONE' | 'SHADOW' | 'OUTLINE';
+export const SubtitleEdgeStyle = {
+    NONE: 'NONE' as SubtitleEdgeStyle,
+    SHADOW: 'SHADOW' as SubtitleEdgeStyle,
+    OUTLINE: 'OUTLINE' as SubtitleEdgeStyle
+};
+export type SubtitleFontSize = 'SMALL' | 'MEDIUM' | 'LARGE' | 'EXTRA_LARGE';
+export const SubtitleFontSize = {
+    SMALL: 'SMALL' as SubtitleFontSize,
+    MEDIUM: 'MEDIUM' as SubtitleFontSize,
+    LARGE: 'LARGE' as SubtitleFontSize,
+    EXTRA_LARGE: 'EXTRA_LARGE' as SubtitleFontSize
+};
+export type ExternalRatingType = 'IMDB' | 'ROTTEN_TOMATOES' | 'META_CRITIC' | 'COMMUNITY';
+export const ExternalRatingType = {
+    IMDB: 'IMDB' as ExternalRatingType,
+    ROTTEN_TOMATOES: 'ROTTEN_TOMATOES' as ExternalRatingType,
+    META_CRITIC: 'META_CRITIC' as ExternalRatingType,
+    COMMUNITY: 'COMMUNITY' as ExternalRatingType
+};
 
 export interface LibraryItemResponse {
     id: number;
     title: string;
-    libraryType: 'MOVIES' | 'TV_SHOWS';
+    libraryType: LibraryType;
     year?: string | null;
     posterUrl?: string | null;
     backdropUrl?: string | null;
@@ -359,7 +539,7 @@ export interface LibraryItemResponse {
 export interface PersonCreditResponse {
     id: number;
     title: string;
-    libraryType: 'MOVIES' | 'TV_SHOWS';
+    libraryType: LibraryType;
     year?: string | null;
     role: string;
     count: number;
@@ -385,7 +565,7 @@ export interface PersonLibraryItemResponse {
 }
 
 export interface RatingResponse {
-    type: 'IMDB' | 'ROTTEN_TOMATOES' | 'META_CRITIC' | 'COMMUNITY';
+    type: ExternalRatingType;
     label: string;
     value: string;
 }
@@ -407,7 +587,7 @@ export interface CastResponse {
 
 export interface MediaItemDetailsResponse {
     mediaItemId: number;
-    mediaItemType: 'MOVIE' | 'EPISODE';
+    mediaItemType: MediaItemType;
     title: string;
     overview?: string | null;
     duration: string;
@@ -447,7 +627,7 @@ export interface TvShowDetailsResponse {
     overview?: string | null;
     year?: string | null;
     runtime?: string | null;
-    status?: 'CONTINUING' | 'ENDED' | 'CANCELED' | 'UPCOMING';
+    status?: TvShowStatus | null;
     parentalRating?: string | null;
     genres: Array<string>;
     backdropUrl?: string | null;
@@ -476,13 +656,34 @@ export interface LibraryResponse {
     id: number;
     title: string;
     slug: string;
-    type: 'MOVIES' | 'TV_SHOWS';
+    type: LibraryType;
     imageUrl?: string | null;
     customImage: boolean;
 }
 
+export type WatchStatusFilter = 'ALL' | 'UNWATCHED' | 'IN_PROGRESS' | 'WATCHED';
+export const WatchStatusFilter = {
+    ALL: 'ALL' as WatchStatusFilter,
+    UNWATCHED: 'UNWATCHED' as WatchStatusFilter,
+    IN_PROGRESS: 'IN_PROGRESS' as WatchStatusFilter,
+    WATCHED: 'WATCHED' as WatchStatusFilter
+};
+export type LibraryItemSort = 'TITLE' | 'RELEASE_DATE' | 'DATE_ADDED' | 'RATING' | 'RUNTIME';
+export const LibraryItemSort = {
+    TITLE: 'TITLE' as LibraryItemSort,
+    RELEASE_DATE: 'RELEASE_DATE' as LibraryItemSort,
+    DATE_ADDED: 'DATE_ADDED' as LibraryItemSort,
+    RATING: 'RATING' as LibraryItemSort,
+    RUNTIME: 'RUNTIME' as LibraryItemSort
+};
+export type Direction = 'ASC' | 'DESC';
+export const Direction = {
+    ASC: 'ASC' as Direction,
+    DESC: 'DESC' as Direction
+};
+
 export interface LibraryFilterOptionsResponse {
-    libraryType: 'MOVIES' | 'TV_SHOWS';
+    libraryType: LibraryType;
     genres: Array<string>;
     parentalRatings: Array<string>;
     minYear?: number | null;
@@ -492,7 +693,7 @@ export interface LibraryFilterOptionsResponse {
 export interface RecentlyAddedSectionResponse {
     libraryId: number;
     libraryTitle: string;
-    libraryType: 'MOVIES' | 'TV_SHOWS';
+    libraryType: LibraryType;
     items: Array<LibraryItemResponse>;
 }
 
@@ -504,21 +705,21 @@ export interface ImageSizeRequest {
 export interface AuthenticationResponse {
     id: number;
     username: string;
-    role: 'ADMIN' | 'USER';
+    role: UserRole;
 }
 
 export interface ItemMetadataResponse {
-    fields: Array<'TITLE' | 'SORT_TITLE' | 'ORIGINAL_TITLE' | 'OVERVIEW' | 'PARENTAL_RATING' | 'RELEASE_DATE' | 'STATUS'>;
+    fields: Array<MetadataField>;
     title: string;
     sortTitle?: string | null;
     originalTitle?: string | null;
     overview?: string | null;
     parentalRating?: string | null;
     releaseDate?: string | null;
-    status?: 'CONTINUING' | 'ENDED' | 'CANCELED' | 'UPCOMING';
-    lockedFields: Array<'TITLE' | 'SORT_TITLE' | 'ORIGINAL_TITLE' | 'OVERVIEW' | 'PARENTAL_RATING' | 'RELEASE_DATE' | 'STATUS'>;
-    episodeOrder?: 'AIRED' | 'ABSOLUTE' | 'DVD' | 'DIGITAL' | 'STORY_ARC' | 'PRODUCTION' | 'TV';
-    episodeOrders: Array<'AIRED' | 'ABSOLUTE' | 'DVD' | 'DIGITAL' | 'STORY_ARC' | 'PRODUCTION' | 'TV'>;
+    status?: TvShowStatus | null;
+    lockedFields: Array<MetadataField>;
+    episodeOrder?: EpisodeOrder | null;
+    episodeOrders: Array<EpisodeOrder>;
 }
 
 export interface ImageCandidateResponse {
@@ -639,6 +840,21 @@ export interface StorageVolumeResponse {
     paths: Array<string>;
 }
 
+export type StatisticsPeriod = 'WEEK' | 'MONTH' | 'QUARTER' | 'YEAR' | 'ALL';
+export const StatisticsPeriod = {
+    WEEK: 'WEEK' as StatisticsPeriod,
+    MONTH: 'MONTH' as StatisticsPeriod,
+    QUARTER: 'QUARTER' as StatisticsPeriod,
+    YEAR: 'YEAR' as StatisticsPeriod,
+    ALL: 'ALL' as StatisticsPeriod
+};
+export type StatisticsGrouping = 'DAY' | 'WEEK' | 'MONTH';
+export const StatisticsGrouping = {
+    DAY: 'DAY' as StatisticsGrouping,
+    WEEK: 'WEEK' as StatisticsGrouping,
+    MONTH: 'MONTH' as StatisticsGrouping
+};
+
 export interface TitleWatchTimeResponse {
     id: string;
     title: string;
@@ -735,7 +951,7 @@ export interface ActivePlaybackResponse {
     username: string;
     deviceName: string;
     media: ActivityMediaResponse;
-    state: 'PLAYING' | 'PAUSED' | 'STOPPED';
+    state: PlaybackState;
     positionMillis: number;
     startedAt: string;
     audioTrack?: string | null;
@@ -757,21 +973,6 @@ export interface LiveMessage {
     network?: NetworkSampleResponse | null;
     system?: SystemSampleResponse | null;
 }
-
-export type StatisticsPeriod = 'WEEK' | 'MONTH' | 'QUARTER' | 'YEAR' | 'ALL';
-export const StatisticsPeriod = {
-    WEEK: 'WEEK' as StatisticsPeriod,
-    MONTH: 'MONTH' as StatisticsPeriod,
-    QUARTER: 'QUARTER' as StatisticsPeriod,
-    YEAR: 'YEAR' as StatisticsPeriod,
-    ALL: 'ALL' as StatisticsPeriod
-};
-export type StatisticsGrouping = 'DAY' | 'WEEK' | 'MONTH';
-export const StatisticsGrouping = {
-    DAY: 'DAY' as StatisticsGrouping,
-    WEEK: 'WEEK' as StatisticsGrouping,
-    MONTH: 'MONTH' as StatisticsGrouping
-};
 
 /** Request Options for Angular HttpClient requests */
 export interface RequestOptions<TResponseType extends 'arraybuffer' | 'blob' | 'json' | 'text'> {

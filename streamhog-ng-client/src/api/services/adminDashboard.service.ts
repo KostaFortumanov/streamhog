@@ -12,7 +12,7 @@ import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { BASE_PATH_STREAMHOGAPI, CLIENT_CONTEXT_TOKEN_STREAMHOGAPI } from "../tokens";
 import { HttpParamsBuilder } from "../utils/http-params-builder";
-import { RequestOptions, SystemUsageResponse, StorageResponse, WatchStatisticsResponse, LibraryStatisticsResponse, SessionResponse, RecentWatchPageResponse, NetworkUsageResponse, ActivePlaybackResponse } from "../models";
+import { RequestOptions, SystemUsageResponse, StorageResponse, StatisticsPeriod, StatisticsGrouping, WatchStatisticsResponse, LibraryStatisticsResponse, SessionResponse, RecentWatchPageResponse, NetworkUsageResponse, ActivePlaybackResponse } from "../models";
 
 @Injectable({ providedIn: "root" })
 export class AdminDashboardService {
@@ -77,10 +77,10 @@ export class AdminDashboardService {
         });
     }
 
-    findWatchStatistics(period: 'WEEK' | 'MONTH' | 'QUARTER' | 'YEAR' | 'ALL', grouping: 'DAY' | 'WEEK' | 'MONTH', userId?: number, observe?: 'body', options?: RequestOptions<'json'>): Observable<WatchStatisticsResponse>;
-    findWatchStatistics(period: 'WEEK' | 'MONTH' | 'QUARTER' | 'YEAR' | 'ALL', grouping: 'DAY' | 'WEEK' | 'MONTH', userId?: number, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<WatchStatisticsResponse>>;
-    findWatchStatistics(period: 'WEEK' | 'MONTH' | 'QUARTER' | 'YEAR' | 'ALL', grouping: 'DAY' | 'WEEK' | 'MONTH', userId?: number, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<WatchStatisticsResponse>>;
-    findWatchStatistics(period: 'WEEK' | 'MONTH' | 'QUARTER' | 'YEAR' | 'ALL', grouping: 'DAY' | 'WEEK' | 'MONTH', userId?: number, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    findWatchStatistics(period: StatisticsPeriod, grouping: StatisticsGrouping, userId?: number, observe?: 'body', options?: RequestOptions<'json'>): Observable<WatchStatisticsResponse>;
+    findWatchStatistics(period: StatisticsPeriod, grouping: StatisticsGrouping, userId?: number, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<WatchStatisticsResponse>>;
+    findWatchStatistics(period: StatisticsPeriod, grouping: StatisticsGrouping, userId?: number, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<WatchStatisticsResponse>>;
+    findWatchStatistics(period: StatisticsPeriod, grouping: StatisticsGrouping, userId?: number, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/admin/dashboard/statistics/watching`;
 
         let params = new HttpParams();
@@ -167,10 +167,10 @@ export class AdminDashboardService {
         });
     }
 
-    findRecentlyWatched(userId?: number, period?: 'WEEK' | 'MONTH' | 'QUARTER' | 'YEAR' | 'ALL', page?: number, pageSize?: number, observe?: 'body', options?: RequestOptions<'json'>): Observable<RecentWatchPageResponse>;
-    findRecentlyWatched(userId?: number, period?: 'WEEK' | 'MONTH' | 'QUARTER' | 'YEAR' | 'ALL', page?: number, pageSize?: number, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<RecentWatchPageResponse>>;
-    findRecentlyWatched(userId?: number, period?: 'WEEK' | 'MONTH' | 'QUARTER' | 'YEAR' | 'ALL', page?: number, pageSize?: number, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<RecentWatchPageResponse>>;
-    findRecentlyWatched(userId?: number, period?: 'WEEK' | 'MONTH' | 'QUARTER' | 'YEAR' | 'ALL', page?: number, pageSize?: number, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    findRecentlyWatched(userId?: number, period?: StatisticsPeriod, page?: number, pageSize?: number, observe?: 'body', options?: RequestOptions<'json'>): Observable<RecentWatchPageResponse>;
+    findRecentlyWatched(userId?: number, period?: StatisticsPeriod, page?: number, pageSize?: number, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<RecentWatchPageResponse>>;
+    findRecentlyWatched(userId?: number, period?: StatisticsPeriod, page?: number, pageSize?: number, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<RecentWatchPageResponse>>;
+    findRecentlyWatched(userId?: number, period?: StatisticsPeriod, page?: number, pageSize?: number, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/admin/dashboard/recently_watched`;
 
         let params = new HttpParams();

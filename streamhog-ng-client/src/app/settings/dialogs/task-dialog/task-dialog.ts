@@ -1,6 +1,12 @@
 import { Component, computed, inject, input, OnInit, output, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { AdminTasksService, ScheduledTaskResponse, ScheduledTaskUpdateRequest } from '../../../../api';
+import {
+    AdminTasksService,
+    DayOfWeek,
+    ScheduledTaskResponse,
+    ScheduledTaskUpdateRequest,
+    TaskOccurrence,
+} from '../../../../api';
 import { Modal } from '../../../shared/modal/modal';
 import { ModalComponent } from '../../../shared/modal/modal.service';
 import { Loading } from '../../../shared/loading/loading';
@@ -8,8 +14,6 @@ import { Select } from '../../../shared/select/select';
 import { ToastService } from '../../../layout/toasts/toast.service';
 import { errorMessage } from '../../error-message';
 
-type Occurrence = ScheduledTaskUpdateRequest['occurrence'];
-type DayOfWeek = NonNullable<ScheduledTaskUpdateRequest['dayOfWeek']>;
 type IntervalUnit = 'MINUTES' | 'HOURS';
 
 interface Option<T> {
@@ -17,7 +21,7 @@ interface Option<T> {
     label: string;
 }
 
-const OCCURRENCE_OPTIONS: Option<Occurrence>[] = [
+const OCCURRENCE_OPTIONS: Option<TaskOccurrence>[] = [
     { value: 'INTERVAL', label: 'Interval' },
     { value: 'DAILY', label: 'Daily' },
     { value: 'WEEKLY', label: 'Weekly' },

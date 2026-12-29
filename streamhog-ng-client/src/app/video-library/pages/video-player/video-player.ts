@@ -17,6 +17,7 @@ import Hls, { ErrorData, LoaderConfig } from 'hls.js';
 import { ToastService } from '../../../layout/toasts/toast.service';
 import {
     PlaybackResponse,
+    PlaybackState,
     SettingsService,
     TranscodeService,
     VideoMediaItemInfoResponse,
@@ -53,7 +54,6 @@ import { QuicklinkDirective } from 'ngx-quicklink';
 import { Location } from '@angular/common';
 import { IdleTracker } from './idle-tracker';
 
-type PlaybackState = WatchProgressRequest['state'];
 
 const TRANSCODE_FRAGMENT_LOAD_POLICY: LoaderConfig = {
     maxTimeToFirstByteMs: 60_000,

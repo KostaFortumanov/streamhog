@@ -12,7 +12,7 @@ import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { BASE_PATH_STREAMHOGAPI, CLIENT_CONTEXT_TOKEN_STREAMHOGAPI } from "../tokens";
 import { HttpParamsBuilder } from "../utils/http-params-builder";
-import { LibraryOrderRequest, RequestOptions, LibraryResponse, LibraryItemResponse, LibraryFilterOptionsResponse, RecentlyAddedSectionResponse } from "../models";
+import { LibraryOrderRequest, RequestOptions, LibraryResponse, WatchStatusFilter, LibraryItemSort, Direction, LibraryItemResponse, LibraryFilterOptionsResponse, RecentlyAddedSectionResponse } from "../models";
 
 @Injectable({ providedIn: "root" })
 export class LibraryService {
@@ -100,10 +100,10 @@ export class LibraryService {
         });
     }
 
-    findLibraryItems(slug: string, watchStatus?: 'ALL' | 'UNWATCHED' | 'IN_PROGRESS' | 'WATCHED', genres?: Array<string>, yearFrom?: number, yearTo?: number, parentalRatings?: Array<string>, sort?: 'TITLE' | 'RELEASE_DATE' | 'DATE_ADDED' | 'RATING' | 'RUNTIME', direction?: 'ASC' | 'DESC', observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<LibraryItemResponse>>;
-    findLibraryItems(slug: string, watchStatus?: 'ALL' | 'UNWATCHED' | 'IN_PROGRESS' | 'WATCHED', genres?: Array<string>, yearFrom?: number, yearTo?: number, parentalRatings?: Array<string>, sort?: 'TITLE' | 'RELEASE_DATE' | 'DATE_ADDED' | 'RATING' | 'RUNTIME', direction?: 'ASC' | 'DESC', observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<LibraryItemResponse>>>;
-    findLibraryItems(slug: string, watchStatus?: 'ALL' | 'UNWATCHED' | 'IN_PROGRESS' | 'WATCHED', genres?: Array<string>, yearFrom?: number, yearTo?: number, parentalRatings?: Array<string>, sort?: 'TITLE' | 'RELEASE_DATE' | 'DATE_ADDED' | 'RATING' | 'RUNTIME', direction?: 'ASC' | 'DESC', observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<LibraryItemResponse>>>;
-    findLibraryItems(slug: string, watchStatus?: 'ALL' | 'UNWATCHED' | 'IN_PROGRESS' | 'WATCHED', genres?: Array<string>, yearFrom?: number, yearTo?: number, parentalRatings?: Array<string>, sort?: 'TITLE' | 'RELEASE_DATE' | 'DATE_ADDED' | 'RATING' | 'RUNTIME', direction?: 'ASC' | 'DESC', observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    findLibraryItems(slug: string, watchStatus?: WatchStatusFilter, genres?: Array<string>, yearFrom?: number, yearTo?: number, parentalRatings?: Array<string>, sort?: LibraryItemSort, direction?: Direction, observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<LibraryItemResponse>>;
+    findLibraryItems(slug: string, watchStatus?: WatchStatusFilter, genres?: Array<string>, yearFrom?: number, yearTo?: number, parentalRatings?: Array<string>, sort?: LibraryItemSort, direction?: Direction, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<LibraryItemResponse>>>;
+    findLibraryItems(slug: string, watchStatus?: WatchStatusFilter, genres?: Array<string>, yearFrom?: number, yearTo?: number, parentalRatings?: Array<string>, sort?: LibraryItemSort, direction?: Direction, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<LibraryItemResponse>>>;
+    findLibraryItems(slug: string, watchStatus?: WatchStatusFilter, genres?: Array<string>, yearFrom?: number, yearTo?: number, parentalRatings?: Array<string>, sort?: LibraryItemSort, direction?: Direction, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/library/${slug}/items`;
 
         let params = new HttpParams();

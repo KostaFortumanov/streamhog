@@ -6,23 +6,23 @@ import {
     LucideSlidersHorizontal,
     LucideX,
 } from '@lucide/angular';
-import { LibraryFilterOptionsResponse } from '../../../../api';
+import { LibraryFilterOptionsResponse, LibraryItemSort, WatchStatusFilter } from '../../../../api';
 import { Select } from '../../../shared/select/select';
-import { activeFilterCount, LibraryFilter, SortField, WatchStatus } from './library-filter';
+import { activeFilterCount, LibraryFilter } from './library-filter';
 
 interface Option<T> {
     label: string;
     value: T;
 }
 
-const WATCH_STATUS_OPTIONS: Option<WatchStatus>[] = [
+const WATCH_STATUS_OPTIONS: Option<WatchStatusFilter>[] = [
     { label: 'All', value: 'ALL' },
     { label: 'Unwatched', value: 'UNWATCHED' },
     { label: 'In progress', value: 'IN_PROGRESS' },
     { label: 'Watched', value: 'WATCHED' },
 ];
 
-const SORT_OPTIONS: Option<SortField>[] = [
+const SORT_OPTIONS: Option<LibraryItemSort>[] = [
     { label: 'Title', value: 'TITLE' },
     { label: 'Release date', value: 'RELEASE_DATE' },
     { label: 'Date added', value: 'DATE_ADDED' },
@@ -77,11 +77,11 @@ export class LibraryFilters {
 
     activeFilterCount = computed(() => activeFilterCount(this.filter()));
 
-    setWatchStatus(option: Option<WatchStatus>) {
+    setWatchStatus(option: Option<WatchStatusFilter>) {
         this.filterChange.emit({ watchStatus: option.value === 'ALL' ? null : option.value });
     }
 
-    setSort(option: Option<SortField>) {
+    setSort(option: Option<LibraryItemSort>) {
         this.filterChange.emit({ sort: option.value === 'TITLE' ? null : option.value });
     }
 

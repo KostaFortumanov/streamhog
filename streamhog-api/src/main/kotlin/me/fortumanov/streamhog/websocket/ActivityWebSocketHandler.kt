@@ -120,6 +120,10 @@ class ActivityWebSocketHandler(
 
     private fun close(connection: WebSocketSession, status: CloseStatus) {
         connections.remove(connection.id)
-        runCatching { connection.close(status) }
+        try {
+            connection.close(status)
+        } catch (e: Exception) {
+            log.debug("Closing websocket connection [{}] failed", connection.id, e)
+        }
     }
 }

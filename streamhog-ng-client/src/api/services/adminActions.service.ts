@@ -12,7 +12,7 @@ import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { BASE_PATH_STREAMHOGAPI, CLIENT_CONTEXT_TOKEN_STREAMHOGAPI } from "../tokens";
 import { HttpParamsBuilder } from "../utils/http-params-builder";
-import { RequestOptions, ItemMetadataResponse, ItemMetadataRequest, ImageUrlRequest, RefreshRequest, IdentifyCandidateResponse, IdentifyRequest, ImageCandidateResponse } from "../models";
+import { ActionTarget, RequestOptions, ItemMetadataResponse, ItemMetadataRequest, ImageType, ImageUrlRequest, RefreshRequest, IdentifyCandidateResponse, IdentifyRequest, ImageCandidateResponse } from "../models";
 
 @Injectable({ providedIn: "root" })
 export class AdminActionsService {
@@ -25,10 +25,10 @@ export class AdminActionsService {
         return context.set(this.clientContextToken, 'StreamHogApi');
     }
 
-    findMetadata(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, observe?: 'body', options?: RequestOptions<'json'>): Observable<ItemMetadataResponse>;
-    findMetadata(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<ItemMetadataResponse>>;
-    findMetadata(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<ItemMetadataResponse>>;
-    findMetadata(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    findMetadata(target: ActionTarget, id: number, observe?: 'body', options?: RequestOptions<'json'>): Observable<ItemMetadataResponse>;
+    findMetadata(target: ActionTarget, id: number, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<ItemMetadataResponse>>;
+    findMetadata(target: ActionTarget, id: number, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<ItemMetadataResponse>>;
+    findMetadata(target: ActionTarget, id: number, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/admin/${target}/${id}/metadata`;
 
         let headers: HttpHeaders;
@@ -51,10 +51,10 @@ export class AdminActionsService {
         });
     }
 
-    updateMetadata(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, itemMetadataRequest: ItemMetadataRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
-    updateMetadata(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, itemMetadataRequest: ItemMetadataRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
-    updateMetadata(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, itemMetadataRequest: ItemMetadataRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
-    updateMetadata(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, itemMetadataRequest: ItemMetadataRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    updateMetadata(target: ActionTarget, id: number, itemMetadataRequest: ItemMetadataRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
+    updateMetadata(target: ActionTarget, id: number, itemMetadataRequest: ItemMetadataRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
+    updateMetadata(target: ActionTarget, id: number, itemMetadataRequest: ItemMetadataRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
+    updateMetadata(target: ActionTarget, id: number, itemMetadataRequest: ItemMetadataRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/admin/${target}/${id}/metadata`;
 
         let headers: HttpHeaders;
@@ -78,10 +78,10 @@ export class AdminActionsService {
         });
     }
 
-    setImage(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', imageUrlRequest: ImageUrlRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
-    setImage(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', imageUrlRequest: ImageUrlRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
-    setImage(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', imageUrlRequest: ImageUrlRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
-    setImage(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', imageUrlRequest: ImageUrlRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    setImage(target: ActionTarget, id: number, type: ImageType, imageUrlRequest: ImageUrlRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
+    setImage(target: ActionTarget, id: number, type: ImageType, imageUrlRequest: ImageUrlRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
+    setImage(target: ActionTarget, id: number, type: ImageType, imageUrlRequest: ImageUrlRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
+    setImage(target: ActionTarget, id: number, type: ImageType, imageUrlRequest: ImageUrlRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/admin/${target}/${id}/images/${type}`;
 
         let headers: HttpHeaders;
@@ -105,10 +105,10 @@ export class AdminActionsService {
         });
     }
 
-    removeImage(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
-    removeImage(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
-    removeImage(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
-    removeImage(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    removeImage(target: ActionTarget, id: number, type: ImageType, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
+    removeImage(target: ActionTarget, id: number, type: ImageType, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
+    removeImage(target: ActionTarget, id: number, type: ImageType, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
+    removeImage(target: ActionTarget, id: number, type: ImageType, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/admin/${target}/${id}/images/${type}`;
 
         let headers: HttpHeaders;
@@ -127,10 +127,10 @@ export class AdminActionsService {
         });
     }
 
-    refresh(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, refreshRequest: RefreshRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
-    refresh(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, refreshRequest: RefreshRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
-    refresh(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, refreshRequest: RefreshRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
-    refresh(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, refreshRequest: RefreshRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    refresh(target: ActionTarget, id: number, refreshRequest: RefreshRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
+    refresh(target: ActionTarget, id: number, refreshRequest: RefreshRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
+    refresh(target: ActionTarget, id: number, refreshRequest: RefreshRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
+    refresh(target: ActionTarget, id: number, refreshRequest: RefreshRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/admin/${target}/${id}/refresh`;
 
         let headers: HttpHeaders;
@@ -154,10 +154,10 @@ export class AdminActionsService {
         });
     }
 
-    uploadImage(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', file: Blob, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
-    uploadImage(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', file: Blob, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
-    uploadImage(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', file: Blob, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
-    uploadImage(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', file: Blob, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    uploadImage(target: ActionTarget, id: number, type: ImageType, file: Blob, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
+    uploadImage(target: ActionTarget, id: number, type: ImageType, file: Blob, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
+    uploadImage(target: ActionTarget, id: number, type: ImageType, file: Blob, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
+    uploadImage(target: ActionTarget, id: number, type: ImageType, file: Blob, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/admin/${target}/${id}/images/${type}/upload`;
 
         let headers: HttpHeaders;
@@ -184,10 +184,10 @@ export class AdminActionsService {
         });
     }
 
-    findIdentifyCandidates(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, title?: string, year?: number, tmdbId?: string, imdbId?: string, observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<IdentifyCandidateResponse>>;
-    findIdentifyCandidates(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, title?: string, year?: number, tmdbId?: string, imdbId?: string, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<IdentifyCandidateResponse>>>;
-    findIdentifyCandidates(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, title?: string, year?: number, tmdbId?: string, imdbId?: string, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<IdentifyCandidateResponse>>>;
-    findIdentifyCandidates(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, title?: string, year?: number, tmdbId?: string, imdbId?: string, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    findIdentifyCandidates(target: ActionTarget, id: number, title?: string, year?: number, tmdbId?: string, imdbId?: string, observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<IdentifyCandidateResponse>>;
+    findIdentifyCandidates(target: ActionTarget, id: number, title?: string, year?: number, tmdbId?: string, imdbId?: string, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<IdentifyCandidateResponse>>>;
+    findIdentifyCandidates(target: ActionTarget, id: number, title?: string, year?: number, tmdbId?: string, imdbId?: string, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<IdentifyCandidateResponse>>>;
+    findIdentifyCandidates(target: ActionTarget, id: number, title?: string, year?: number, tmdbId?: string, imdbId?: string, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/admin/${target}/${id}/identify`;
 
         let params = new HttpParams();
@@ -225,10 +225,10 @@ export class AdminActionsService {
         });
     }
 
-    identify(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, identifyRequest: IdentifyRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
-    identify(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, identifyRequest: IdentifyRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
-    identify(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, identifyRequest: IdentifyRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
-    identify(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, identifyRequest: IdentifyRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    identify(target: ActionTarget, id: number, identifyRequest: IdentifyRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
+    identify(target: ActionTarget, id: number, identifyRequest: IdentifyRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
+    identify(target: ActionTarget, id: number, identifyRequest: IdentifyRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
+    identify(target: ActionTarget, id: number, identifyRequest: IdentifyRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/admin/${target}/${id}/identify`;
 
         let headers: HttpHeaders;
@@ -252,10 +252,10 @@ export class AdminActionsService {
         });
     }
 
-    findImageCandidates(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<ImageCandidateResponse>>;
-    findImageCandidates(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<ImageCandidateResponse>>>;
-    findImageCandidates(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<ImageCandidateResponse>>>;
-    findImageCandidates(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    findImageCandidates(target: ActionTarget, id: number, type: ImageType, observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<ImageCandidateResponse>>;
+    findImageCandidates(target: ActionTarget, id: number, type: ImageType, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<ImageCandidateResponse>>>;
+    findImageCandidates(target: ActionTarget, id: number, type: ImageType, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<ImageCandidateResponse>>>;
+    findImageCandidates(target: ActionTarget, id: number, type: ImageType, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/admin/${target}/${id}/images`;
 
         let params = new HttpParams();

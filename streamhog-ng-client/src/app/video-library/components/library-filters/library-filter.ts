@@ -1,29 +1,26 @@
 import { ParamMap } from '@angular/router';
-
-export type WatchStatus = 'ALL' | 'UNWATCHED' | 'IN_PROGRESS' | 'WATCHED';
-export type SortField = 'TITLE' | 'RELEASE_DATE' | 'DATE_ADDED' | 'RATING' | 'RUNTIME';
-export type SortDirection = 'ASC' | 'DESC';
+import { Direction, LibraryItemSort, WatchStatusFilter } from '../../../../api';
 
 export interface LibraryFilter {
-    watchStatus: WatchStatus;
+    watchStatus: WatchStatusFilter;
     genres: string[];
     parentalRatings: string[];
     yearFrom?: number;
     yearTo?: number;
-    sort: SortField;
-    direction: SortDirection;
+    sort: LibraryItemSort;
+    direction: Direction;
 }
 
 export function parseLibraryFilter(params: ParamMap): LibraryFilter {
     const year = (key: string) => params.has(key) ? Number(params.get(key)) : undefined;
     return {
-        watchStatus: (params.get('watchStatus') as WatchStatus | null) ?? 'ALL',
+        watchStatus: (params.get('watchStatus') as WatchStatusFilter | null) ?? 'ALL',
         genres: params.getAll('genres'),
         parentalRatings: params.getAll('parentalRatings'),
         yearFrom: year('yearFrom'),
         yearTo: year('yearTo'),
-        sort: (params.get('sort') as SortField | null) ?? 'TITLE',
-        direction: (params.get('direction') as SortDirection | null) ?? 'ASC',
+        sort: (params.get('sort') as LibraryItemSort | null) ?? 'TITLE',
+        direction: (params.get('direction') as Direction | null) ?? 'ASC',
     };
 }
 

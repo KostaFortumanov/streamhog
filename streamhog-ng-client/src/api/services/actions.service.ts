@@ -12,7 +12,7 @@ import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { BASE_PATH_STREAMHOGAPI, CLIENT_CONTEXT_TOKEN_STREAMHOGAPI } from "../tokens";
 import { HttpParamsBuilder } from "../utils/http-params-builder";
-import { WatchedRequest, RequestOptions } from "../models";
+import { ActionTarget, WatchedRequest, RequestOptions } from "../models";
 
 @Injectable({ providedIn: "root" })
 export class ActionsService {
@@ -25,10 +25,10 @@ export class ActionsService {
         return context.set(this.clientContextToken, 'StreamHogApi');
     }
 
-    setWatched(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, watchedRequest: WatchedRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
-    setWatched(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, watchedRequest: WatchedRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
-    setWatched(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, watchedRequest: WatchedRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
-    setWatched(target: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM', id: number, watchedRequest: WatchedRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    setWatched(target: ActionTarget, id: number, watchedRequest: WatchedRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
+    setWatched(target: ActionTarget, id: number, watchedRequest: WatchedRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
+    setWatched(target: ActionTarget, id: number, watchedRequest: WatchedRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
+    setWatched(target: ActionTarget, id: number, watchedRequest: WatchedRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/actions/${target}/${id}/watched`;
 
         let headers: HttpHeaders;

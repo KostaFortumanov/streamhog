@@ -1,9 +1,9 @@
 [versions]
-kotlin = "2.4.21"
-spring-boot = "4.1.1"
+kotlin = "2.5.0"
+spring-boot = "4.2.1"
 spring-dependency-management = "1.1.7"
-kotest = "6.2.6"
-springdoc = "3.1.1"
+kotest = "6.3.0"
+springdoc = "3.3.1"
 uap-java = "1.6.1"
 
 [libraries]

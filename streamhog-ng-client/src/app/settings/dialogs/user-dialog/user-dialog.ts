@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, OnInit, output, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { AdminUsersService, UserResponse } from '../../../../api';
+import { AdminUsersService, UserResponse, UserRole } from '../../../../api';
 import { Modal } from '../../../shared/modal/modal';
 import { ModalComponent } from '../../../shared/modal/modal.service';
 import { Loading } from '../../../shared/loading/loading';
@@ -10,7 +10,7 @@ import { errorMessage } from '../../error-message';
 import { MIN_PASSWORD_LENGTH, passwordError } from '../../password-validation';
 
 interface RoleOption {
-    value: UserResponse['role'];
+    value: UserRole;
     label: string;
 }
 

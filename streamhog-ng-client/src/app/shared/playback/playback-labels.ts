@@ -1,6 +1,6 @@
-import { PlaybackResponse } from '../../../api';
+import { PlaybackResponse, TranscodeReason } from '../../../api';
 
-const REASON_LABELS: Record<string, string> = {
+const REASON_LABELS: Record<TranscodeReason, string> = {
     CONTAINER_NOT_SUPPORTED: 'Container not supported',
     VIDEO_CODEC_NOT_SUPPORTED: 'Video codec not supported',
     AUDIO_CODEC_NOT_SUPPORTED: 'Audio codec not supported',
@@ -10,7 +10,7 @@ const REASON_LABELS: Record<string, string> = {
 };
 
 export function transcodeReasons({ reasons }: PlaybackResponse) {
-    return reasons.map(it => REASON_LABELS[it] ?? it).join(', ');
+    return reasons.map(it => REASON_LABELS[it]).join(', ');
 }
 
 export function videoSource({ video }: PlaybackResponse) {

@@ -1,8 +1,7 @@
-export type ImageType = 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO';
-export type ApiActionTarget = 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MEDIA_ITEM';
+import { ActionTarget, ImageType, MediaItemType } from '../../../api';
 
 export interface ItemActionTarget {
-    type: 'LIBRARY' | 'TV_SHOW' | 'SEASON' | 'MOVIE' | 'EPISODE';
+    type: Exclude<ActionTarget, 'MEDIA_ITEM'> | MediaItemType;
     id: number;
     customImage?: boolean;
 }
@@ -21,7 +20,7 @@ export const IMAGE_TYPE_LABELS: Record<ImageType, string> = {
     LOGO: 'Logo',
 };
 
-export function apiActionTarget(target: ItemActionTarget): ApiActionTarget {
+export function apiActionTarget(target: ItemActionTarget): ActionTarget {
     switch (target.type) {
         case 'MOVIE':
         case 'EPISODE':

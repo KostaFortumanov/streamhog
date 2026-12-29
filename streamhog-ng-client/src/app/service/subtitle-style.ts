@@ -1,16 +1,16 @@
-import { ClientSettingsResponse } from '../../api';
+import { ClientSettingsResponse, SubtitleEdgeStyle, SubtitleFontSize } from '../../api';
 
 export type SubtitleStyleSettings = Pick<ClientSettingsResponse,
     'subtitleFontSize' | 'subtitleTextColor' | 'subtitleBackgroundColor' | 'subtitleBackgroundOpacity' | 'subtitleEdgeStyle'>;
 
-const FONT_SCALES: Record<SubtitleStyleSettings['subtitleFontSize'], number> = {
+const FONT_SCALES: Record<SubtitleFontSize, number> = {
     SMALL: 0.8,
     MEDIUM: 1,
     LARGE: 1.3,
     EXTRA_LARGE: 1.6,
 };
 
-const EDGES: Record<SubtitleStyleSettings['subtitleEdgeStyle'], string> = {
+const EDGES: Record<SubtitleEdgeStyle, string> = {
     NONE: 'none',
     SHADOW: 'rgb(0, 0, 0) 0 0 7px',
     OUTLINE: '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 0 3px #000',

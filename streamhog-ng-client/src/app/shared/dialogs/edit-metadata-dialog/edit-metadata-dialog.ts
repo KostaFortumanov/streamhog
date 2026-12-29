@@ -1,16 +1,12 @@
 import { Component, computed, inject, input, OnInit, output, signal, viewChild } from '@angular/core';
 import { LucideLock, LucideLockOpen } from '@lucide/angular';
-import { ItemMetadataResponse } from '../../../../api';
+import { EpisodeOrder, ItemMetadataResponse, MetadataField, TvShowStatus } from '../../../../api';
 import { Modal } from '../../modal/modal';
 import { Loading } from '../../loading/loading';
 import { Select } from '../../select/select';
 import { ModalComponent } from '../../modal/modal.service';
 import { ItemActionsService } from '../../item-actions/item-actions.service';
 import { ItemActionTarget } from '../../item-actions/item-action-target';
-
-type MetadataField = ItemMetadataResponse['fields'][number];
-type EpisodeOrder = ItemMetadataResponse['episodeOrders'][number];
-type TvShowStatus = NonNullable<ItemMetadataResponse['status']>;
 
 interface FieldConfig {
     label: string;

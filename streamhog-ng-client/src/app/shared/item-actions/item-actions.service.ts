@@ -7,6 +7,7 @@ import {
     ExternalSubtitleResponse,
     IdentifyCandidateResponse,
     ImageCandidateResponse,
+    ImageType,
     ItemMetadataRequest,
     ItemMetadataResponse,
     SubtitleCandidateResponse,
@@ -14,7 +15,7 @@ import {
 } from '../../../api';
 import { ToastService } from '../../layout/toasts/toast.service';
 import { errorMessage } from '../../settings/error-message';
-import { apiActionTarget, IdentifySearch, ImageType, ItemActionTarget } from './item-action-target';
+import { apiActionTarget, IdentifySearch, ItemActionTarget } from './item-action-target';
 
 @Injectable({ providedIn: 'root' })
 export class ItemActionsService {

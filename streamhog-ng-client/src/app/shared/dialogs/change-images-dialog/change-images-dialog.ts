@@ -21,10 +21,10 @@ import { Modal } from '../../modal/modal';
 import { ModalComponent } from '../../modal/modal.service';
 import { Loading } from '../../loading/loading';
 import { ItemActionsService } from '../../item-actions/item-actions.service';
+import { ImageType } from '../../../../api';
 import {
     allowedImageTypes,
     IMAGE_TYPE_LABELS,
-    ImageType,
     ItemActionTarget,
     supportsExternalImages,
 } from '../../item-actions/item-action-target';

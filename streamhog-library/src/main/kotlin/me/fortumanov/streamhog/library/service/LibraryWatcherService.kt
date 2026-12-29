@@ -195,7 +195,11 @@ class LibraryWatcherService(
     }
 
     private fun closeWatchService() {
-        runCatching { watchService?.close() }
+        try {
+            watchService?.close()
+        } catch (e: Exception) {
+            logger.debug("Closing the library watch service failed", e)
+        }
         watchService = null
         watchedDirectories.clear()
         registeredRoots.clear()

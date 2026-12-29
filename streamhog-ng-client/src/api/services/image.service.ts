@@ -12,7 +12,7 @@ import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { BASE_PATH_STREAMHOGAPI, CLIENT_CONTEXT_TOKEN_STREAMHOGAPI } from "../tokens";
 import { HttpParamsBuilder } from "../utils/http-params-builder";
-import { ImageSizeRequest, RequestOptions } from "../models";
+import { ImageType, ImageSizeRequest, RequestOptions } from "../models";
 
 @Injectable({ providedIn: "root" })
 export class ImageService {
@@ -25,10 +25,10 @@ export class ImageService {
         return context.set(this.clientContextToken, 'StreamHogApi');
     }
 
-    getTvShowImage(tvShowId: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', request: ImageSizeRequest, observe?: 'body', options?: RequestOptions<'blob'>): Observable<Blob>;
-    getTvShowImage(tvShowId: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', request: ImageSizeRequest, observe?: 'response', options?: RequestOptions<'blob'>): Observable<HttpResponse<Blob>>;
-    getTvShowImage(tvShowId: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', request: ImageSizeRequest, observe?: 'events', options?: RequestOptions<'blob'>): Observable<HttpEvent<Blob>>;
-    getTvShowImage(tvShowId: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', request: ImageSizeRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    getTvShowImage(tvShowId: number, type: ImageType, request: ImageSizeRequest, observe?: 'body', options?: RequestOptions<'blob'>): Observable<Blob>;
+    getTvShowImage(tvShowId: number, type: ImageType, request: ImageSizeRequest, observe?: 'response', options?: RequestOptions<'blob'>): Observable<HttpResponse<Blob>>;
+    getTvShowImage(tvShowId: number, type: ImageType, request: ImageSizeRequest, observe?: 'events', options?: RequestOptions<'blob'>): Observable<HttpEvent<Blob>>;
+    getTvShowImage(tvShowId: number, type: ImageType, request: ImageSizeRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/image/tv/${tvShowId}/${type}`;
 
         let params = new HttpParams();
@@ -124,10 +124,10 @@ export class ImageService {
         });
     }
 
-    getMovieImage(movieId: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', request: ImageSizeRequest, observe?: 'body', options?: RequestOptions<'blob'>): Observable<Blob>;
-    getMovieImage(movieId: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', request: ImageSizeRequest, observe?: 'response', options?: RequestOptions<'blob'>): Observable<HttpResponse<Blob>>;
-    getMovieImage(movieId: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', request: ImageSizeRequest, observe?: 'events', options?: RequestOptions<'blob'>): Observable<HttpEvent<Blob>>;
-    getMovieImage(movieId: number, type: 'POSTER' | 'BACKDROP' | 'THUMBNAIL' | 'LOGO', request: ImageSizeRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    getMovieImage(movieId: number, type: ImageType, request: ImageSizeRequest, observe?: 'body', options?: RequestOptions<'blob'>): Observable<Blob>;
+    getMovieImage(movieId: number, type: ImageType, request: ImageSizeRequest, observe?: 'response', options?: RequestOptions<'blob'>): Observable<HttpResponse<Blob>>;
+    getMovieImage(movieId: number, type: ImageType, request: ImageSizeRequest, observe?: 'events', options?: RequestOptions<'blob'>): Observable<HttpEvent<Blob>>;
+    getMovieImage(movieId: number, type: ImageType, request: ImageSizeRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/api/image/movie/${movieId}/${type}`;
 
         let params = new HttpParams();

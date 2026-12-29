@@ -1,9 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { map, Observable, shareReplay, switchMap, tap } from 'rxjs';
-import { SetupAdminRequest, SetupService, SetupStatusResponse } from '../../api';
+import { SetupAdminRequest, SetupService, SetupStatus } from '../../api';
 import { AuthProvider } from './auth-provider';
-
-export type SetupStatus = SetupStatusResponse['status'];
 
 @Injectable({
     providedIn: 'root',

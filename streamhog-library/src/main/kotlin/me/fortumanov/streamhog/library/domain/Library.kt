@@ -7,7 +7,7 @@ import java.time.LocalDateTime
 @Table(name = "libraries")
 data class Library(
     @Id
-    @GeneratedValue(GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long,
 
     @Column(name = "title")

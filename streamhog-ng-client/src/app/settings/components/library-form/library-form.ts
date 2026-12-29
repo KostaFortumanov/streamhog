@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { LucideFolderPlus, LucideX } from '@lucide/angular';
-import { AdminLibrariesService, LibraryRequest, LibrarySettingsResponse } from '../../../../api';
+import { AdminLibrariesService, LibraryRequest, LibrarySettingsResponse, LibraryType } from '../../../../api';
 import { ModalService } from '../../../shared/modal/modal.service';
 import { Select } from '../../../shared/select/select';
 import { DirectoryBrowserDialog } from '../../dialogs/directory-browser-dialog/directory-browser-dialog';
@@ -9,7 +9,7 @@ import { ToastService } from '../../../layout/toasts/toast.service';
 import { errorMessage } from '../../error-message';
 
 interface TypeOption {
-    value: LibraryRequest['type'];
+    value: LibraryType;
     label: string;
 }
 
