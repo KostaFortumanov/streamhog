@@ -33,6 +33,21 @@ export const routes: Routes = [{
         path: 'person/:id/tv_show/:tvShowId',
         loadComponent: () => import('./video-library/pages/person-tv-show-episodes/person-tv-show-episodes').then(m => m.PersonTvShowEpisodes),
     }, {
+        path: 'dashboard',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./dashboard/dashboard').then(m => m.Dashboard),
+        children: [{
+            path: '',
+            pathMatch: 'full',
+            redirectTo: 'overview',
+        }, {
+            path: 'overview',
+            loadComponent: () => import('./dashboard/pages/overview/overview').then(m => m.DashboardOverview),
+        }, {
+            path: 'activity',
+            loadComponent: () => import('./dashboard/pages/activity/activity').then(m => m.DashboardActivity),
+        }],
+    }, {
         path: 'settings',
         canActivate: [adminGuard],
         loadComponent: () => import('./settings/pages/admin-settings/admin-settings').then(m => m.AdminSettings),

@@ -79,6 +79,11 @@ class TranscodeSessionService(
     fun find(sessionId: UUID, userId: Long): TranscodeSession? =
         sessions[sessionId]?.takeIf { it.userId == userId }?.also { it.touch() }
 
+    /** Unlike [find], this doesn't count as an access that keeps the session from being removed when idle. */
+    fun peek(sessionId: UUID): TranscodeSession? = sessions[sessionId]
+
+    fun hasRunningJobs(): Boolean = sessions.values.any { it.job?.running == true }
+
     fun segment(session: TranscodeSession, segment: Int): Path {
         require(segment in 0 until session.plan.count) { "Segment [$segment] out of range" }
 

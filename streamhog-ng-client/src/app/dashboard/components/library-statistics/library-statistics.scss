@@ -1,0 +1,15 @@
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: var(--spacing-3);
+  margin: 0;
+  padding: var(--spacing-3);
+  border-radius: 1rem;
+  background-color: var(--bg-secondary);
+}
+
+dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}

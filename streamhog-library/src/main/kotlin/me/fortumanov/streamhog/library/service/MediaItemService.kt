@@ -57,7 +57,7 @@ class MediaItemService(
             val mediaStreams = mediaItemStreamRepository.findByMediaItemId(mediaItemId)
             val streams = mediaStreams.map(::toStreamResponse)
             val chapters = mediaItemChapterRepository.findByMediaItemId(mediaItemId)
-            val backdropUrl = mediaItemBackdropUrl(info)
+            val backdropUrl = imageUrlService.backdropUrl(info)
             val watchHistory = watchHistoryRepository.findByMediaItemIdAndUserId(mediaItemId, user.id)
             val previousInTvShow = if (watchHistory?.hasStreamSelection != true) {
                 info.tvShowId?.let { watchHistoryRepository.findLastPlayedInTvShow(user.id, it, info.id) }
@@ -94,6 +94,11 @@ class MediaItemService(
         }
 
     fun findMediaItemById(mediaItemId: Long): MediaItem? = repository.findByIdOrNull(mediaItemId)
+
+    fun findStreamLabels(streamIds: Collection<Long>): Map<Long, String> =
+        mediaItemStreamRepository.findAllById(streamIds).associate { stream ->
+            stream.id to toStreamResponse(stream).displayLabel.ifBlank { stream.codec }
+        }
 
     fun findMediaItemPathById(mediaItemId: Long): String? = repository.findPathById(mediaItemId)
 
@@ -557,18 +562,6 @@ class MediaItemService(
             textStream = codec in TEXT_SUBTITLE_CODECS,
             imageStream = codec in PlaybackDecisionService.IMAGE_SUBTITLE_CODECS,
         )
-    }
-
-    private fun mediaItemBackdropUrl(info: VideoMediaItemInfoView): String? = info.backdropId?.let { backdropId ->
-        when (info.type) {
-            MediaItemType.MOVIE -> info.movieId?.let {
-                imageUrlService.movieImageUrl(it, backdropId)
-            }
-
-            MediaItemType.EPISODE -> info.tvShowId?.let {
-                imageUrlService.tvShowImageUrl(it, backdropId)
-            }
-        }
     }
 
     private fun remaining(mediaItem: MediaItem, watchHistory: WatchHistory?) =

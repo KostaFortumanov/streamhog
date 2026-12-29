@@ -1,0 +1,66 @@
+:host {
+  --chart-height: 220px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.chart {
+  display: flex;
+}
+
+.axis {
+  position: relative;
+  flex: 0 0 60px;
+  height: calc(var(--chart-height) - 32px);
+  margin-top: 8px;
+
+  span {
+    position: absolute;
+    right: var(--spacing-2);
+    color: var(--text-subtext);
+    font-size: 11px;
+    line-height: 1;
+    white-space: nowrap;
+    transform: translateY(50%);
+  }
+}
+
+.scroller {
+  flex: 1;
+  min-width: 0;
+  overflow: auto hidden;
+  container-type: inline-size;
+}
+
+streamhog-canvas-chart {
+  height: var(--chart-height);
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-1);
+}
+
+.swatch {
+  flex-shrink: 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 2px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time {
+  flex-shrink: 0;
+  margin-left: var(--spacing-2);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,10 +1,12 @@
 package me.fortumanov.streamhog.api
 
 import io.swagger.v3.oas.annotations.tags.Tag
+import jakarta.servlet.http.HttpServletRequest
 import me.fortumanov.streamhog.errors.NotFoundException
 import me.fortumanov.streamhog.library.domain.api.TranscodeStatusResponse
 import me.fortumanov.streamhog.library.service.PlaybackService
 import me.fortumanov.streamhog.library.service.TranscodeSessionService
+import me.fortumanov.streamhog.network.NetworkUsageFilter
 import me.fortumanov.streamhog.security.service.StreamhogUserService
 import org.springframework.core.io.FileSystemResource
 import org.springframework.http.HttpStatus
@@ -34,8 +36,10 @@ class TranscodeController(
         @PathVariable sessionId: UUID,
         @PathVariable segment: Int,
         authentication: Authentication,
+        httpRequest: HttpServletRequest,
     ): ResponseEntity<FileSystemResource> {
         val session = findSession(sessionId, authentication)
+        httpRequest.setAttribute(NetworkUsageFilter.MEDIA_ITEM_ID, session.decision.mediaItem.id)
         return ResponseEntity.ok()
             .contentType(MPEG_TS)
             .body(FileSystemResource(transcodeSessionService.segment(session, segment)))

@@ -1,0 +1,127 @@
+.playbacks {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+  gap: var(--spacing-3);
+}
+
+.playback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  min-width: 0;
+  padding: var(--spacing-3);
+  border-radius: 1rem;
+  background-color: var(--bg-secondary);
+}
+
+.header {
+  display: flex;
+  gap: var(--spacing-3);
+}
+
+.image {
+  flex-shrink: 0;
+  align-self: flex-start;
+  position: relative;
+  overflow: hidden;
+  width: 136px;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  background-color: var(--bg-tertiary);
+
+  img {
+    object-fit: cover;
+  }
+}
+
+.titles {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.remove {
+  align-self: flex-start;
+
+  svg {
+    color: var(--text-subtext);
+  }
+
+  &:hover svg,
+  &:focus-visible svg {
+    color: var(--danger);
+  }
+}
+
+.title {
+  color: var(--text-primary);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.times {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.viewer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-2);
+}
+
+.stream-heading {
+  padding-top: var(--spacing-2);
+  border-top: 1px solid var(--bg-tertiary);
+  font-size: 0.9rem;
+}
+
+.stream-trigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: var(--spacing-1) 0;
+  border: none;
+  background: none;
+  color: var(--text-primary);
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+
+  svg {
+    transition: transform 180ms ease;
+  }
+
+  &[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--secondary);
+    outline-offset: 2px;
+  }
+}
+
+.stream-info {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--spacing-1) var(--spacing-3);
+  dd {
+    min-width: 0;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+}

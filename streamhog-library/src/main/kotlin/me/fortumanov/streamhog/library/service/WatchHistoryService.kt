@@ -65,6 +65,7 @@ class WatchHistoryService(
                 playCount = existing.playCount + if (shouldIncrementPlayCount) 1 else 0,
                 audioStream = audioStream,
                 subtitleStream = subtitleStream,
+                lastStreamed = LocalDateTime.now(),
             )
         } else {
             watchHistoryRepository.save(
@@ -78,6 +79,7 @@ class WatchHistoryService(
                     playCount = if (shouldIncrementPlayCount) 1 else 0,
                     audioStream = audioStream,
                     subtitleStream = subtitleStream,
+                    lastStreamed = LocalDateTime.now(),
                 )
             )
         }
@@ -96,6 +98,7 @@ class WatchHistoryService(
                     playCount = existing.playCount + if (watched && !existing.watched) 1 else 0,
                     audioStream = existing.audioStream,
                     subtitleStream = existing.subtitleStream,
+                    lastStreamed = existing.lastStreamed,
                     lastPlayed = if (watched) LocalDateTime.now() else existing.lastPlayed,
                 )
             } else if (watched) {
@@ -110,6 +113,7 @@ class WatchHistoryService(
                         playCount = 1,
                         audioStream = null,
                         subtitleStream = null,
+                        lastStreamed = null,
                     )
                 )
             }

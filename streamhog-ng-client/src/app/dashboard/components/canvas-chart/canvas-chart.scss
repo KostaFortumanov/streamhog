@@ -1,0 +1,43 @@
+@use 'uplot/dist/uPlot.min';
+
+streamhog-canvas-chart {
+  position: relative;
+  display: block;
+
+  > .plot {
+    position: absolute;
+    inset: 0;
+    // sliding sideways shows the values, up and down still scrolls the page
+    touch-action: pan-y;
+
+    &.scrolls {
+      touch-action: auto;
+    }
+  }
+
+  .u-hz .u-cursor-x {
+    border-right: 1px solid var(--overlay-1);
+  }
+
+  > .chart-tooltip {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    width: max-content;
+    max-width: min(320px, var(--end) - var(--start));
+    padding: var(--spacing-1) var(--spacing-2);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: var(--bg-primary);
+    font-size: 0.8rem;
+    transform: translateX(clamp(var(--start), var(--x) + var(--spacing-2), var(--end) - 100%));
+    pointer-events: none;
+
+    &.flip {
+      transform: translateX(clamp(var(--start), var(--x) - 100% - var(--spacing-2), var(--end) - 100%));
+    }
+  }
+}

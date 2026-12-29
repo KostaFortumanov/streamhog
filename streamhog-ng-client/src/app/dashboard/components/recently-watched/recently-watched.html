@@ -1,0 +1,25 @@
+<streamhog-table label="Recently watched" emptyText="Nothing was watched in this period." [page]="page()"
+                 [loading]="loading()" (pageChange)="pageChange.emit($event)">
+  <ng-template streamhogTableColumn="User" secondary [rows]="page().items" let-item>
+    {{ item.username }}
+  </ng-template>
+  <ng-template streamhogTableColumn="Title" [rows]="page().items" let-item>
+    <a [routerLink]="['/media', item.media.mediaItemId]">{{ item.media.title }}</a>
+    @if (item.media.subtitle; as subtitle) {
+      <p class="text-small-muted">{{ subtitle }}</p>
+    }
+  </ng-template>
+  <ng-template streamhogTableColumn="Progress" [rows]="page().items" let-item>
+    @if (item.progressPercentage) {
+      <div class="progress-cell">
+        <div class="progress" [style.--progress.%]="item.progressPercentage"></div>
+        <span class="text-small-muted">{{ item.progressPercentage }}%</span>
+      </div>
+    } @else {
+      <span class="text-small-muted">{{ item.watched ? 'Watched' : 'Not in progress' }}</span>
+    }
+  </ng-template>
+  <ng-template streamhogTableColumn="Last played" secondary [rows]="page().items" let-item>
+    <span class="date text-small-muted">{{ item.lastPlayed | dateFormat: 'PPp' }}</span>
+  </ng-template>
+</streamhog-table>

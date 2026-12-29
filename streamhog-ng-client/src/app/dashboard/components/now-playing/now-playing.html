@@ -1,0 +1,114 @@
+@if (playbacks().length) {
+  <ul class="playbacks" ngAccordionGroup>
+    @for (playback of playbacks(); track playback.id) {
+      <li class="playback">
+        <div class="header">
+          <a class="image" [routerLink]="['/media', playback.media.mediaItemId]" tabindex="-1" aria-hidden="true">
+            @if (playback.media.imageUrl; as imageUrl) {
+              <img [ngSrc]="imageUrl" fill sizes="20vw" alt="">
+            }
+          </a>
+          <div class="titles">
+            <a class="title" [routerLink]="['/media', playback.media.mediaItemId]">{{ playback.media.title }}</a>
+            @if (playback.media.subtitle; as subtitle) {
+              <p class="text-small-muted">{{ subtitle }}</p>
+            }
+            <div class="viewer">
+              @if (playback.state === 'PLAYING') {
+                <svg lucidePlay size="16"></svg>
+              } @else {
+                <svg lucidePause size="16"></svg>
+              }
+              <span class="visually-hidden">{{ stateLabel(playback) }}</span>
+              <strong>{{ playback.username }}</strong>
+              <span class="text-small-muted">{{ playback.deviceName }}</span>
+            </div>
+          </div>
+          @if (playback.sessionId !== currentSessionId()) {
+            <button type="button" class="btn btn-icon remove" title="Remove session"
+                    [attr.aria-label]="'Remove session of ' + playback.username + ' on ' + playback.deviceName"
+                    (click)="remove.emit(playback)">
+              <svg lucideTrash size="18"></svg>
+            </button>
+          }
+        </div>
+        <div>
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+               [attr.aria-label]="playback.media.title + ' progress'"
+               [attr.aria-valuenow]="playback.percent.toFixed(0)" [style.--progress.%]="playback.percent"></div>
+          <div class="times text-small-muted">
+            <span>{{ playback.position }} / {{ playback.duration }}</span>
+            @if (playback.endsAt) {
+              <span>Ends at {{ playback.endsAt }}</span>
+            }
+          </div>
+        </div>
+        @if (network(); as network) {
+          <streamhog-network-chart compact label="Stream speed" [points]="points(playback)"
+                                   [historyMillis]="network.historyMillis" [averaged]="averagedNetwork()"/>
+        }
+        <h3 class="stream-heading">
+          <button type="button" class="stream-trigger" ngAccordionTrigger [panel]="panel">
+            {{ playback.playback ? method(playback.playback) : 'Stream details' }}
+            <svg lucideChevronDown size="18"></svg>
+          </button>
+        </h3>
+        <div ngAccordionPanel #panel="ngAccordionPanel">
+          <ng-template ngAccordionContent>
+            <dl class="stream-info text-small-muted">
+              <dt>Started</dt>
+              <dd>
+                {{ playback.startedAt | dateFormat: 'p' }}
+              </dd>
+              @if (playback.playback; as info) {
+                <dt>Source</dt>
+                <dd>{{ info.container }} · {{ bitrate(info.bitrate) }}</dd>
+                @if (info.method === 'TRANSCODE' && info.reasons.length) {
+                  <dt>Reason</dt>
+                  <dd>{{ reasons(info) }}</dd>
+                }
+                <dt>Video</dt>
+                <dd>
+                  {{ videoSource(info) }}
+                  @if (videoTarget(info); as target) {
+                    → {{ target }}
+                  }
+                  @if (videoPipeline(info); as pipeline) {
+                    ({{ pipeline }})
+                  }
+                </dd>
+              }
+              @if (playback.audioTrack || playback.playback?.audio) {
+                <dt>Audio</dt>
+                <dd>
+                  {{ playback.audioTrack }}
+                  @if (playback.playback; as info) {
+                    <div>
+                      {{ audioSource(info) }}
+                      @if (audioTarget(info); as target) {
+                        → {{ target }}
+                      }
+                    </div>
+                  }
+                </dd>
+              }
+              <dt>Subtitles</dt>
+              <dd>
+                {{ playback.subtitleTrack ?? 'Off' }}
+                @if (playback.playback?.video?.burnInSubtitle) {
+                  (burned in)
+                }
+              </dd>
+              @if (playback.transcoder) {
+                <dt>Transcoder</dt>
+                <dd>{{ playback.transcoder }}</dd>
+              }
+            </dl>
+          </ng-template>
+        </div>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="text-subtext">Nobody is watching right now.</p>
+}

@@ -13,6 +13,15 @@ interface PersonRepository : JpaRepository<Person, Long> {
 
     fun findAllByNameIn(names: List<String>): List<Person>
 
+    /** People stay in the database when their last title is removed, those are not counted. */
+    @Query(
+        """select count(p) from Person p
+            where exists (select 1 from MoviePerson mp where mp.person = p)
+               or exists (select 1 from TvShowPerson tsp where tsp.person = p)
+               or exists (select 1 from EpisodePerson ep where ep.person = p)"""
+    )
+    fun countCredited(): Long
+
     @Modifying
     @Transactional
     @Query("update Person p set p.image = :image where p.id = :id")

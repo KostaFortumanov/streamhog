@@ -14,6 +14,9 @@ interface StreamhogSessionRepository : JpaRepository<StreamhogSession, Long> {
     @Query("select s from StreamhogSession s join fetch s.user where s.token = :token")
     fun findByToken(token: String): StreamhogSession?
 
+    @Query("select s from StreamhogSession s join fetch s.user order by coalesce(s.lastUsed, s.dateCreated) desc, s.id desc")
+    fun findAllByMostRecentlyUsed(): List<StreamhogSession>
+
     @Modifying
     @Transactional
     @Query("update StreamhogSession s set s.lastUsed = :lastUsed where s.id = :id")
@@ -23,6 +26,11 @@ interface StreamhogSessionRepository : JpaRepository<StreamhogSession, Long> {
     @Transactional
     @Query("delete from StreamhogSession s where s.user.username = :username and s.token = :token")
     fun deleteByUserUsernameAndToken(username: String, token: String): Int
+
+    @Modifying
+    @Transactional
+    @Query("delete from StreamhogSession s where s.id = :id")
+    fun deleteBySessionId(id: Long): Int
 
     @Modifying
     @Transactional

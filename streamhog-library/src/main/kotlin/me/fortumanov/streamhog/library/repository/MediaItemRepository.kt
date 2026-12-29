@@ -20,4 +20,7 @@ interface MediaItemRepository : JpaRepository<MediaItem, Long> {
         """
     )
     fun findPathsByLibraryId(libraryId: Long): List<MediaItemPath>
+
+    @Query("select coalesce(sum(mi.durationMillis), 0L) from MediaItem mi")
+    fun sumDurationMillis(): Long
 }

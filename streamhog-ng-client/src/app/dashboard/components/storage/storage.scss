@@ -1,0 +1,76 @@
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--spacing-3);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  min-width: 0;
+  padding: var(--spacing-3);
+  border-radius: 1rem;
+  background-color: var(--bg-secondary);
+
+  .progress {
+    height: 8px;
+  }
+
+  .progress.low::after {
+    background: var(--danger);
+  }
+}
+
+h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+.usage {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 var(--spacing-3);
+}
+
+.paths {
+  list-style: none;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+
+.warning {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+
+  svg {
+    flex-shrink: 0;
+    color: var(--danger);
+  }
+}
+
+dl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+  }
+}
+
+dd {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}

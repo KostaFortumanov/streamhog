@@ -1,0 +1,39 @@
+<p class="text-small-muted">Most in a {{ groupName() }}: {{ highest() | watchTime }}</p>
+
+<div class="chart">
+  <div class="axis" aria-hidden="true">
+    @for (tick of ticks(); track tick) {
+      <span [style.bottom.%]="tick / top() * 100">{{ tick | watchTime }}</span>
+    }
+  </div>
+  <div #scroller class="scroller">
+    <streamhog-canvas-chart [style.min-width.px]="minWidth()" [options]="options()"
+                            [data]="data()" [(hoveredIndex)]="hoveredIndex">
+      @if (hovered(); as bucket) {
+        <span class="text-small-muted">{{ grouping() === 'WEEK' ? 'Week of ' : '' }}{{ bucket.start | dateFormat: dateFormat() }}</span>
+        <strong>{{ bucket.watchedMillis | watchTime }}</strong>
+        @for (title of bucket.titles; track title.id) {
+          <span class="title">
+            <span class="swatch" [style.background-color]="title.color"></span>
+            <span class="name">{{ title.name }}</span>
+            <span class="time">{{ title.watchedMillis | watchTime }}</span>
+          </span>
+        }
+        @if (bucket.hiddenTitles) {
+          <span class="text-small-muted">and {{ bucket.hiddenTitles }} more</span>
+        }
+      }
+    </streamhog-canvas-chart>
+  </div>
+</div>
+
+<ol class="visually-hidden" [attr.aria-label]="'Watch time per ' + groupName()">
+  @for (bucket of timeline(); track bucket.start) {
+    <li>
+      {{ grouping() === 'WEEK' ? 'Week of ' : '' }}{{ bucket.start | dateFormat: dateFormat() }}: {{ bucket.watchedMillis | watchTime }}
+      @for (title of bucket.titles; track title.titleId) {
+        , {{ titlesById().get(title.titleId)?.title }} {{ title.watchedMillis | watchTime }}
+      }
+    </li>
+  }
+</ol>

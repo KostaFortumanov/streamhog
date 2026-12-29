@@ -1,0 +1,8 @@
+<div #plot class="plot" aria-hidden="true" [class.scrolls]="scrolls()" (pointermove)="onPointerMove($event)"
+     (pointerup)="showTouched($event)" (pointercancel)="hideTouched()"></div>
+@if (hovered(); as hovered) {
+  <div class="chart-tooltip" [class.flip]="hovered.flip" [style.--x.px]="hovered.left"
+       [style.--start.px]="hovered.start" [style.--end.px]="hovered.end">
+    <ng-content/>
+  </div>
+}

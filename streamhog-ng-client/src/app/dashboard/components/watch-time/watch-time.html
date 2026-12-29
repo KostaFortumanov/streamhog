@@ -1,0 +1,77 @@
+<h2 id="watch-time-heading">Watch time</h2>
+@if (statistics.error()) {
+  <p class="text-subtext">Failed loading watch time.</p>
+} @else if (shown(); as shown) {
+  @if (shown.watchedMillis) {
+    <div class="cards" [class.with-users]="userId() === undefined">
+      <div class="card">
+        <p class="total">{{ shown.watchedMillis | watchTime }}</p>
+        <streamhog-watch-time-chart [timeline]="timeline()" [grouping]="shown.grouping" [titles]="titles()"
+                                    [highlightedId]="highlightedId()"/>
+      </div>
+      <div class="card">
+        <h3>What was watched</h3>
+        <ul class="titles">
+          @for (title of titles(); track title.id) {
+            <li class="title" [class.highlighted]="title.id === highlightedId()"
+                [class.locked]="title.id === lockedId()"
+                (pointerenter)="hoverTitle($event, title.id)" (pointerleave)="hoverTitle($event)"
+                (click)="toggleLock($event, title.id)">
+              <div class="row">
+                <span class="name">
+                  <span class="swatch" [style.background-color]="title.color"></span>
+                  @if (title.id === otherTitlesId) {
+                    {{ title.title }}
+                  } @else {
+                    <a [routerLink]="title.link" (focus)="hoveredId.set(title.id)"
+                       (blur)="hoveredId.set(undefined)">{{ title.title }}</a>
+                  }
+                </span>
+                <span class="time">
+                  {{ title.watchedMillis | watchTime }}
+                  <span class="text-small-muted">{{ title.share }}</span>
+                </span>
+              </div>
+              <div class="progress" [style.--progress.%]="title.percent" [style.--color]="title.color"></div>
+              @if (title.id === otherTitlesId) {
+                <details (focusin)="hoveredId.set(title.id)" (focusout)="hoveredId.set(undefined)">
+                  <summary class="text-small-muted">
+                    {{ otherTitles().length }} titles under {{ smallTitleMinutes }} min each
+                  </summary>
+                  <ul>
+                    @for (other of otherTitles(); track other.id) {
+                      <li class="row">
+                        <span class="name"><a [routerLink]="other.link">{{ other.title }}</a></span>
+                        <span class="time">{{ other.watchedMillis | watchTime }}</span>
+                      </li>
+                    }
+                  </ul>
+                </details>
+              }
+            </li>
+          }
+        </ul>
+      </div>
+      @if (userId() === undefined) {
+        <div class="card">
+          <h3>Per user</h3>
+          <ul>
+            @for (user of users(); track user.userId) {
+              <li>
+                <div class="row">
+                  <span class="name">{{ user.username }}</span>
+                  <span class="time">{{ user.watchedMillis | watchTime }}</span>
+                </div>
+                <div class="progress" [style.--progress.%]="user.percent"></div>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  } @else {
+    <p class="text-subtext">Nothing was watched in this period.</p>
+  }
+} @else {
+  <streamhog-loading inline/>
+}

@@ -9,7 +9,7 @@
   <dl>
     @if (transcoding()) {
       <dt>Reason</dt>
-      <dd>{{ reasons() }}</dd>
+      <dd>{{ reasons(playback()) }}</dd>
     }
 
     <dt>Container</dt>
@@ -20,20 +20,20 @@
 
     <dt>Video</dt>
     <dd>
-      {{ videoSource(playback().video) }}
-      @if (videoTarget(playback().video); as target) {
+      {{ videoSource(playback()) }}
+      @if (videoTarget(playback()); as target) {
         → {{ target }}
       }
-      @if (videoPipeline(playback().video); as pipeline) {
+      @if (videoPipeline(playback()); as pipeline) {
         <span class="muted">{{ pipeline }}</span>
       }
     </dd>
 
-    @if (playback().audio; as audio) {
+    @if (playback().audio) {
       <dt>Audio</dt>
       <dd>
-        {{ audioSource(audio) }}
-        @if (audioTarget(audio); as target) {
+        {{ audioSource(playback()) }}
+        @if (audioTarget(playback()); as target) {
           → {{ target }}
         }
       </dd>
