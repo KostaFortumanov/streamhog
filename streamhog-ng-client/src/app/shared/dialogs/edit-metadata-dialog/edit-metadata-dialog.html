@@ -27,6 +27,16 @@
               <streamhog-select [options]="statusOptions" bindLabel="label"
                                 [value]="status()" (change)="setValue(field, $event.value)"/>
             }
+            @case ('parental-rating') {
+              @if (parentalRatings.hasValue()) {
+                <streamhog-select [options]="parentalRatingOptions()" bindLabel="label"
+                                  [value]="parentalRating()" (change)="setValue(field, $event.value)"/>
+              } @else if (parentalRatings.error()) {
+                <span class="text-small-muted">Failed loading parental ratings.</span>
+              } @else {
+                <streamhog-loading inline/>
+              }
+            }
             @case ('date') {
               <input class="form-control" type="date" [id]="'metadata-' + field"
                      [value]="values()[field] ?? ''"

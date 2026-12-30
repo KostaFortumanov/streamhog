@@ -82,7 +82,7 @@ export interface ItemMetadataRequest {
     sortTitle?: string | null;
     originalTitle?: string | null;
     overview?: string | null;
-    parentalRating?: string | null;
+    parentalRating?: ParentalRating | null;
     releaseDate?: string | null;
     status?: TvShowStatus | null;
     lockedFields: Array<MetadataField>;
@@ -98,6 +98,22 @@ export const MetadataField = {
     PARENTAL_RATING: 'PARENTAL_RATING' as MetadataField,
     RELEASE_DATE: 'RELEASE_DATE' as MetadataField,
     STATUS: 'STATUS' as MetadataField
+};
+export type ParentalRating = 'G' | 'TV_Y' | 'TV_G' | 'TV_Y7' | 'TV_Y7_FV' | 'PG' | 'TV_PG' | 'PG_13' | 'TV_14' | 'R' | 'TV_MA' | 'NC_17' | 'X';
+export const ParentalRating = {
+    G: 'G' as ParentalRating,
+    TV_Y: 'TV_Y' as ParentalRating,
+    TV_G: 'TV_G' as ParentalRating,
+    TV_Y7: 'TV_Y7' as ParentalRating,
+    TV_Y7_FV: 'TV_Y7_FV' as ParentalRating,
+    PG: 'PG' as ParentalRating,
+    TV_PG: 'TV_PG' as ParentalRating,
+    PG_13: 'PG_13' as ParentalRating,
+    TV_14: 'TV_14' as ParentalRating,
+    R: 'R' as ParentalRating,
+    TV_MA: 'TV_MA' as ParentalRating,
+    NC_17: 'NC_17' as ParentalRating,
+    X: 'X' as ParentalRating
 };
 export type TvShowStatus = 'CONTINUING' | 'ENDED' | 'CANCELED' | 'UPCOMING';
 export const TvShowStatus = {
@@ -120,9 +136,19 @@ export interface ImageUrlRequest {
 
 export interface UpdateUserRequest {
     role: UserRole;
+    permissions: Array<UserPermission>;
+    allLibraries: boolean;
+    libraryIds: Array<number>;
+    allowUnrated: boolean;
+    maxParentalAge?: number | null;
     password?: string | null;
 }
 
+export type UserPermission = 'MANAGE_SUBTITLES' | 'EDIT_METADATA';
+export const UserPermission = {
+    MANAGE_SUBTITLES: 'MANAGE_SUBTITLES' as UserPermission,
+    EDIT_METADATA: 'EDIT_METADATA' as UserPermission
+};
 export type UserRole = 'ADMIN' | 'USER';
 export const UserRole = {
     ADMIN: 'ADMIN' as UserRole,
@@ -133,6 +159,11 @@ export interface UserResponse {
     id: number;
     username: string;
     role: UserRole;
+    permissions: Array<UserPermission>;
+    allLibraries: boolean;
+    libraryIds: Array<number>;
+    maxParentalAge?: number | null;
+    allowUnrated: boolean;
     dateCreated: string;
 }
 
@@ -355,6 +386,11 @@ export interface CreateUserRequest {
     username: string;
     password: string;
     role: UserRole;
+    permissions: Array<UserPermission>;
+    allLibraries: boolean;
+    libraryIds: Array<number>;
+    allowUnrated: boolean;
+    maxParentalAge?: number | null;
 }
 
 export interface MetadataValidationRequest {
@@ -578,6 +614,12 @@ export interface PersonTvShowEpisodesResponse {
     episodes: Array<MediaCardItemResponse>;
 }
 
+export interface ParentalRatingResponse {
+    value: ParentalRating;
+    label: string;
+    age: number;
+}
+
 export interface CastResponse {
     personId: number;
     name: string;
@@ -706,6 +748,7 @@ export interface AuthenticationResponse {
     id: number;
     username: string;
     role: UserRole;
+    permissions: Array<UserPermission>;
 }
 
 export interface ItemMetadataResponse {
@@ -714,7 +757,7 @@ export interface ItemMetadataResponse {
     sortTitle?: string | null;
     originalTitle?: string | null;
     overview?: string | null;
-    parentalRating?: string | null;
+    parentalRating?: ParentalRating | null;
     releaseDate?: string | null;
     status?: TvShowStatus | null;
     lockedFields: Array<MetadataField>;

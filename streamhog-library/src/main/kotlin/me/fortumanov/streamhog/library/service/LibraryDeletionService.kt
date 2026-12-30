@@ -23,7 +23,15 @@ class LibraryDeletionService(
 
     private val logger = loggerFor<LibraryDeletionService>()
 
-    @CacheEvict(cacheNames = [CacheKeys.IMAGE_BY_ID, CacheKeys.LIBRARY_FILTER_OPTIONS], allEntries = true)
+    @CacheEvict(
+        cacheNames = [
+            CacheKeys.IMAGE_BY_ID,
+            CacheKeys.LIBRARY_FILTER_OPTIONS,
+            CacheKeys.USER_BY_USERNAME,
+            CacheKeys.SESSION_BY_TOKEN,
+        ],
+        allEntries = true,
+    )
     fun delete(library: Library) {
         logger.info("Deleting library [{}]", library.title)
         val imagePaths = transactionTemplate.execute { deleteInTransaction(library) }
@@ -81,7 +89,14 @@ class LibraryDeletionService(
 
         val seasonImageIds = deleteSeasonsWithoutMedia(seasonIds)
         val tvShowImageIds = deleteTvShowsWithoutMedia(tvShowIds)
-        deleteImageRows((mediaImageIds + seasonImageIds + tvShowImageIds).toSet())
+
+        deleteImageRows(
+            buildSet {
+                addAll(mediaImageIds)
+                addAll(seasonImageIds)
+                addAll(tvShowImageIds)
+            }
+        )
     }
 
     private fun deleteSeasonsWithoutMedia(seasonIds: List<Long>): List<Long> = with(repository) {

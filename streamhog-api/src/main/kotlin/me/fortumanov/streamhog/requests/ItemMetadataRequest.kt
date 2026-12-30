@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank
 import me.fortumanov.streamhog.library.domain.EpisodeOrder
 import me.fortumanov.streamhog.library.domain.MetadataField
 import me.fortumanov.streamhog.library.domain.MetadataUpdate
+import me.fortumanov.streamhog.library.domain.ParentalRating
 import me.fortumanov.streamhog.library.domain.TvShowStatus
 import java.time.LocalDate
 
@@ -13,7 +14,7 @@ data class ItemMetadataRequest(
     val sortTitle: String?,
     val originalTitle: String?,
     val overview: String?,
-    val parentalRating: String?,
+    val parentalRating: ParentalRating?,
     val releaseDate: LocalDate?,
     val status: TvShowStatus?,
     val lockedFields: Set<MetadataField>,

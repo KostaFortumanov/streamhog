@@ -3,6 +3,7 @@ package me.fortumanov.streamhog.omdb.service
 import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.configuration.domain.ConfigKeys
 import me.fortumanov.streamhog.library.domain.*
+import me.fortumanov.streamhog.library.domain.ParentalRating
 import me.fortumanov.streamhog.library.domain.external.*
 import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
 import me.fortumanov.streamhog.omdb.domain.OmdbItemResponse
@@ -24,7 +25,7 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
             ExternalMovie(
                 title = response.title,
                 originalTitle = null,
-                parentalRating = response.rated,
+                parentalRating = ParentalRating.fromLabel(response.rated),
                 releaseDate = response.released,
                 runtime = response.runtime.ifNotNA(),
                 genres = response.genre.ifNotNA()?.split(", ") ?: emptyList(),
@@ -46,7 +47,7 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
         ExternalTvShow(
             title = response.title,
             originalTitle = null,
-            parentalRating = response.rated,
+            parentalRating = ParentalRating.fromLabel(response.rated),
             releaseDate = response.released,
             runtime = response.runtime.ifNotNA(),
             status = tvShowStatus(response.year),

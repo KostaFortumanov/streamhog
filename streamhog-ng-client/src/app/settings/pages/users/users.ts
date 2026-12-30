@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { LucidePencil, LucideShieldUser, LucideTrash, LucideUserPlus, LucideUserRound } from '@lucide/angular';
-import { AdminUsersService, UserResponse } from '../../../../api';
+import { AdminUsersService, ParentalRatingsService, UserResponse } from '../../../../api';
 import { Loading } from '../../../shared/loading/loading';
 import { ModalService } from '../../../shared/modal/modal.service';
 import { ToastService } from '../../../layout/toasts/toast.service';
@@ -10,6 +10,8 @@ import { ConfirmDialog } from '../../../shared/dialogs/confirm-dialog/confirm-di
 import { DateFormatPipe } from '../../../shared/pipes/date-format-pipe';
 import { AuthProvider } from '../../../service/auth-provider';
 import { UserDialog } from '../../dialogs/user-dialog/user-dialog';
+import { parentalLimitOption } from '../../parental-limits';
+import { PERMISSION_OPTIONS } from '../../user-permissions';
 import { errorMessage } from '../../error-message';
 
 @Component({
@@ -20,12 +22,31 @@ import { errorMessage } from '../../error-message';
 })
 export class UsersSettings {
     private adminUsersService = inject(AdminUsersService);
+    private parentalRatingsService = inject(ParentalRatingsService);
     private modalService = inject(ModalService);
     private toastService = inject(ToastService);
     private authProvider = inject(AuthProvider);
 
     users = rxResource({ stream: () => this.adminUsersService.findUsers() });
+    parentalRatings = rxResource({ stream: () => this.parentalRatingsService.findParentalRatings() });
     currentUsername = this.authProvider.username;
+
+    librarySummary(user: UserResponse): string {
+        if (user.allLibraries) {
+            return 'All libraries';
+        }
+        const count = user.libraryIds.length;
+        return count === 0 ? 'No libraries' : count === 1 ? '1 library' : `${count} libraries`;
+    }
+
+    parentalLimitLabel(user: UserResponse): string {
+        const ratings = this.parentalRatings.hasValue() ? this.parentalRatings.value() : [];
+        return parentalLimitOption(user.maxParentalAge, ratings).label;
+    }
+
+    permissionLabels(user: UserResponse): string[] {
+        return PERMISSION_OPTIONS.filter(it => user.permissions.includes(it.value)).map(it => it.label);
+    }
 
     add() {
         this.openDialog(undefined);

@@ -1,6 +1,14 @@
 import { Component, computed, inject, input, OnInit, output, signal, viewChild } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { LucideLock, LucideLockOpen } from '@lucide/angular';
-import { EpisodeOrder, ItemMetadataResponse, MetadataField, TvShowStatus } from '../../../../api';
+import {
+    EpisodeOrder,
+    ItemMetadataResponse,
+    MetadataField,
+    ParentalRating,
+    ParentalRatingsService,
+    TvShowStatus,
+} from '../../../../api';
 import { Modal } from '../../modal/modal';
 import { Loading } from '../../loading/loading';
 import { Select } from '../../select/select';
@@ -10,11 +18,16 @@ import { ItemActionTarget } from '../../item-actions/item-action-target';
 
 interface FieldConfig {
     label: string;
-    input: 'text' | 'textarea' | 'date' | 'status';
+    input: 'text' | 'textarea' | 'date' | 'status' | 'parental-rating';
 }
 
 interface StatusOption {
     value: TvShowStatus | '';
+    label: string;
+}
+
+interface ParentalRatingOption {
+    value: ParentalRating | '';
     label: string;
 }
 
@@ -28,7 +41,7 @@ const FIELDS: Record<MetadataField, FieldConfig> = {
     SORT_TITLE: { label: 'Sort title', input: 'text' },
     ORIGINAL_TITLE: { label: 'Original title', input: 'text' },
     OVERVIEW: { label: 'Overview', input: 'textarea' },
-    PARENTAL_RATING: { label: 'Parental rating', input: 'text' },
+    PARENTAL_RATING: { label: 'Parental rating', input: 'parental-rating' },
     RELEASE_DATE: { label: 'Release date', input: 'date' },
     STATUS: { label: 'Status', input: 'status' },
 };
@@ -40,6 +53,8 @@ const STATUS_OPTIONS: StatusOption[] = [
     { value: 'CANCELED', label: 'Canceled' },
     { value: 'UPCOMING', label: 'Upcoming' },
 ];
+
+const NOT_RATED: ParentalRatingOption = { value: '', label: 'Not rated' };
 
 const EPISODE_ORDER_LABELS: Record<EpisodeOrder, string> = {
     AIRED: 'Aired',
@@ -59,6 +74,7 @@ const EPISODE_ORDER_LABELS: Record<EpisodeOrder, string> = {
 })
 export class EditMetadataDialog implements ModalComponent, OnInit {
     private itemActionsService = inject(ItemActionsService);
+    private parentalRatingsService = inject(ParentalRatingsService);
     private readonly modal = viewChild.required(Modal);
 
     target = input.required<ItemActionTarget>();
@@ -78,6 +94,14 @@ export class EditMetadataDialog implements ModalComponent, OnInit {
     );
 
     status = computed(() => STATUS_OPTIONS.find(it => it.value === (this.values().STATUS ?? '')));
+
+    parentalRatings = rxResource({ stream: () => this.parentalRatingsService.findParentalRatings() });
+
+    parentalRatingOptions = computed<ParentalRatingOption[]>(() =>
+        [NOT_RATED, ...(this.parentalRatings.hasValue() ? this.parentalRatings.value() : [])]);
+
+    parentalRating = computed(() =>
+        this.parentalRatingOptions().find(it => it.value === (this.values().PARENTAL_RATING ?? '')));
 
     valid = computed(() => !!this.values().TITLE?.trim());
 
@@ -124,7 +148,7 @@ export class EditMetadataDialog implements ModalComponent, OnInit {
             sortTitle: values.SORT_TITLE || undefined,
             originalTitle: values.ORIGINAL_TITLE || undefined,
             overview: values.OVERVIEW || undefined,
-            parentalRating: values.PARENTAL_RATING || undefined,
+            parentalRating: (values.PARENTAL_RATING as ParentalRating) || undefined,
             releaseDate: values.RELEASE_DATE || undefined,
             status: (values.STATUS as TvShowStatus) || undefined,
             lockedFields: [...this.lockedFields()],

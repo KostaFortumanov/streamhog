@@ -8,10 +8,11 @@ import { reloadOnItemActions } from '../../../shared/item-actions/reload-on-item
 import { staleWhileReloading } from '../../../shared/item-actions/stale-while-reloading';
 import { LibraryFilters } from '../../components/library-filters/library-filters';
 import { activeFilterCount, parseLibraryFilter } from '../../components/library-filters/library-filter';
+import { LoadError } from '../../../shared/load-error/load-error';
 
 @Component({
     selector: 'streamhog-library',
-    imports: [ItemCard, LibraryFilters],
+    imports: [ItemCard, LibraryFilters, LoadError],
     templateUrl: './library.html',
     styleUrl: './library.scss',
 })

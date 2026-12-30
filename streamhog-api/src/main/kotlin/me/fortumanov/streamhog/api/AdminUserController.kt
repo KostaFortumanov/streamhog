@@ -2,6 +2,7 @@ package me.fortumanov.streamhog.api
 
 import io.swagger.v3.oas.annotations.tags.Tag
 import me.fortumanov.streamhog.errors.NotFoundException
+import me.fortumanov.streamhog.library.service.LibraryService
 import me.fortumanov.streamhog.requests.CreateUserRequest
 import me.fortumanov.streamhog.requests.UpdateUserRequest
 import me.fortumanov.streamhog.responses.UserResponse
@@ -14,14 +15,30 @@ import org.springframework.web.bind.annotation.*
 @RestController
 @Tag(name = "admin-users")
 @RequestMapping("/api/admin/users")
-class AdminUserController(private val userManagementService: UserManagementService) {
+class AdminUserController(
+    private val userManagementService: UserManagementService,
+    private val libraryService: LibraryService,
+) {
 
     @GetMapping
     fun findUsers(): List<UserResponse> = userManagementService.findAll().map(::toResponse)
 
     @PostMapping
-    fun createUser(@RequestBody request: CreateUserRequest): UserResponse =
-        toResponse(userManagementService.create(request.username, request.password, request.role))
+    fun createUser(@RequestBody request: CreateUserRequest): UserResponse {
+        validateLibraries(request.libraryIds)
+        return toResponse(
+            userManagementService.create(
+                username = request.username,
+                password = request.password,
+                role = request.role,
+                permissions = request.permissions,
+                allLibraries = request.allLibraries,
+                libraryIds = request.libraryIds,
+                maxParentalAge = request.maxParentalAge,
+                allowUnrated = request.allowUnrated,
+            )
+        )
+    }
 
     @PutMapping("/{id}")
     fun updateUser(
@@ -31,7 +48,19 @@ class AdminUserController(private val userManagementService: UserManagementServi
     ): UserResponse {
         val user = findUser(id)
         require(user.username != authentication.name || user.role == request.role) { "You can't change your own role" }
-        return toResponse(userManagementService.update(user, request.role, request.password))
+        validateLibraries(request.libraryIds)
+        return toResponse(
+            userManagementService.update(
+                user = user,
+                role = request.role,
+                newPassword = request.password,
+                permissions = request.permissions,
+                allLibraries = request.allLibraries,
+                libraryIds = request.libraryIds,
+                maxParentalAge = request.maxParentalAge,
+                allowUnrated = request.allowUnrated,
+            )
+        )
     }
 
     @DeleteMapping("/{id}")
@@ -42,6 +71,11 @@ class AdminUserController(private val userManagementService: UserManagementServi
         userManagementService.delete(user)
     }
 
+    private fun validateLibraries(ids: Set<Long>) {
+        val unknown = ids - libraryService.findAllLibraries().map { it.id }.toSet()
+        require(unknown.isEmpty()) { "Unknown libraries $unknown" }
+    }
+
     private fun findUser(id: Long): StreamhogUser =
         userManagementService.findById(id) ?: throw NotFoundException("User with id $id not found")
 
@@ -49,6 +83,11 @@ class AdminUserController(private val userManagementService: UserManagementServi
         id = user.id,
         username = user.username,
         role = user.role,
+        permissions = user.permissions,
+        allLibraries = user.allLibraries,
+        libraryIds = user.libraryIds,
+        maxParentalAge = user.maxParentalAge,
+        allowUnrated = user.allowUnrated,
         dateCreated = user.dateCreated,
     )
 }

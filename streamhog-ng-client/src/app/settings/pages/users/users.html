@@ -29,6 +29,15 @@
           <div class="user-meta text-small-muted">
             <span class="role"
                   [class.admin]="user.role === 'ADMIN'">{{ user.role === 'ADMIN' ? 'Admin' : 'User' }}</span>
+            @if (user.role !== 'ADMIN') {
+              <span>{{ librarySummary(user) }}</span>
+              @if (user.maxParentalAge != null) {
+                <span>{{ parentalLimitLabel(user) }}</span>
+              }
+              @for (permission of permissionLabels(user); track permission) {
+                <span>{{ permission }}</span>
+              }
+            }
             <span>Created {{ user.dateCreated | dateFormat: 'PP' }}</span>
           </div>
         </div>

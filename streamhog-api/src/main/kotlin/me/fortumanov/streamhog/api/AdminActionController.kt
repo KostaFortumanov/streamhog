@@ -18,8 +18,10 @@ import me.fortumanov.streamhog.requests.IdentifyRequest
 import me.fortumanov.streamhog.requests.ImageUrlRequest
 import me.fortumanov.streamhog.requests.ItemMetadataRequest
 import me.fortumanov.streamhog.requests.RefreshRequest
+import me.fortumanov.streamhog.security.service.StreamhogUserService
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
+import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
 
@@ -35,6 +37,8 @@ class AdminActionController(
     private val movieService: MovieService,
     private val metadataEditService: MetadataEditService,
     private val metadataIdentifyService: MetadataIdentifyService,
+    private val libraryAccessService: LibraryAccessService,
+    private val userService: StreamhogUserService,
 ) {
 
     @PostMapping("/{target}/{id}/refresh")
@@ -43,7 +47,9 @@ class AdminActionController(
         @PathVariable target: ActionTarget,
         @PathVariable id: Long,
         @RequestBody request: RefreshRequest,
+        authentication: Authentication,
     ) {
+        requireAccess(target, id, authentication)
         val options = RefreshOptions(replaceMetadata = request.replaceMetadata, replaceImages = request.replaceImages)
         when (target) {
             ActionTarget.LIBRARY -> libraryRefreshService.refreshLibrary(
@@ -69,14 +75,20 @@ class AdminActionController(
     }
 
     @GetMapping("/{target}/{id}/metadata")
-    fun findMetadata(@PathVariable target: ActionTarget, @PathVariable id: Long): ItemMetadataResponse =
-        when (target) {
+    fun findMetadata(
+        @PathVariable target: ActionTarget,
+        @PathVariable id: Long,
+        authentication: Authentication,
+    ): ItemMetadataResponse {
+        requireAccess(target, id, authentication)
+        return when (target) {
             ActionTarget.LIBRARY -> throw IllegalArgumentException("Libraries have no editable metadata")
             ActionTarget.TV_SHOW -> metadataEditService.tvShowMetadata(findTvShow(id))
             ActionTarget.SEASON -> metadataEditService.seasonMetadata(findSeason(id))
             ActionTarget.MEDIA_ITEM -> movieService.findMovieByMediaItemId(id)?.let(metadataEditService::movieMetadata)
                 ?: metadataEditService.episodeMetadata(findEpisode(id))
         }
+    }
 
     @PutMapping("/{target}/{id}/metadata")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -84,7 +96,9 @@ class AdminActionController(
         @PathVariable target: ActionTarget,
         @PathVariable id: Long,
         @Valid @RequestBody request: ItemMetadataRequest,
+        authentication: Authentication,
     ) {
+        requireAccess(target, id, authentication)
         val update = request.toMetadataUpdate()
         when (target) {
             ActionTarget.LIBRARY -> throw IllegalArgumentException("Libraries have no editable metadata")
@@ -110,7 +124,9 @@ class AdminActionController(
         @RequestParam year: Int?,
         @RequestParam tmdbId: String?,
         @RequestParam imdbId: String?,
+        authentication: Authentication,
     ): List<IdentifyCandidateResponse> {
+        requireAccess(target, id, authentication)
         val query = IdentifyQuery(
             title = title,
             year = year?.toString(),
@@ -129,7 +145,9 @@ class AdminActionController(
         @PathVariable target: ActionTarget,
         @PathVariable id: Long,
         @RequestBody request: IdentifyRequest,
+        authentication: Authentication,
     ) {
+        requireAccess(target, id, authentication)
         val externalIds = externalIds(request.tmdbId, request.imdbId)
         when (target) {
             ActionTarget.TV_SHOW -> metadataIdentifyService.identifyTvShow(findTvShow(id), externalIds)
@@ -143,7 +161,8 @@ class AdminActionController(
         @PathVariable target: ActionTarget,
         @PathVariable id: Long,
         @RequestParam type: ImageType,
-    ): List<ImageCandidateResponse> = imageManagementService.findCandidates(findImageOwner(target, id), type)
+        authentication: Authentication,
+    ): List<ImageCandidateResponse> = imageManagementService.findCandidates(findImageOwner(target, id, authentication), type)
 
     @PutMapping("/{target}/{id}/images/{type}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -152,7 +171,8 @@ class AdminActionController(
         @PathVariable id: Long,
         @PathVariable type: ImageType,
         @RequestBody request: ImageUrlRequest,
-    ) = imageManagementService.setImageFromUrl(findImageOwner(target, id), type, request.url)
+        authentication: Authentication,
+    ) = imageManagementService.setImageFromUrl(findImageOwner(target, id, authentication), type, request.url)
 
     @PostMapping("/{target}/{id}/images/{type}/upload", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -161,7 +181,8 @@ class AdminActionController(
         @PathVariable id: Long,
         @PathVariable type: ImageType,
         @RequestPart("file") file: MultipartFile,
-    ) = imageManagementService.uploadImage(findImageOwner(target, id), type, file.bytes, file.contentType)
+        authentication: Authentication,
+    ) = imageManagementService.uploadImage(findImageOwner(target, id, authentication), type, file.bytes, file.contentType)
 
     @DeleteMapping("/{target}/{id}/images/{type}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -169,16 +190,27 @@ class AdminActionController(
         @PathVariable target: ActionTarget,
         @PathVariable id: Long,
         @PathVariable type: ImageType,
-    ) = imageManagementService.removeCustomImage(findImageOwner(target, id), type)
+        authentication: Authentication,
+    ) = imageManagementService.removeCustomImage(findImageOwner(target, id, authentication), type)
 
     private fun externalIds(tmdbId: String?, imdbId: String?): ExternalIds = listOfNotNull(
         tmdbId?.takeIf { it.isNotBlank() }?.let { ExternalIdType.TMDB to it },
         imdbId?.takeIf { it.isNotBlank() }?.let { ExternalIdType.IMDB to it },
     ).toMap()
 
-    private fun findImageOwner(target: ActionTarget, id: Long): ImageOwner =
-        imageManagementService.findImageOwner(target, id)
-            ?: throw NotFoundException("No ${target.name.lowercase()} with id $id found")
+    private fun requireAccess(target: ActionTarget, id: Long, authentication: Authentication) {
+        val user = userService.findByUsername(authentication.name)
+            ?: throw IllegalStateException("No authenticated user")
+        if (!libraryAccessService.canAccess(user, target, id)) throw notFound(target, id)
+    }
+
+    private fun findImageOwner(target: ActionTarget, id: Long, authentication: Authentication): ImageOwner {
+        requireAccess(target, id, authentication)
+        return imageManagementService.findImageOwner(target, id) ?: throw notFound(target, id)
+    }
+
+    private fun notFound(target: ActionTarget, id: Long) =
+        NotFoundException("No ${target.name.lowercase()} with id $id found")
 
     private fun findTvShow(id: Long) =
         tvShowService.findTvShowById(id) ?: throw NotFoundException("Tv show with id $id not found")

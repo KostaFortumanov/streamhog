@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { AuthenticationResponse, AuthService, LoginRequest } from '../../api';
+import { AuthenticationResponse, AuthService, LoginRequest, UserPermission } from '../../api';
 import { catchError, Observable, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -16,6 +16,10 @@ export class AuthProvider {
 
     readonly username = computed(() => this.authentication()?.username);
     readonly isAdmin = computed(() => this.authentication()?.role === 'ADMIN');
+
+    hasPermission(permission: UserPermission): boolean {
+        return this.authentication()?.permissions.includes(permission) ?? false;
+    }
 
     getAuthentication(forceReload: boolean = false): Observable<AuthenticationResponse | null> {
         if (forceReload) {

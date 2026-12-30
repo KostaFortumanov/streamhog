@@ -7,6 +7,7 @@ import { PeopleService } from '../../../../api';
 import { EpisodeRow } from '../../../shared/episode-row/episode-row';
 import { QuicklinkDirective } from 'ngx-quicklink';
 import { reloadOnItemActions } from '../../../shared/item-actions/reload-on-item-actions';
+import { LoadError } from '../../../shared/load-error/load-error';
 
 @Component({
     selector: 'streamhog-person-tv-show-episodes',
@@ -15,6 +16,7 @@ import { reloadOnItemActions } from '../../../shared/item-actions/reload-on-item
         QuicklinkDirective,
         LucideChevronRight,
         EpisodeRow,
+        LoadError,
     ],
     templateUrl: './person-tv-show-episodes.html',
     styleUrl: './person-tv-show-episodes.scss',

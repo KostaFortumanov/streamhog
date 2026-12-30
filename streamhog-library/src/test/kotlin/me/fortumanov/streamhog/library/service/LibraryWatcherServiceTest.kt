@@ -115,7 +115,7 @@ class LibraryWatcherServiceTest : FunSpec({
         withWatcher(setup = { moviesRoot, _ -> moviesRoot.resolve("Movie").createDirectories() }) {
             moviesRoot.resolve("Movie").resolve("movie.nfo").writeText("info")
 
-            Thread.sleep(2_500)
+            Thread.sleep(6_000)
             verify(scanner, never()).scanChangedEntry(movies, moviesRoot, moviesRoot.resolve("Movie"))
         }
     }

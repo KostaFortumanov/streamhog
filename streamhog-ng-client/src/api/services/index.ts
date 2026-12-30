@@ -21,6 +21,7 @@ export { AuthService } from "./auth.service";
 export { ImageService } from "./image.service";
 export { LibraryService } from "./library.service";
 export { MediaService } from "./media.service";
+export { ParentalRatingsService } from "./parentalRatings.service";
 export { PeopleService } from "./people.service";
 export { SettingsService } from "./settings.service";
 export { SetupService } from "./setup.service";

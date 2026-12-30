@@ -8,6 +8,7 @@ import me.fortumanov.streamhog.errors.NotFoundException
 import me.fortumanov.streamhog.library.domain.MediaItem
 import me.fortumanov.streamhog.library.domain.api.ExternalSubtitleResponse
 import me.fortumanov.streamhog.library.domain.api.SubtitleCandidateResponse
+import me.fortumanov.streamhog.library.service.LibraryAccessService
 import me.fortumanov.streamhog.library.service.MediaItemService
 import me.fortumanov.streamhog.library.service.SubtitleManagementService
 import me.fortumanov.streamhog.requests.SubtitleDownloadRequest
@@ -27,42 +28,44 @@ class AdminSubtitleController(
     private val subtitleManagementService: SubtitleManagementService,
     private val subtitlesConfiguration: UserSubtitlesConfiguration,
     private val userService: StreamhogUserService,
+    private val libraryAccessService: LibraryAccessService,
 ) {
 
     @GetMapping("/subtitles/languages")
     fun findSubtitleLanguages(authentication: Authentication): SubtitleLanguagesResponse {
-        val user = userService.findByUsername(authentication.name)
-            ?: throw IllegalStateException("No authenticated user")
-
         return SubtitleLanguagesResponse(
-            languages = LanguageOptions.languages.map { SettingOptionResponse(it.value, it.label) },
-            preferredLanguage = subtitlesConfiguration.preferredLanguage(user.id),
+            languages = LanguageOptions.languages.map { (value, label) -> SettingOptionResponse(value, label) },
+            preferredLanguage = subtitlesConfiguration.preferredLanguage(currentUser(authentication).id),
         )
     }
 
     @GetMapping("/media/{id}/subtitles")
-    fun findExternalSubtitles(@PathVariable id: Long): List<ExternalSubtitleResponse> =
-        subtitleManagementService.findExternalSubtitles(findMediaItem(id))
+    fun findExternalSubtitles(@PathVariable id: Long, authentication: Authentication): List<ExternalSubtitleResponse> =
+        subtitleManagementService.findExternalSubtitles(findMediaItem(id, authentication))
 
     @GetMapping("/media/{id}/subtitles/search")
     fun searchSubtitles(
         @PathVariable id: Long,
         @RequestParam(required = false) languages: List<String>?,
         @RequestParam(required = false) query: String?,
+        authentication: Authentication,
     ): List<SubtitleCandidateResponse> =
-        subtitleManagementService.findCandidates(findMediaItem(id), languages.orEmpty(), query)
+        subtitleManagementService.findCandidates(findMediaItem(id, authentication), languages.orEmpty(), query)
 
     @PostMapping("/media/{id}/subtitles/download")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun downloadSubtitle(@PathVariable id: Long, @RequestBody request: SubtitleDownloadRequest) =
-        subtitleManagementService.download(
-            mediaItem = findMediaItem(id),
-            providerName = request.source,
-            fileId = request.fileId,
-            language = request.language,
-            forced = request.forced,
-            hearingImpaired = request.hearingImpaired,
-        )
+    fun downloadSubtitle(
+        @PathVariable id: Long,
+        @RequestBody request: SubtitleDownloadRequest,
+        authentication: Authentication,
+    ) = subtitleManagementService.download(
+        mediaItem = findMediaItem(id, authentication),
+        providerName = request.source,
+        fileId = request.fileId,
+        language = request.language,
+        forced = request.forced,
+        hearingImpaired = request.hearingImpaired,
+    )
 
     @PostMapping("/media/{id}/subtitles/upload", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -72,8 +75,9 @@ class AdminSubtitleController(
         @RequestParam(required = false) language: String?,
         @RequestParam(defaultValue = "false") forced: Boolean,
         @RequestParam(defaultValue = "false") hearingImpaired: Boolean,
+        authentication: Authentication,
     ) = subtitleManagementService.upload(
-        mediaItem = findMediaItem(id),
+        mediaItem = findMediaItem(id, authentication),
         content = file.bytes,
         fileName = file.originalFilename,
         language = language,
@@ -83,9 +87,15 @@ class AdminSubtitleController(
 
     @DeleteMapping("/media/{id}/subtitles/{streamId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun deleteSubtitle(@PathVariable id: Long, @PathVariable streamId: Long) =
-        subtitleManagementService.delete(findMediaItem(id), streamId)
+    fun deleteSubtitle(@PathVariable id: Long, @PathVariable streamId: Long, authentication: Authentication) =
+        subtitleManagementService.delete(findMediaItem(id, authentication), streamId)
 
-    private fun findMediaItem(id: Long): MediaItem =
-        mediaItemService.findMediaItemById(id) ?: throw NotFoundException("Media with id [$id] not found")
+    private fun findMediaItem(id: Long, authentication: Authentication): MediaItem =
+        mediaItemService.findMediaItemById(id)
+            ?.takeIf { libraryAccessService.canAccessMediaItem(currentUser(authentication), it.id) }
+            ?: throw NotFoundException("Media with id [$id] not found")
+
+    private fun currentUser(authentication: Authentication) =
+        userService.findByUsername(authentication.name)
+            ?: throw IllegalStateException("No authenticated user")
 }

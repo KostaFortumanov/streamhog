@@ -15,6 +15,7 @@ import { QuicklinkDirective } from 'ngx-quicklink';
 import { ItemActions } from '../../../shared/item-actions/item-actions';
 import { reloadOnItemActions } from '../../../shared/item-actions/reload-on-item-actions';
 import { staleWhileReloading } from '../../../shared/item-actions/stale-while-reloading';
+import { LoadError } from '../../../shared/load-error/load-error';
 
 @Component({
     selector: 'streamhog-media-details',
@@ -31,6 +32,7 @@ import { staleWhileReloading } from '../../../shared/item-actions/stale-while-re
         LucideChevronRight,
         NgOptimizedImage,
         Ratings,
+        LoadError,
     ],
     templateUrl: './media-details.html',
     styleUrl: './media-details.scss',

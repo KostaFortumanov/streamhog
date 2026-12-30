@@ -7,7 +7,7 @@ data class MetadataUpdate(
     val sortTitle: String?,
     val originalTitle: String?,
     val overview: String?,
-    val parentalRating: String?,
+    val parentalRating: ParentalRating?,
     val releaseDate: LocalDate?,
     val status: TvShowStatus?,
     val lockedFields: Set<MetadataField>,

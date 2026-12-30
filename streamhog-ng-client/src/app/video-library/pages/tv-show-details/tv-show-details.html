@@ -1,4 +1,6 @@
-@if (info.value(); as show) {
+@if (info.error() || info.value() === null) {
+  <streamhog-load-error item="TV show" [error]="info.error()" (retry)="info.reload()"/>
+} @else if (info.value(); as show) {
   <div class="backdrop-frame">
     <streamhog-backdrop [backdropUrl]="show.backdropUrl">
       @if (show.logoUrl) {

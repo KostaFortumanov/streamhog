@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { LucideCircleAlert, LucideCircleCheck, LucideCircleX, LucideX } from '@lucide/angular';
+import { LucideCircleExclamationPoint, LucideCircleCheck, LucideCircleX, LucideX } from '@lucide/angular';
 import { AsyncPipe } from '@angular/common';
 import { ToastService } from './toast.service';
 
@@ -8,7 +8,7 @@ import { ToastService } from './toast.service';
     imports: [
         LucideCircleX,
         LucideCircleCheck,
-        LucideCircleAlert,
+        LucideCircleExclamationPoint,
         LucideX,
         AsyncPipe,
     ],

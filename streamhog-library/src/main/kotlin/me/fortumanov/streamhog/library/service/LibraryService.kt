@@ -13,6 +13,7 @@ import me.fortumanov.streamhog.library.event.LibrariesChangedEvent
 import me.fortumanov.streamhog.library.repository.LibraryItemSpecifications
 import me.fortumanov.streamhog.library.repository.LibraryItemViewRepository
 import me.fortumanov.streamhog.library.repository.LibraryRepository
+import me.fortumanov.streamhog.library.repository.UserLibraryAccessRepository
 import me.fortumanov.streamhog.library.repository.UserLibraryOrderRepository
 import me.fortumanov.streamhog.security.domain.StreamhogUser
 import org.springframework.cache.annotation.Cacheable
@@ -34,6 +35,7 @@ class LibraryService(
     private val repository: LibraryRepository,
     private val libraryItemViewRepository: LibraryItemViewRepository,
     private val userLibraryOrderRepository: UserLibraryOrderRepository,
+    private val userLibraryAccessRepository: UserLibraryAccessRepository,
     private val imageUrlService: ImageUrlService,
     private val imageDownloadService: ImageDownloadService,
     private val mapper: Mapper,
@@ -49,12 +51,13 @@ class LibraryService(
 
     fun findLibrariesForUser(userId: Long): List<Library> {
         val userOrder = userLibraryOrderRepository.findByUserId(userId).associate { it.libraryId to it.sort }
-        return repository.findAll().sortedBy { userOrder[it.id] ?: Int.MAX_VALUE }
+        val accessibleIds = userLibraryAccessRepository.findLibraryIds(userId)
+        return repository.findAll().filter { it.id in accessibleIds }.sortedBy { userOrder[it.id] ?: Int.MAX_VALUE }
     }
 
     @Transactional
     fun saveUserLibraryOrder(userId: Long, ids: List<Long>) {
-        require(ids.toSet() == repository.findAll().map { it.id }.toSet() && ids.size == ids.toSet().size) {
+        require(ids.toSet() == userLibraryAccessRepository.findLibraryIds(userId) && ids.size == ids.toSet().size) {
             "Library order must contain every library once"
         }
         userLibraryOrderRepository.deleteByUserId(userId)
@@ -133,11 +136,11 @@ class LibraryService(
         return libraryItemViewRepository.findAll(specification, sort).map(::mapToLibraryItemResponse)
     }
 
-    @Cacheable(CacheKeys.LIBRARY_FILTER_OPTIONS, key = "#library.id")
+    @Cacheable(CacheKeys.LIBRARY_FILTER_OPTIONS, key = "{#library.id, #user.id}")
     fun findLibraryFilterOptions(library: Library, user: StreamhogUser) = LibraryFilterOptionsResponse(
         libraryType = library.type,
         genres = when (library.type) {
-            LibraryType.MOVIES -> libraryItemViewRepository.findMovieGenres(library.id)
+            LibraryType.MOVIES -> libraryItemViewRepository.findMovieGenres(library.id, user.id)
             LibraryType.TV_SHOWS -> libraryItemViewRepository.findTvShowGenres(library.id, user.id)
         },
         parentalRatings = libraryItemViewRepository.findParentalRatings(library.id, user.id),

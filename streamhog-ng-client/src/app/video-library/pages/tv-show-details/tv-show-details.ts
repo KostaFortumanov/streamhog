@@ -16,6 +16,7 @@ import { QuicklinkDirective } from 'ngx-quicklink';
 import { ItemActions } from '../../../shared/item-actions/item-actions';
 import { reloadOnItemActions } from '../../../shared/item-actions/reload-on-item-actions';
 import { staleWhileReloading } from '../../../shared/item-actions/stale-while-reloading';
+import { LoadError } from '../../../shared/load-error/load-error';
 
 @Component({
     selector: 'streamhog-tv-show-details',
@@ -32,6 +33,7 @@ import { staleWhileReloading } from '../../../shared/item-actions/stale-while-re
         EpisodeRow,
         ItemCard,
         Ratings,
+        LoadError,
     ],
     templateUrl: './tv-show-details.html',
     styleUrl: './tv-show-details.scss',

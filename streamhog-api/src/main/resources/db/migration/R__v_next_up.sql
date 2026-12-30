@@ -15,24 +15,29 @@ from (select last.watch_history_id,
                   or (s1.number = last.season_number and e1.number > last.episode_number))
               order by s1.number, e1.number
                   fetch first 1 row only) as media_item_id
-      from (select wh.id                                      as watch_history_id,
+      from (select wh.id    as  watch_history_id,
                    wh.user_id,
                    s.tv_show_id,
-                   s.number                                   as season_number,
-                   e.number                                   as episode_number,
+                   s.number as  season_number,
+                   e.number as  episode_number,
                    row_number() over (partition by wh.user_id, s.tv_show_id
                        order by s.number desc, e.number desc) as position
             from watch_history wh
-                     join episodes e on wh.media_item_id = e.media_item_id
-                     join seasons s on e.season_id = s.id
+                join episodes e
+            on wh.media_item_id = e.media_item_id
+                join seasons s on e.season_id = s.id
             where wh.watched = true
               and s.number != 0) last
       where last.position = 1) lw
-where lw.media_item_id is not null;
+where lw.media_item_id is not null
+  and exists (select 1
+              from v_user_media_access a
+              where a.media_item_id = lw.media_item_id
+                and a.user_id = lw.user_id);
 
 drop view if exists v_library_item;
 create view v_library_item as
-select u.id                                     as user_id,
+select a.user_id                                as user_id,
        mil.library_id                           as library_id,
        'MOVIES'                                 as library_type,
        m.id                                     as id,
@@ -61,8 +66,10 @@ select u.id                                     as user_id,
 from movies m
          join media_items mi on mi.id = m.media_item_id
          join media_item_libraries mil on mil.media_item_id = mi.id
-         cross join users u
-         left join watch_history wh on wh.media_item_id = mi.id and wh.user_id = u.id
+         join v_user_library_access a on a.library_id = mil.library_id
+         left join watch_history wh on wh.media_item_id = mi.id and wh.user_id = a.user_id
+where (a.max_parental_age is null
+    or coalesce(m.parental_age <= a.max_parental_age, a.allow_unrated))
 
 union all
 
@@ -122,7 +129,7 @@ from (select lw.user_id,
                       order by s.number, e.number
                           fetch first 1 row only)
              ) as play_media_item_id
-      from (select u.id                                        as user_id,
+      from (select a.user_id                                   as user_id,
                    ts.id                                       as id,
                    ts.title                                    as title,
                    ts.sort_title                               as sort_title,
@@ -144,7 +151,7 @@ from (select lw.user_id,
                       and not exists (select 1
                                       from watch_history w
                                       where w.media_item_id = e.media_item_id
-                                        and w.user_id = u.id
+                                        and w.user_id = a.user_id
                                         and w.watched = true)) as remaining_items,
                    (select count(*)
                     from episodes e
@@ -155,17 +162,19 @@ from (select lw.user_id,
                              join episodes e on e.season_id = s.id
                     where s.tv_show_id = ts.id
                       and s.number != 0
-                      and exists (select 1
-                                  from watch_history w
-                                  where w.media_item_id = e.media_item_id
-                                    and w.user_id = u.id
-                                    and w.watched = true))     as last_watched_position
-            from tv_shows ts
+                and exists (select 1
+                from watch_history w
+                where w.media_item_id = e.media_item_id
+                and w.user_id = a.user_id
+                and w.watched = true)) as last_watched_position from tv_shows ts
                      join (select distinct s.tv_show_id, mil.library_id
                            from episodes e
                                     join seasons s on e.season_id = s.id
                                     join media_item_libraries mil on mil.media_item_id = e.media_item_id) tl
-                          on tl.tv_show_id = ts.id
-                     cross join users u) lw) t
+      on tl.tv_show_id = ts.id
+          join v_user_library_access a on a.library_id = tl.library_id
+      where (a.max_parental_age is null
+         or coalesce (ts.parental_age <= a.max_parental_age
+          , a.allow_unrated))) lw) t
          left join media_items pmi on pmi.id = t.play_media_item_id
          left join watch_history wh on wh.media_item_id = t.play_media_item_id and wh.user_id = t.user_id;

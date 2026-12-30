@@ -121,10 +121,12 @@ class WatchHistoryService(
     }
 
     private fun isFullyWatched(durationMillis: Long, positionMillis: Long): Boolean = with(playbackConfiguration) {
+        val nearEnd = durationMillis - (durationMillis * watchThresholdFraction).toLong()
         if (durationMillis <= shortVideoThreshold.toMillis()) {
-            positionMillis >= minWatched.toMillis()
+            val required = if (durationMillis > 0) minOf(minWatched.toMillis(), nearEnd) else minWatched.toMillis()
+            positionMillis >= required
         } else {
-            positionMillis >= durationMillis - (durationMillis * watchThresholdFraction)
+            positionMillis >= nearEnd
         }
     }
 

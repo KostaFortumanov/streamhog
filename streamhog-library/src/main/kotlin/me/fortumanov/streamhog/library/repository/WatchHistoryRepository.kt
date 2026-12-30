@@ -59,6 +59,10 @@ interface WatchHistoryRepository : JpaRepository<WatchHistory, Long> {
             left join e.season
             left join e.season.tvShow
             where wh.continueWatching and wh.user.id = :userId
+              and exists (
+                select 1 from UserMediaAccessView a
+                    where a.mediaItemId = wh.mediaItem.id and a.userId = :userId
+              )
             order by wh.lastPlayed desc
             """
     )

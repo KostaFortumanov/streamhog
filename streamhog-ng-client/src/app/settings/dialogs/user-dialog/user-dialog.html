@@ -16,9 +16,80 @@
       @if (isSelf()) {
         <span class="text-small-muted">You can't change your own role.</span>
       } @else {
-        <span class="text-small-muted">Admins can manage libraries, server settings and users.</span>
+        <span class="text-small-muted">Admins can access every library and manage the server and its users.</span>
       }
     </div>
+
+    @if (role().value !== 'ADMIN') {
+      <fieldset class="field access">
+        <legend class="field-label">Permissions</legend>
+        @for (permission of permissionOptions; track permission.value) {
+          <label class="switch-field">
+            <input type="checkbox" role="switch" class="switch"
+                   [checked]="permissions().has(permission.value)"
+                   (change)="setPermission(permission.value, $any($event.target).checked)">
+            <span>
+              <span class="switch-label">{{ permission.label }}</span>
+              <span class="text-small-muted">{{ permission.description }}</span>
+            </span>
+          </label>
+        }
+      </fieldset>
+
+      <fieldset class="field access">
+        <legend class="field-label">Libraries</legend>
+        <label class="switch-field">
+          <input type="checkbox" role="switch" class="switch" [checked]="allLibraries()"
+                 (change)="allLibraries.set($any($event.target).checked)">
+          <span>
+            <span class="switch-label">All libraries</span>
+            <span class="text-small-muted">Includes libraries added later.</span>
+          </span>
+        </label>
+        @if (!allLibraries()) {
+          @if (libraries.hasValue()) {
+            <div class="libraries">
+              @for (library of libraries.value(); track library.id) {
+                <label class="switch-field">
+                  <input type="checkbox" role="switch" class="switch" [checked]="libraryIds().has(library.id)"
+                         (change)="setLibrary(library.id, $any($event.target).checked)">
+                  <span>{{ library.title }}</span>
+                </label>
+              } @empty {
+                <span class="text-small-muted">No libraries yet.</span>
+              }
+            </div>
+          } @else if (libraries.error()) {
+            <span class="text-small-muted">Failed loading libraries.</span>
+          } @else {
+            <streamhog-loading inline/>
+          }
+        }
+      </fieldset>
+
+      <div class="field">
+        <span class="field-label">Parental limit</span>
+        @if (parentalRatings.hasValue()) {
+          <streamhog-select [options]="parentalLimitOptions()" bindLabel="label"
+                            [value]="parentalLimit()" (change)="maxParentalAge.set($event.age)"/>
+        } @else if (parentalRatings.error()) {
+          <span class="text-small-muted">Failed loading parental ratings.</span>
+        } @else {
+          <streamhog-loading inline/>
+        }
+        <span class="text-small-muted">Hides movies and TV shows rated for older ages.</span>
+        @if (maxParentalAge() !== undefined) {
+          <label class="switch-field">
+            <input type="checkbox" role="switch" class="switch" [checked]="allowUnrated()"
+                   (change)="allowUnrated.set($any($event.target).checked)">
+            <span>
+              <span class="switch-label">Allow unrated titles</span>
+              <span class="text-small-muted">Shows titles without a rating, or with one that isn't recognized.</span>
+            </span>
+          </label>
+        }
+      </div>
+    }
 
     <label class="field">
       <span class="field-label">{{ user() ? 'New password' : 'Password' }}</span>
