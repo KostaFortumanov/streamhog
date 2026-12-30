@@ -1,4 +1,6 @@
-@if (seasonDetails.value(); as details) {
+@if (seasonDetails.error() || seasonDetails.value() === null) {
+  <streamhog-load-error item="Season" [error]="seasonDetails.error()" (retry)="seasonDetails.reload()"/>
+} @else if (seasonDetails.value(); as details) {
   <nav class="breadcrumbs">
     <a [routerLink]="['/tv_show', details.tvShowId]">{{ details.tvShowTitle }}</a>
     <svg lucideChevronRight></svg>
@@ -6,7 +8,7 @@
   </nav>
 
   <div class="season-header">
-    @if (seasons.value(); as list) {
+    @if (seasons.hasValue() && seasons.value(); as list) {
       <div class="season-picker">
         <streamhog-select [options]="list"
                           bindLabel="label"

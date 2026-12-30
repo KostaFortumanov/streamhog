@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import me.fortumanov.streamhog.errors.NotFoundException
 import me.fortumanov.streamhog.library.domain.api.PersonDetailsResponse
 import me.fortumanov.streamhog.library.domain.api.PersonTvShowEpisodesResponse
+import me.fortumanov.streamhog.library.service.LibraryAccessService
 import me.fortumanov.streamhog.library.service.PeopleService
 import me.fortumanov.streamhog.library.service.TvShowService
 import me.fortumanov.streamhog.security.service.StreamhogUserService
@@ -20,6 +21,7 @@ class PeopleController(
     private val peopleService: PeopleService,
     private val tvShowService: TvShowService,
     private val userService: StreamhogUserService,
+    private val libraryAccessService: LibraryAccessService,
 ) {
 
     @GetMapping("/{personId}")
@@ -33,12 +35,14 @@ class PeopleController(
         @PathVariable tvShowId: Long,
         authentication: Authentication,
     ): PersonTvShowEpisodesResponse {
+        val user = currentUser(authentication)
         val person = peopleService.findPersonById(personId)
             ?: throw NotFoundException("Person with id [$personId] not found")
         val tvShow = tvShowService.findTvShowById(tvShowId)
+            ?.takeIf { libraryAccessService.canAccessTvShow(user, it.id) }
             ?: throw NotFoundException("Tv show with id $tvShowId not found")
 
-        return peopleService.findPersonTvShowEpisodes(person, tvShow, currentUser(authentication))
+        return peopleService.findPersonTvShowEpisodes(person, tvShow, user)
     }
 
     private fun currentUser(authentication: Authentication) =

@@ -5,6 +5,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import me.fortumanov.streamhog.commons.config.CacheKeys
 import me.fortumanov.streamhog.security.domain.StreamhogUser
+import me.fortumanov.streamhog.security.domain.UserPermission
 import me.fortumanov.streamhog.security.domain.UserRole
 import me.fortumanov.streamhog.security.repository.StreamhogUserRepository
 import org.mockito.Mockito.*
@@ -73,6 +74,24 @@ class UserManagementServiceTest : FunSpec({
         updated.role shouldBe UserRole.ADMIN
         verify(sessionService, never()).revokeAllSessions(anyUser())
         verify(sessionCache).clear()
+    }
+
+    test("should update permissions and clear cached sessions") {
+        val updated = service.update(
+            user, UserRole.USER, null, setOf(UserPermission.MANAGE_SUBTITLES), allLibraries = false, setOf(1L),
+        )
+
+        updated.effectivePermissions shouldBe setOf(UserPermission.MANAGE_SUBTITLES)
+        updated.canAccessAllLibraries shouldBe false
+        updated.libraryIds shouldBe setOf(1L)
+        verify(sessionCache).clear()
+    }
+
+    test("should give admins every permission and library") {
+        val admin = user.copy(role = UserRole.ADMIN, allLibraries = false)
+
+        admin.effectivePermissions shouldBe UserPermission.entries.toSet()
+        admin.canAccessAllLibraries shouldBe true
     }
 
     test("should change password and revoke other sessions") {

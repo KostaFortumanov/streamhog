@@ -4,7 +4,6 @@ import me.fortumanov.streamhog.commons.config.CacheKeys
 import me.fortumanov.streamhog.security.domain.StreamhogUser
 import me.fortumanov.streamhog.security.repository.StreamhogUserRepository
 import org.springframework.cache.annotation.Cacheable
-import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.userdetails.User
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.security.core.userdetails.UserDetailsService
@@ -21,6 +20,6 @@ class StreamhogUserService(
 
     override fun loadUserByUsername(username: String): UserDetails =
         repository.findByUsername(username)?.let {
-            User(it.username, it.password, listOf(SimpleGrantedAuthority("test")))
+            User(it.username, it.password, emptyList())
         } ?: throw UsernameNotFoundException("User $username not found")
 }

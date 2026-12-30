@@ -46,7 +46,7 @@ class TvShowService(
             year = tvShow.releaseDate?.year?.toString(),
             runtime = tvShow.runtime,
             status = tvShow.status,
-            parentalRating = tvShow.parentalRating,
+            parentalRating = tvShow.parentalRating?.label,
             genres = findGenreNamesByTvShowId(tvShow.id),
             backdropUrl = tvShow.backdrop?.id?.let { imageUrlService.tvShowImageUrl(tvShow.id, it) },
             logoUrl = tvShow.logo?.id?.let { imageUrlService.tvShowImageUrl(tvShow.id, it) },

@@ -7,9 +7,11 @@ import me.fortumanov.streamhog.library.domain.api.LibraryFilterOptionsResponse
 import me.fortumanov.streamhog.library.domain.api.LibraryItemResponse
 import me.fortumanov.streamhog.library.domain.api.RecentlyAddedSectionResponse
 import me.fortumanov.streamhog.library.service.ImageUrlService
+import me.fortumanov.streamhog.library.service.LibraryAccessService
 import me.fortumanov.streamhog.library.service.LibraryService
 import me.fortumanov.streamhog.requests.LibraryOrderRequest
 import me.fortumanov.streamhog.responses.LibraryResponse
+import me.fortumanov.streamhog.security.domain.StreamhogUser
 import me.fortumanov.streamhog.security.service.StreamhogUserService
 import org.springdoc.core.annotations.ParameterObject
 import org.springframework.http.HttpStatus
@@ -23,20 +25,23 @@ class LibraryController(
     private val libraryService: LibraryService,
     private val imageUrlService: ImageUrlService,
     private val userService: StreamhogUserService,
+    private val libraryAccessService: LibraryAccessService,
 ) {
 
     @GetMapping
-    fun findAll(authentication: Authentication): List<LibraryResponse> =
-        libraryService.findLibrariesForUser(currentUser(authentication).id).map {
+    fun findAll(authentication: Authentication): List<LibraryResponse> {
+        val user = currentUser(authentication)
+        return libraryService.findLibrariesForUser(user.id).map {
             LibraryResponse(
                 id = it.id,
                 title = it.title,
                 slug = it.slug,
                 type = it.type,
-                imageUrl = imageUrlService.libraryImageUrl(it),
+                imageUrl = imageUrlService.libraryImageUrl(it.copy(image = libraryAccessService.accessibleImage(user, it))),
                 customImage = it.customImage,
             )
         }
+    }
 
     @PutMapping("/order")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -62,17 +67,22 @@ class LibraryController(
         @PathVariable slug: String,
         @ParameterObject @ModelAttribute filter: LibraryItemFilter,
         authentication: Authentication,
-    ): List<LibraryItemResponse> =
-        libraryService.findLibraryItems(findLibrary(slug), currentUser(authentication), filter)
+    ): List<LibraryItemResponse> {
+        val user = currentUser(authentication)
+        return libraryService.findLibraryItems(findLibrary(slug, user), user, filter)
+    }
 
     @GetMapping("/{slug}/filters")
     fun findLibraryFilterOptions(
         @PathVariable slug: String,
         authentication: Authentication,
-    ): LibraryFilterOptionsResponse =
-        libraryService.findLibraryFilterOptions(findLibrary(slug), currentUser(authentication))
+    ): LibraryFilterOptionsResponse {
+        val user = currentUser(authentication)
+        return libraryService.findLibraryFilterOptions(findLibrary(slug, user), user)
+    }
 
-    private fun findLibrary(slug: String) = libraryService.findLibraryBySlug(slug)
+    private fun findLibrary(slug: String, user: StreamhogUser) = libraryService.findLibraryBySlug(slug)
+        ?.takeIf { libraryAccessService.canAccessLibrary(user, it.id) }
         ?: throw NotFoundException("Library with slug $slug not found")
 
     private fun currentUser(authentication: Authentication) =

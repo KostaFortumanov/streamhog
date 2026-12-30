@@ -25,7 +25,8 @@ class TokenFilter(private val sessionService: SessionService) : OncePerRequestFi
                 SecurityContextHolder.getContext().authentication = UsernamePasswordAuthenticationToken(
                     session.user.username,
                     null,
-                    listOf(SimpleGrantedAuthority(session.user.role.name)),
+                    (session.user.effectivePermissions + session.user.role)
+                        .map { SimpleGrantedAuthority(it.name) },
                 )
             }
         }

@@ -4,6 +4,7 @@ import jakarta.persistence.*
 import me.fortumanov.streamhog.library.converter.EpisodeOrdersConverter
 import me.fortumanov.streamhog.library.converter.MetadataFieldsConverter
 import me.fortumanov.streamhog.library.converter.ExternalIdsConverter
+import me.fortumanov.streamhog.library.converter.ParentalRatingConverter
 import me.fortumanov.streamhog.library.domain.external.ExternalIds
 import java.time.LocalDate
 
@@ -27,7 +28,8 @@ data class TvShow(
     val overview: String?,
 
     @Column(name = "parental_rating")
-    val parentalRating: String?,
+    @Convert(converter = ParentalRatingConverter::class)
+    val parentalRating: ParentalRating?,
 
     @Column(name = "release_date")
     val releaseDate: LocalDate?,
@@ -79,4 +81,8 @@ data class TvShow(
     @Column(name = "episode_orders")
     @Convert(converter = EpisodeOrdersConverter::class)
     val episodeOrders: List<EpisodeOrder> = emptyList(),
-)
+) {
+
+    @Column(name = "parental_age")
+    val parentalAge: Int? = parentalRating?.age
+}

@@ -186,7 +186,12 @@ class LibraryWatcherService(
             registerTree(child, parent.copy(depth = parent.depth + 1))
         }
 
-        val relevant = isDirectory || kind == ENTRY_DELETE || child.extension in WATCHED_EXTENSIONS
+        val relevant = when {
+            kind == ENTRY_DELETE -> true
+            // a folder is also modified when any file is added to it, relevant files have their own events
+            isDirectory -> kind == ENTRY_CREATE
+            else -> child.extension in WATCHED_EXTENSIONS
+        }
         if (relevant) {
             val root = parent.libraryRoot
             val entry = root.resolve(root.relativize(child).getName(0))

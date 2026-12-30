@@ -60,7 +60,7 @@ class PeopleService(
         }
 
         val movieCredits = movies.map(::mapToPersonCreditResponse)
-        val episodeCredits = episodePersonRepository.findTvCreditsByPerson(person.id)
+        val episodeCredits = episodePersonRepository.findTvCreditsByPerson(person.id, user.id)
         val episodeTvShowIds = episodeCredits.map { it.id }.toSet()
         val tvShowCredits = tvShows
             .filter { it.libraryItem.id !in episodeTvShowIds }

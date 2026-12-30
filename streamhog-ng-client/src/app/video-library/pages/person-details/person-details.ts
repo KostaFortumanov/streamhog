@@ -17,6 +17,7 @@ import { ItemCard } from '../../../shared/thumbnail/item-card';
 import { DateFormatPipe } from '../../../shared/pipes/date-format-pipe';
 import { QuicklinkDirective } from 'ngx-quicklink';
 import { reloadOnItemActions } from '../../../shared/item-actions/reload-on-item-actions';
+import { LoadError } from '../../../shared/load-error/load-error';
 
 @Component({
     selector: 'streamhog-person-details',
@@ -33,6 +34,7 @@ import { reloadOnItemActions } from '../../../shared/item-actions/reload-on-item
         LucideTv,
         DateFormatPipe,
         LucideSkull,
+        LoadError,
     ],
     templateUrl: './person-details.html',
     styleUrl: './person-details.scss',

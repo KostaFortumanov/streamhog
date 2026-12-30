@@ -49,34 +49,42 @@ interface PendingWatchedChange {
 export class ItemActions {
     private itemActionsService = inject(ItemActionsService);
     private modalService = inject(ModalService);
+    private authProvider = inject(AuthProvider);
 
     target = input.required<ItemActionTarget>();
     watched = input(false);
 
     watchedChange = output<boolean>();
 
-    private readonly targetKey = computed(() => targetKey(this.target()));
+    protected readonly commitDelayMs = WATCHED_COMMIT_DELAY_MS;
 
+    pending = signal(false);
     watchedState = linkedSignal({
         source: () => ({ watched: this.watched(), key: this.targetKey() }),
         computation: source => source.watched,
     });
-
-    canMarkWatched = computed(() => canMarkWatched(this.target()));
-
-    protected readonly isAdmin = inject(AuthProvider).isAdmin;
-
-    pending = signal(false);
-    protected readonly commitDelayMs = WATCHED_COMMIT_DELAY_MS;
     private pendingChange?: PendingWatchedChange;
 
-    menuItems = computed<ActionMenuItem<ItemAction>[]>(() => [
+    private readonly targetKey = computed(() => targetKey(this.target()));
+
+    canMarkWatched = computed(() => canMarkWatched(this.target()));
+    private readonly canEditMetadata = computed(() => this.target().type === 'LIBRARY'
+        ? this.authProvider.isAdmin()
+        : this.authProvider.hasPermission('EDIT_METADATA'));
+    private readonly canManageSubtitles = computed(() =>
+        supportsSubtitles(this.target()) && this.authProvider.hasPermission('MANAGE_SUBTITLES'));
+
+    private readonly metadataItems = computed<ActionMenuItem<ItemAction>[]>(() => [
         ...(supportsMetadataEdit(this.target()) ? [{ value: 'edit' as const, label: 'Edit metadata' }] : []),
         ...(supportsIdentify(this.target()) ? [{ value: 'identify' as const, label: 'Identify' }] : []),
         { value: 'refresh', label: 'Refresh metadata' },
         { value: 'images', label: allowedImageTypes(this.target()).length > 1 ? 'Change images' : 'Change image' },
         ...(this.target().customImage ? [{ value: 'remove-image' as const, label: 'Remove custom image' }] : []),
-        ...(supportsSubtitles(this.target()) ? [{ value: 'subtitles' as const, label: 'Manage subtitles' }] : []),
+    ]);
+
+    menuItems = computed<ActionMenuItem<ItemAction>[]>(() => [
+        ...(this.canEditMetadata() ? this.metadataItems() : []),
+        ...(this.canManageSubtitles() ? [{ value: 'subtitles' as const, label: 'Manage subtitles' }] : []),
     ]);
 
     constructor() {

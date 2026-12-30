@@ -1,5 +1,6 @@
 package me.fortumanov.streamhog.security.configuration
 
+import me.fortumanov.streamhog.security.domain.UserPermission
 import me.fortumanov.streamhog.security.domain.UserRole
 import me.fortumanov.streamhog.security.service.StreamhogUserService
 import org.springframework.context.annotation.Bean
@@ -30,6 +31,10 @@ class SecurityConfig(
         .sessionManagement { session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
         .authorizeHttpRequests { http ->
             http.requestMatchers("/api/login", "/api/setup/**", "/error", "/api-docs").permitAll()
+                .requestMatchers("/api/admin/subtitles/**", "/api/admin/media/*/subtitles/**")
+                .hasAuthority(UserPermission.MANAGE_SUBTITLES.name)
+                .requestMatchers("/api/admin/TV_SHOW/**", "/api/admin/SEASON/**", "/api/admin/MEDIA_ITEM/**")
+                .hasAuthority(UserPermission.EDIT_METADATA.name)
                 .requestMatchers("/api/admin/**").hasAuthority(UserRole.ADMIN.name)
                 .anyRequest().authenticated()
         }

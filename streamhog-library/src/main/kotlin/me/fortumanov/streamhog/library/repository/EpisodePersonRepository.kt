@@ -29,6 +29,12 @@ interface EpisodePersonRepository : JpaRepository<EpisodePerson, Long> {
             join e.season s
             join s.tvShow ts
         where ep.person.id = :personId
+        and exists (
+            select 1
+            from Episode ae
+                join UserMediaAccessView a on a.mediaItemId = ae.mediaItem.id
+            where ae.season.tvShow = s.tvShow and a.userId = :userId
+        )
         and not exists (
             select 1
             from EpisodePerson ep2
@@ -41,7 +47,7 @@ interface EpisodePersonRepository : JpaRepository<EpisodePerson, Long> {
         )
         """
     )
-    fun findTvCreditsByPerson(personId: Long): List<PersonCreditResponse>
+    fun findTvCreditsByPerson(personId: Long, userId: Long): List<PersonCreditResponse>
 
     @Modifying
     @Query("delete from EpisodePerson x where x.episode.id = :episodeId")

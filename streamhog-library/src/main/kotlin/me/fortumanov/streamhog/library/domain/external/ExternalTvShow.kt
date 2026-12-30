@@ -1,13 +1,14 @@
 package me.fortumanov.streamhog.library.domain.external
 
 import me.fortumanov.streamhog.library.domain.EpisodeOrder
+import me.fortumanov.streamhog.library.domain.ParentalRating
 import me.fortumanov.streamhog.library.domain.TvShowStatus
 import java.time.LocalDate
 
 data class ExternalTvShow(
     val title: String,
     val originalTitle: String?,
-    val parentalRating: String?,
+    val parentalRating: ParentalRating?,
     val releaseDate: LocalDate?,
     val runtime: String?,
     val status: TvShowStatus?,

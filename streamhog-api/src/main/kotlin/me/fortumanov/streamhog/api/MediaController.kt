@@ -6,8 +6,10 @@ import me.fortumanov.streamhog.library.domain.api.MediaItemDetailsResponse
 import me.fortumanov.streamhog.library.domain.api.SeasonDetailsResponse
 import me.fortumanov.streamhog.library.domain.api.SeasonResponse
 import me.fortumanov.streamhog.library.domain.api.TvShowDetailsResponse
+import me.fortumanov.streamhog.library.service.LibraryAccessService
 import me.fortumanov.streamhog.library.service.MediaItemService
 import me.fortumanov.streamhog.library.service.TvShowService
+import me.fortumanov.streamhog.security.domain.StreamhogUser
 import me.fortumanov.streamhog.security.service.StreamhogUserService
 import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.GetMapping
@@ -22,27 +24,31 @@ class MediaController(
     private val service: MediaItemService,
     private val tvShowService: TvShowService,
     private val userService: StreamhogUserService,
+    private val libraryAccessService: LibraryAccessService,
 ) {
 
     @GetMapping("/{mediaItemId}/details")
-    fun getMediaDetails(@PathVariable mediaItemId: Long, authentication: Authentication): MediaItemDetailsResponse =
-        service.findMediaItemDetails(mediaItemId, currentUser(authentication))
+    fun getMediaDetails(@PathVariable mediaItemId: Long, authentication: Authentication): MediaItemDetailsResponse {
+        val user = currentUser(authentication)
+        return mediaItemId.takeIf { libraryAccessService.canAccessMediaItem(user, it) }
+            ?.let { service.findMediaItemDetails(it, user) }
             ?: throw NotFoundException("Media with id [$mediaItemId] not found")
+    }
 
     @GetMapping("/tv/{tvShowId}")
     fun getTvShowDetails(@PathVariable tvShowId: Long, authentication: Authentication): TvShowDetailsResponse {
-        val tvShow = tvShowService.findTvShowById(tvShowId)
-            ?: throw NotFoundException("Tv show with id $tvShowId not found")
+        val user = currentUser(authentication)
+        val tvShow = findTvShow(tvShowId, user)
 
-        return tvShowService.findTvShowDetails(tvShow, currentUser(authentication).id)
+        return tvShowService.findTvShowDetails(tvShow, user.id)
     }
 
     @GetMapping("/tv/{tvShowId}/seasons")
     fun getTvShowSeasons(@PathVariable tvShowId: Long, authentication: Authentication): List<SeasonResponse> {
-        val tvShow = tvShowService.findTvShowById(tvShowId)
-            ?: throw NotFoundException("Tv show with id $tvShowId not found")
+        val user = currentUser(authentication)
+        val tvShow = findTvShow(tvShowId, user)
 
-        return tvShowService.findTvShowSeasons(tvShow, currentUser(authentication).id)
+        return tvShowService.findTvShowSeasons(tvShow, user.id)
     }
 
     @GetMapping("/tv/{tvShowId}/season/{seasonNumber}")
@@ -51,12 +57,16 @@ class MediaController(
         @PathVariable seasonNumber: Int,
         authentication: Authentication,
     ): SeasonDetailsResponse {
-        val tvShow = tvShowService.findTvShowById(tvShowId)
-            ?: throw NotFoundException("Tv show with id $tvShowId not found")
+        val user = currentUser(authentication)
+        val tvShow = findTvShow(tvShowId, user)
 
-        return tvShowService.findSeasonDetails(tvShow, seasonNumber, currentUser(authentication).id)
+        return tvShowService.findSeasonDetails(tvShow, seasonNumber, user.id)
             ?: throw NotFoundException("Season $seasonNumber for tv show $tvShowId not found")
     }
+
+    private fun findTvShow(id: Long, user: StreamhogUser) = tvShowService.findTvShowById(id)
+        ?.takeIf { libraryAccessService.canAccessTvShow(user, it.id) }
+        ?: throw NotFoundException("Tv show with id $id not found")
 
     private fun currentUser(authentication: Authentication) =
         userService.findByUsername(authentication.name)

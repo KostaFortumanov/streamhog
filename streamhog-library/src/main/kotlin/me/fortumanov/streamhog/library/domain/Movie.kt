@@ -1,8 +1,9 @@
 package me.fortumanov.streamhog.library.domain
 
 import jakarta.persistence.*
-import me.fortumanov.streamhog.library.converter.MetadataFieldsConverter
 import me.fortumanov.streamhog.library.converter.ExternalIdsConverter
+import me.fortumanov.streamhog.library.converter.MetadataFieldsConverter
+import me.fortumanov.streamhog.library.converter.ParentalRatingConverter
 import me.fortumanov.streamhog.library.domain.external.ExternalIds
 import java.time.LocalDate
 
@@ -26,7 +27,8 @@ data class Movie(
     val overview: String?,
 
     @Column(name = "parental_rating")
-    val parentalRating: String?,
+    @Convert(converter = ParentalRatingConverter::class)
+    val parentalRating: ParentalRating?,
 
     @Column(name = "release_date")
     val releaseDate: LocalDate?,
@@ -66,4 +68,8 @@ data class Movie(
     @Column(name = "locked_fields")
     @Convert(converter = MetadataFieldsConverter::class)
     val lockedFields: Set<MetadataField> = emptySet(),
-)
+) {
+
+    @Column(name = "parental_age")
+    val parentalAge: Int? = parentalRating?.age
+}

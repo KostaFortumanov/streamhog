@@ -15,7 +15,9 @@ the file, otherwise as HLS transcoded by ffmpeg (software or VAAPI).
 - Home page with a featured carousel, continue watching, next up and recently added rows
 - Browser player with direct play or HLS transcoding (compatible streams are copied), audio and subtitle track selection
 - Subtitle search and download from OpenSubtitles
-- Multiple users with roles, per-user library order and visibility, per-user playback and subtitle style settings
+- Multiple users with roles, permissions (manage subtitles, edit metadata) and access to all or selected libraries
+- Parental controls per user: an age limit based on US movie and TV ratings, with unrated titles hidden or allowed
+- Per-user library order, per-user playback and subtitle style settings
 - Admin dashboard with live playback activity, removable login sessions, network, CPU, memory, GPU and storage usage, watch activity per user and watch statistics per title
 - Scheduled tasks (library scan, keyframe extraction) and a full server settings UI
 

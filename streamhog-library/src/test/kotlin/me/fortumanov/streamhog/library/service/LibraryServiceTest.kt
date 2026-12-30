@@ -33,7 +33,7 @@ class LibraryServiceTest : FunSpec({
         val repository = mock<LibraryRepository>()
         `when`(repository.findAll()).thenReturn(listOf(moviesLibrary))
         `when`(repository.save(any(Library::class.java))).thenAnswer { it.getArgument(0) }
-        return LibraryService(repository, mock(), mock(), mock(), mock(), mock(), mock(), mock())
+        return LibraryService(repository, mock(), mock(), mock(), mock(), mock(), mock(), mock(), mock())
     }
 
     test("rejects a tv show library inside a movie library") {

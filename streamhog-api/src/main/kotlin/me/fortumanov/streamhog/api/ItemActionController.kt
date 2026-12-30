@@ -3,6 +3,7 @@ package me.fortumanov.streamhog.api
 import io.swagger.v3.oas.annotations.tags.Tag
 import me.fortumanov.streamhog.errors.NotFoundException
 import me.fortumanov.streamhog.library.domain.ActionTarget
+import me.fortumanov.streamhog.library.service.LibraryAccessService
 import me.fortumanov.streamhog.library.service.MediaItemService
 import me.fortumanov.streamhog.library.service.TvShowService
 import me.fortumanov.streamhog.library.service.WatchHistoryService
@@ -20,6 +21,7 @@ class ItemActionController(
     private val mediaItemService: MediaItemService,
     private val watchHistoryService: WatchHistoryService,
     private val userService: StreamhogUserService,
+    private val libraryAccessService: LibraryAccessService,
 ) {
 
     @PutMapping("/{target}/{id}/watched")
@@ -30,6 +32,11 @@ class ItemActionController(
         @RequestBody request: WatchedRequest,
         authentication: Authentication,
     ) {
+        val user = currentUser(authentication)
+        if (!libraryAccessService.canAccess(user, target, id)) {
+            throw NotFoundException("No ${target.name.lowercase()} with id $id found")
+        }
+
         val mediaItemIds = when (target) {
             ActionTarget.LIBRARY -> throw IllegalArgumentException("Libraries can't be marked as watched")
 
@@ -46,7 +53,7 @@ class ItemActionController(
             ActionTarget.MEDIA_ITEM -> listOf(findMediaItem(id).id)
         }
 
-        watchHistoryService.setWatched(mediaItemIds, currentUser(authentication), request.watched)
+        watchHistoryService.setWatched(mediaItemIds, user, request.watched)
     }
 
     private fun findMediaItem(id: Long) =

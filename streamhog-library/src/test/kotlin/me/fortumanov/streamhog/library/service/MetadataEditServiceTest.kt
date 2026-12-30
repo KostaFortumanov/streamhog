@@ -4,6 +4,7 @@ import io.kotest.core.spec.style.FunSpec
 import me.fortumanov.streamhog.library.domain.EpisodeOrder
 import me.fortumanov.streamhog.library.domain.MetadataField
 import me.fortumanov.streamhog.library.domain.MetadataUpdate
+import me.fortumanov.streamhog.library.domain.ParentalRating
 import me.fortumanov.streamhog.library.domain.TvShowStatus
 import me.fortumanov.streamhog.library.service.MetadataFixtures.season
 import me.fortumanov.streamhog.library.service.MetadataFixtures.tvShow
@@ -23,7 +24,7 @@ class MetadataEditServiceTest : FunSpec({
         sortTitle = sortTitle,
         originalTitle = " ",
         overview = "Overview",
-        parentalRating = "TV-MA",
+        parentalRating = ParentalRating.TV_MA,
         releaseDate = LocalDate.of(2002, 6, 2),
         status = status,
         lockedFields = lockedFields,
@@ -46,7 +47,7 @@ class MetadataEditServiceTest : FunSpec({
                 sortTitle = "wire",
                 originalTitle = null,
                 overview = "Overview",
-                parentalRating = "TV-MA",
+                parentalRating = ParentalRating.TV_MA,
                 releaseDate = LocalDate.of(2002, 6, 2),
                 status = TvShowStatus.ENDED,
                 lockedFields = setOf(MetadataField.TITLE),
@@ -69,7 +70,7 @@ class MetadataEditServiceTest : FunSpec({
                 sortTitle = "Wire, The",
                 originalTitle = null,
                 overview = "Overview",
-                parentalRating = "TV-MA",
+                parentalRating = ParentalRating.TV_MA,
                 releaseDate = LocalDate.of(2002, 6, 2),
                 lockedFields = locked,
             )

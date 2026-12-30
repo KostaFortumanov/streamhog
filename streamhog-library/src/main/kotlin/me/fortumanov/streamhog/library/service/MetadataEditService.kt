@@ -44,7 +44,11 @@ class MetadataEditService(
             status = status,
             lockedFields = lockedFields,
             episodeOrder = episodeOrder,
-            episodeOrders = (listOf(EpisodeOrder.AIRED) + episodeOrders + episodeOrder).distinct(),
+            episodeOrders = buildList {
+                addAll(listOf(EpisodeOrder.AIRED))
+                addAll(episodeOrders)
+                add(episodeOrder)
+            }.distinct(),
         )
     }
 
@@ -89,7 +93,7 @@ class MetadataEditService(
                 sortTitle = sortTitle(update),
                 originalTitle = update.originalTitle?.ifBlank { null },
                 overview = update.overview?.ifBlank { null },
-                parentalRating = update.parentalRating?.ifBlank { null },
+                parentalRating = update.parentalRating,
                 releaseDate = update.releaseDate,
                 lockedFields = update.lockedFields intersect MOVIE_FIELDS,
             )
@@ -105,7 +109,7 @@ class MetadataEditService(
                 sortTitle = sortTitle(update),
                 originalTitle = update.originalTitle?.ifBlank { null },
                 overview = update.overview?.ifBlank { null },
-                parentalRating = update.parentalRating?.ifBlank { null },
+                parentalRating = update.parentalRating,
                 releaseDate = update.releaseDate,
                 status = update.status,
                 lockedFields = update.lockedFields,

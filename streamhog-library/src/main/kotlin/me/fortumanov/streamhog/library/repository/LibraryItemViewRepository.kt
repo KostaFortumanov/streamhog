@@ -13,13 +13,13 @@ interface LibraryItemViewRepository : JpaRepository<LibraryItemView, LibraryItem
     JpaSpecificationExecutor<LibraryItemView> {
 
     @Query(
-        """select distinct mg.genre.name from MovieGenre mg
-        join MediaItemLibrary mil on mil.mediaItem = mg.movie.mediaItem
-        where mil.library.id = :libraryId
+        """select distinct mg.genre.name from MovieGenre mg, LibraryItemView v
+        where v.id = mg.movie.id and v.libraryType = me.fortumanov.streamhog.library.domain.LibraryType.MOVIES
+        and v.libraryId = :libraryId and v.userId = :userId
         order by mg.genre.name
     """
     )
-    fun findMovieGenres(libraryId: Long): List<String>
+    fun findMovieGenres(libraryId: Long, userId: Long): List<String>
 
     @Query(
         """select distinct tg.genre.name from TvShowGenre tg, LibraryItemView v

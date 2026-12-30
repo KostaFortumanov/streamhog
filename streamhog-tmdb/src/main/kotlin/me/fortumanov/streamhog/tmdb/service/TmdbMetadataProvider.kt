@@ -4,6 +4,7 @@ import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.configuration.domain.ConfigKeys
 import me.fortumanov.streamhog.configuration.service.MetadataConfiguration
 import me.fortumanov.streamhog.library.domain.*
+import me.fortumanov.streamhog.library.domain.ParentalRating
 import me.fortumanov.streamhog.library.domain.external.*
 import me.fortumanov.streamhog.library.repository.VideoMetadataProvider
 import me.fortumanov.streamhog.omdb.service.OmdbMetadataProvider
@@ -44,7 +45,7 @@ class TmdbMetadataProvider(
                 title = movieDetails.title,
                 originalTitle = movieDetails.originalTitle,
                 parentalRating = movieDetails.releaseDates.results.find { it.iso31661 == "US" }
-                    ?.releaseDates?.firstNotNullOfOrNull { it.certification.ifBlank { null } },
+                    ?.releaseDates?.firstNotNullOfOrNull { ParentalRating.fromLabel(it.certification) },
                 releaseDate = movieDetails.releaseDate,
                 runtime = movieDetails.runtime.toString(),
                 genres = movieDetails.genres.map { it.name },
@@ -84,7 +85,9 @@ class TmdbMetadataProvider(
             ExternalTvShow(
                 title = tvShowDetails.name,
                 originalTitle = tvShowDetails.originalName,
-                parentalRating = tvShowDetails.contentRatings.results.find { it.iso31661 == "US" }?.rating,
+                parentalRating = ParentalRating.fromLabel(
+                    tvShowDetails.contentRatings.results.find { it.iso31661 == "US" }?.rating,
+                ),
                 releaseDate = tvShowDetails.firstAirDate,
                 runtime = tvShowDetails.episodeRunTime.firstOrNull()?.toString(),
                 status = tvShowStatus(tvShowDetails.status),

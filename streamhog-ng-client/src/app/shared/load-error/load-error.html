@@ -1,0 +1,11 @@
+@if (notFound()) {
+  <svg lucideSearchX></svg>
+  <h1>{{ item() }} not found</h1>
+  <p class="text-subtext">It may have been removed, or you don't have access to it.</p>
+  <a class="btn btn-primary" routerLink="/">Go to home</a>
+} @else {
+  <svg lucideCircleExclamationPoint></svg>
+  <h1>Something went wrong</h1>
+  <p class="text-subtext">This page couldn't be loaded.</p>
+  <button type="button" class="btn btn-primary" (click)="retry.emit()">Try again</button>
+}

@@ -10,6 +10,6 @@
     <svg lucideCheck></svg>
   </button>
 }
-@if (isAdmin()) {
+@if (menuItems().length > 0) {
   <streamhog-action-menu [items]="menuItems()" (selected)="onAction($event)"/>
 }

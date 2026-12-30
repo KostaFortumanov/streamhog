@@ -1,4 +1,6 @@
-@if (person.value(); as info) {
+@if (person.error() || person.value() === null) {
+  <streamhog-load-error item="Person" [error]="person.error()" (retry)="person.reload()"/>
+} @else if (person.value(); as info) {
   <header class="person-header">
     <div class="portrait">
       <img [ngSrc]="info.imageUrl ?? placeholder" fill [alt]="info.name">

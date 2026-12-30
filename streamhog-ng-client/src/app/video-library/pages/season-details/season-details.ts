@@ -9,6 +9,7 @@ import { EpisodeRow } from '../../../shared/episode-row/episode-row';
 import { QuicklinkDirective } from 'ngx-quicklink';
 import { reloadOnItemActions } from '../../../shared/item-actions/reload-on-item-actions';
 import { staleWhileReloading } from '../../../shared/item-actions/stale-while-reloading';
+import { LoadError } from '../../../shared/load-error/load-error';
 
 @Component({
     selector: 'streamhog-season-details',
@@ -18,6 +19,7 @@ import { staleWhileReloading } from '../../../shared/item-actions/stale-while-re
         QuicklinkDirective,
         LucideChevronRight,
         EpisodeRow,
+        LoadError,
     ],
     templateUrl: './season-details.html',
     styleUrl: './season-details.scss',
@@ -44,7 +46,7 @@ export class SeasonDetails {
     private loadSeasonDetails = staleWhileReloading();
     seasonDetails = rxResource({
         params: () => ({ tvShowId: this.tvShowId(), seasonNumber: this.seasonNumber() }),
-        stream: ({ params }) => params.tvShowId && params.seasonNumber != undefined
+        stream: ({ params }) => params.tvShowId && params.seasonNumber != undefined && !isNaN(params.seasonNumber)
             ? this.loadSeasonDetails(params, this.mediaService.getSeasonDetails(params.tvShowId, params.seasonNumber))
             : of(null),
     });

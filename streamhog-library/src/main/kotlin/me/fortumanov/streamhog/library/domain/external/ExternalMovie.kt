@@ -1,11 +1,12 @@
 package me.fortumanov.streamhog.library.domain.external
 
+import me.fortumanov.streamhog.library.domain.ParentalRating
 import java.time.LocalDate
 
 data class ExternalMovie(
     val title: String,
     val originalTitle: String?,
-    val parentalRating: String?,
+    val parentalRating: ParentalRating?,
     val releaseDate: LocalDate?,
     val runtime: String?,
     val genres: List<String>,

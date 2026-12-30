@@ -1,4 +1,6 @@
-@if (mediaInfo.value(); as info) {
+@if (mediaInfo.error() || mediaInfo.value() === null) {
+  <streamhog-load-error item="Movie or episode" [error]="mediaInfo.error()" (retry)="mediaInfo.reload()"/>
+} @else if (mediaInfo.value(); as info) {
   <div class="backdrop-frame">
     <streamhog-backdrop [backdropUrl]="info.backdropUrl">
       @if (info.mediaItemType == 'EPISODE') {

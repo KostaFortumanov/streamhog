@@ -327,7 +327,7 @@ class MediaItemService(
                 ),
                 remaining = remaining(mediaItem, watchHistory),
                 watched = watchHistory?.watched ?: false,
-                parentalRating = movie.parentalRating,
+                parentalRating = movie.parentalRating?.label,
                 year = movie.releaseDate?.year?.toString(),
                 genres = movieService.findGenreNamesByMovieId(movie.id),
                 backdropUrl = backdropUrl,
@@ -341,11 +341,11 @@ class MediaItemService(
     private fun episodeDetailsResponse(mediaItem: MediaItem, user: StreamhogUser): MediaItemDetailsResponse? =
         tvShowService.findEpisodeByMediaItemId(mediaItem.id)?.let { episode ->
             val watchHistory = watchHistoryRepository.findByMediaItemIdAndUserId(mediaItem.id, user.id)
-            val tvShow = episode.season.tvShow
+            val (id, title, parentalRating, backdrop, logo) = episode.season.tvShow
             val backdropUrl = episode.image?.id?.let {
                 imageUrlService.episodeImageUrl(episode.id, it)
-            } ?: tvShow.backdrop?.id?.let { imageUrlService.tvShowImageUrl(tvShow.id, it) }
-            val logoUrl = tvShow.logo?.id?.let { imageUrlService.tvShowImageUrl(tvShow.id, it) }
+            } ?: backdrop?.id?.let { imageUrlService.tvShowImageUrl(id, it) }
+            val logoUrl = logo?.id?.let { imageUrlService.tvShowImageUrl(id, it) }
             val ratings = mapper.toRatingResponse(tvShowService.findExternalRatingsByEpisodeId(episode.id))
             val [mainCast, guestStars] = tvShowService.findEpisodePeopleByEpisodeId(episode.id)
                 .partition { it.episodePersonType == EpisodePersonType.MAIN_CAST }
@@ -369,17 +369,17 @@ class MediaItemService(
                 ),
                 remaining = remaining(mediaItem, watchHistory),
                 watched = watchHistory?.watched ?: false,
-                parentalRating = tvShow.parentalRating,
+                parentalRating = parentalRating?.label,
                 year = episode.releaseDate?.year?.toString(),
-                genres = tvShowService.findGenreNamesByTvShowId(tvShow.id),
+                genres = tvShowService.findGenreNamesByTvShowId(id),
                 backdropUrl = backdropUrl,
                 logoUrl = logoUrl,
                 ratings = ratings,
                 features = mediaFeatures(mediaItem),
                 cast = mainCast,
                 guestStars = guestStars,
-                tvShowId = tvShow.id,
-                tvShowTitle = tvShow.title,
+                tvShowId = id,
+                tvShowTitle = title,
                 seasonLabel = episode.season.label,
                 seasonNumber = episode.season.number,
                 episodeNumber = episode.number,
@@ -514,16 +514,16 @@ class MediaItemService(
         }
 
         if (previousInTvShow != null) {
-            val previousSubtitle = previousInTvShow.subtitleStream ?: return null
+            val (hearingImpaired, language) = previousInTvShow.subtitleStream ?: return null
             subtitleInLanguage(
                 subtitles,
-                previousSubtitle.language?.let(LanguageCodes::isO3Language),
-                previousSubtitle.hearingImpaired,
+                language?.let(LanguageCodes::isO3Language),
+                hearingImpaired,
             )?.let { return it }
         }
 
         return subtitleInLanguage(subtitles, subtitlesConfiguration.preferredLanguage(userId))
-            ?: subtitles.firstOrNull { it.default && it.codec in TEXT_SUBTITLE_CODECS }?.id
+            ?: subtitles.firstOrNull { (codec, default) -> default && codec in TEXT_SUBTITLE_CODECS }?.id
     }
 
     private fun subtitleInLanguage(
