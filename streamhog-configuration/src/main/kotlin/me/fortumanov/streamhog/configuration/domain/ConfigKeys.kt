@@ -116,6 +116,13 @@ object ConfigKeys {
             min = 1,
             max = 600,
         )
+        val EXTRACT_THUMBNAILS = key(
+            name = "extract_thumbnails",
+            type = ConfigType.BOOLEAN,
+            default = "true",
+            label = "Extract thumbnails from videos",
+            description = "Use a frame of the video for movies and episodes without images from the metadata providers",
+        )
         val FFPROBE_PROBE_SIZE = key(
             name = "ffprobe_probe_size",
             type = ConfigType.TEXT,

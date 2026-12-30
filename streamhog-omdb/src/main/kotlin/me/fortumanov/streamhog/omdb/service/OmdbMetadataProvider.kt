@@ -17,6 +17,8 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
 
     private val logger = loggerFor<OmdbMetadataProvider>()
 
+    override fun isConfigured(): Boolean = omdbApi.isConfigured
+
     override fun identifyMovie(title: String, year: String?, externalIds: ExternalIds): ExternalMovie? =
         identify(title, year, externalIds[ExternalIdType.IMDB], OmdbType.MOVIE)?.let { response ->
             ExternalMovie(
@@ -68,11 +70,11 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
         seasonNumber: Int,
         episodeOrder: EpisodeOrder,
     ): ExternalSeason? = imdbIdForAiredOrder(externalIds, episodeOrder)?.let { imdbId ->
-        omdbApi.findTvSeasonDetails(imdbId, seasonNumber)?.let {
+        omdbApi.findTvSeasonDetails(imdbId, seasonNumber)?.let { (title, episodes) ->
             ExternalSeason(
-                title = it.title,
+                title = title,
                 overview = null,
-                releaseDate = it.episodes.minOfOrNull { episode -> episode.released },
+                releaseDate = episodes.minOfOrNull { episode -> episode.released },
                 ratings = listOf(),
                 image = null,
             )
@@ -114,7 +116,7 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
                 omdbApi.findByImdbId(imdbId)?.poster
 
             ImageTarget.EPISODE if type == ImageType.THUMBNAIL && seasonNumber != null && episodeNumber != null &&
-                episodeOrder == EpisodeOrder.AIRED ->
+                    episodeOrder == EpisodeOrder.AIRED ->
                 omdbApi.findTvEpisodeDetails(imdbId, seasonNumber, episodeNumber)?.poster
 
             else -> null
@@ -175,7 +177,8 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
     private fun identify(title: String, year: String?, omdbId: String?, type: OmdbType): OmdbItemResponse? =
         omdbId?.let {
             omdbApi.findByImdbId(it)
-        } ?: title.takeIf { it.isNotBlank() }?.let { omdbApi.search(it, year, type) }?.search?.firstOrNull()?.imdbId?.let {
+        } ?: title.takeIf { it.isNotBlank() }
+            ?.let { omdbApi.search(it, year, type) }?.search?.firstOrNull()?.imdbId?.let {
             omdbApi.findByImdbId(it)
         } ?: run {
             logger.warn(
@@ -215,11 +218,11 @@ class OmdbMetadataProvider(private val omdbApi: OmdbApi) : VideoMetadataProvider
     }
 
     private fun parseRatings(response: OmdbItemResponse): List<ExternalRating> =
-        response.ratings.mapNotNull {
-            when (it.source) {
-                "Internet Movie Database" -> ExternalRating(it.value.removeSuffix("/10"), ExternalRatingType.IMDB)
-                "Rotten Tomatoes" -> ExternalRating(it.value.removeSuffix("%"), ExternalRatingType.ROTTEN_TOMATOES)
-                "Metacritic" -> ExternalRating(it.value.removeSuffix("/100"), ExternalRatingType.META_CRITIC)
+        response.ratings.mapNotNull { (source, value) ->
+            when (source) {
+                "Internet Movie Database" -> ExternalRating(value.removeSuffix("/10"), ExternalRatingType.IMDB)
+                "Rotten Tomatoes" -> ExternalRating(value.removeSuffix("%"), ExternalRatingType.ROTTEN_TOMATOES)
+                "Metacritic" -> ExternalRating(value.removeSuffix("/100"), ExternalRatingType.META_CRITIC)
                 else -> null
             }
         }

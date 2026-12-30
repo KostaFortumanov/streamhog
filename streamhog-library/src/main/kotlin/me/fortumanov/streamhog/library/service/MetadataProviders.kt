@@ -15,7 +15,8 @@ class MetadataProviders(
 
     fun ordered(): List<VideoMetadataProvider> {
         val order = metadataConfiguration.providerOrder
-        return providers.sortedBy { provider -> order.indexOf(provider.name).takeIf { it >= 0 } ?: Int.MAX_VALUE }
+        return providers.filter { it.isConfigured() }
+            .sortedBy { provider -> order.indexOf(provider.name).takeIf { it >= 0 } ?: Int.MAX_VALUE }
     }
 
     fun findTvEpisodeDetails(
