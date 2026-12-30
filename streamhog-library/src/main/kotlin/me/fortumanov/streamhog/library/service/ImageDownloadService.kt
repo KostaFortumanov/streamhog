@@ -4,6 +4,7 @@ import me.fortumanov.streamhog.commons.util.loggerFor
 import me.fortumanov.streamhog.configuration.service.LibraryConfiguration
 import me.fortumanov.streamhog.library.domain.Image
 import me.fortumanov.streamhog.library.domain.ImageType
+import me.fortumanov.streamhog.library.domain.MediaItem
 import me.fortumanov.streamhog.library.domain.external.ExternalImage
 import me.fortumanov.streamhog.library.event.*
 import me.fortumanov.streamhog.library.repository.ImageRepository
@@ -27,6 +28,7 @@ class ImageDownloadService(
     private val tvShowService: TvShowService,
     private val movieService: MovieService,
     private val personRepository: PersonRepository,
+    private val frameExtractionService: FrameExtractionService,
 ) {
 
     private val logger = loggerFor<ImageDownloadService>()
@@ -41,6 +43,7 @@ class ImageDownloadService(
         event.externalImages?.mapNotNull { downloadImage(path, it) }?.let { images ->
             movieService.updateMovieImages(event.movie, images)
         }
+        extractMissingImages(event.movie.mediaItem) { extractMovieImages(event.movie.id) }
     }
 
     @Async
@@ -68,6 +71,7 @@ class ImageDownloadService(
         event.externalImage?.let { downloadImage(path, it) }?.let {
             tvShowService.updateEpisodeImage(event.episode, it)
         }
+        extractMissingImages(event.episode.mediaItem) { extractEpisodeImage(event.episode.id) }
     }
 
     @Async
@@ -76,11 +80,11 @@ class ImageDownloadService(
         val path = metadataPath.resolve("people")
         val externalByName = event.externalPeople.associateBy { it.name }
 
-        event.people.forEach { person ->
-            externalByName[person.name]?.externalImage?.let {
+        event.people.forEach { (id, name) ->
+            externalByName[name]?.externalImage?.let {
                 downloadImage(path, it)
             }?.let {
-                personRepository.updateImage(person.id, it)
+                personRepository.updateImage(id, it)
             }
         }
     }
@@ -88,7 +92,7 @@ class ImageDownloadService(
     fun downloadImage(directory: String, externalImage: ExternalImage): Image? =
         downloadImage(metadataPath.resolve(directory), externalImage)
 
-    fun saveUploadedImage(directory: String, bytes: ByteArray, extension: String, type: ImageType): Image {
+    fun saveImage(directory: String, bytes: ByteArray, extension: String, type: ImageType): Image {
         val destination = destinationPath(metadataPath.resolve(directory), type, extension)
         Files.write(destination, bytes)
         val [width, height] = readDimensions(destination)
@@ -102,6 +106,41 @@ class ImageDownloadService(
             )
         )
     }
+
+    private fun extractMissingImages(mediaItem: MediaItem, extract: () -> Unit) {
+        if (!libraryConfiguration.extractThumbnails) return
+
+        try {
+            extract()
+        } catch (e: Exception) {
+            logger.error("Extracting images of [{}] failed with error [{}]", mediaItem.path, e.message, e)
+        }
+    }
+
+    private fun extractMovieImages(movieId: Long) {
+        val movie = movieService.findMovieById(movieId) ?: return
+        val missingTypes = mapOf(
+            ImageType.POSTER to movie.poster,
+            ImageType.BACKDROP to movie.backdrop,
+            ImageType.THUMBNAIL to movie.thumbnail,
+        ).filterValues { it == null }.keys
+        if (missingTypes.isEmpty()) return
+
+        val frame = frameExtractionService.extractFrame(movie.mediaItem) ?: return
+        val images = missingTypes.map { saveExtractedImage("movies", frame, it) }
+        movieService.updateMovieImages(movie, images)
+    }
+
+    private fun extractEpisodeImage(episodeId: Long) {
+        val episode = tvShowService.findEpisodeById(episodeId) ?: return
+        if (episode.image != null) return
+
+        val frame = frameExtractionService.extractFrame(episode.mediaItem) ?: return
+        tvShowService.updateEpisodeImage(episode, saveExtractedImage("tv", frame, ImageType.THUMBNAIL))
+    }
+
+    private fun saveExtractedImage(directory: String, frame: ByteArray, type: ImageType): Image =
+        saveImage(directory, frame, "jpg", type)
 
     fun deleteImage(image: Image) {
         imageRepository.delete(image)

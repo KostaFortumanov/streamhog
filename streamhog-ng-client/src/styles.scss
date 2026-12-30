@@ -369,6 +369,7 @@ svg {
     }
 
     img {
+      object-fit: cover;
       transition: filter 180ms ease;
       background-color: var(--bg-tertiary);
     }

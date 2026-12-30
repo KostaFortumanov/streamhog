@@ -22,6 +22,9 @@ class OmdbApi(private val metadataConfiguration: MetadataConfiguration) {
     private val apiKey: String
         get() = metadataConfiguration.omdbApiKey
 
+    val isConfigured: Boolean
+        get() = apiKey.isNotBlank()
+
     fun validateKey(key: String): Boolean = runCatching {
         api.get()
             .uri {

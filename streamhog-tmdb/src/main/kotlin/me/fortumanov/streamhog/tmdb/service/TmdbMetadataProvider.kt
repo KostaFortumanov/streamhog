@@ -24,6 +24,8 @@ class TmdbMetadataProvider(
 
     private val logger = loggerFor<TmdbMetadataProvider>()
 
+    override fun isConfigured(): Boolean = tmdbApi.isConfigured
+
     override fun identifyMovie(title: String, year: String?, externalIds: ExternalIds): ExternalMovie? {
         val tmdbId = externalIds[ExternalIdType.TMDB]
         val movieDetails = tmdbId?.let {
@@ -384,7 +386,7 @@ class TmdbMetadataProvider(
             rating = String.format("%.1f", voteAverage),
             ratingType = ExternalRatingType.COMMUNITY
         ),
-    ) + if (metadataConfiguration.combineOmdbRatings) {
+    ) + if (metadataConfiguration.combineOmdbRatings && omdbMetadataProvider.isConfigured()) {
         omdbMetadataProvider.findRatings(externalIds)
     } else {
         emptyList()

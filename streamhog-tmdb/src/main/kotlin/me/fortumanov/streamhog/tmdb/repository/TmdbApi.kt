@@ -26,6 +26,9 @@ class TmdbApi(private val metadataConfiguration: MetadataConfiguration) {
         }
         .build()
 
+    val isConfigured: Boolean
+        get() = metadataConfiguration.tmdbReadAccessToken.isNotBlank()
+
     fun validateToken(token: String): Boolean = runCatching {
         api.get()
             .uri("/authentication")

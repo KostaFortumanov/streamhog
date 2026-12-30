@@ -158,20 +158,20 @@ class MetadataRefreshService(
 
     @Transactional
     fun refreshEpisode(episode: Episode, options: RefreshOptions) {
-        if (!options.shouldFetch) {
-            return
-        }
-
         val endNumber = if (options.replaceMetadata) parseEndNumber(episode) else episode.endNumber
 
-        val external = metadataProviders.findTvEpisodeDetails(
-            externalIds = episode.season.tvShow.externalIds,
-            seasonNumber = episode.season.number,
-            episodeNumbers = episode.number..(endNumber ?: episode.number),
-            episodeOrder = episode.season.tvShow.episodeOrder,
-        ) ?: return
+        val external = if (options.shouldFetch) {
+            metadataProviders.findTvEpisodeDetails(
+                externalIds = episode.season.tvShow.externalIds,
+                seasonNumber = episode.season.number,
+                episodeNumbers = episode.number..(endNumber ?: episode.number),
+                episodeOrder = episode.season.tvShow.episodeOrder,
+            )
+        } else {
+            null
+        }
 
-        val updated = if (options.replaceMetadata) {
+        val updated = if (external != null && options.replaceMetadata) {
             tvShowService.saveEpisode(
                 episode.copy(
                     endNumber = endNumber,
@@ -206,9 +206,8 @@ class MetadataRefreshService(
             episode
         }
 
-        external.image?.takeIf { options.replaceImages || episode.image == null }?.let {
-            eventPublisher.publishEvent(EpisodeSavedEvent(updated, it))
-        }
+        val image = external?.image?.takeIf { options.replaceImages || episode.image == null }
+        eventPublisher.publishEvent(EpisodeSavedEvent(updated, image))
     }
 
     private fun parseEndNumber(episode: Episode): Int? {
@@ -225,10 +224,6 @@ class MetadataRefreshService(
     @Transactional
     @CacheEvict(CacheKeys.LIBRARY_FILTER_OPTIONS, allEntries = true)
     fun refreshMovie(movie: Movie, options: RefreshOptions) {
-        if (!options.shouldFetch) {
-            return
-        }
-
         val existingImages = mapOf(
             ImageType.POSTER to movie.poster,
             ImageType.BACKDROP to movie.backdrop,
@@ -236,11 +231,15 @@ class MetadataRefreshService(
             ImageType.LOGO to movie.logo,
         )
 
-        val external = metadataProviders.ordered().firstNotNullOfOrNull {
-            it.identifyMovie(movie.title, movie.releaseDate?.year?.toString(), movie.externalIds)
-        } ?: return
+        val external = if (options.shouldFetch) {
+            metadataProviders.ordered().firstNotNullOfOrNull {
+                it.identifyMovie(movie.title, movie.releaseDate?.year?.toString(), movie.externalIds)
+            }
+        } else {
+            null
+        }
 
-        val updated = if (options.replaceMetadata) {
+        val updated = if (external != null && options.replaceMetadata) {
             val locked = movie.lockedFields
             val title = lockedOr(
                 lockedFields = locked,
@@ -298,9 +297,8 @@ class MetadataRefreshService(
             movie
         }
 
-        selectImages(external.images, existingImages, options).takeIf { it.isNotEmpty() }?.let {
-            eventPublisher.publishEvent(MovieSavedEvent(updated, it))
-        }
+        val images = external?.let { selectImages(it.images, existingImages, options) }?.takeIf { it.isNotEmpty() }
+        eventPublisher.publishEvent(MovieSavedEvent(updated, images))
     }
 
     private fun <T> lockedOr(lockedFields: Set<MetadataField>, field: MetadataField, current: T, external: T): T =

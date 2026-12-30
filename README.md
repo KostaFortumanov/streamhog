@@ -177,7 +177,7 @@ Almost everything is configured in the UI and stored in the database (`app_confi
 |-----------------------------|---------------------------------------------------------------------------------|----------------------------------------------|
 | Metadata                    | TMDB token, OMDb key, provider order, merging OMDb ratings into TMDB            |                                              |
 | OpenSubtitles               | API key and optional account for subtitle downloads                             |                                              |
-| Library scanning            | Metadata/image directory, scan threads, ffprobe probe size                      | `./data/metadata`                            |
+| Library scanning            | Metadata/image directory, scan threads, thumbnail extraction, ffprobe options   | `./data/metadata`                            |
 | Playback                    | Continue watching thresholds, progress report interval                          |                                              |
 | Transcoding                 | ffmpeg/ffprobe paths, segment length, concurrent jobs, transcode and cache dirs | `ffmpeg`, `./data/transcode`, `./data/cache` |
 | Video / Audio transcoding   | Hardware acceleration (none / VAAPI), quality, max height, tone mapping, codecs | software libx264                             |

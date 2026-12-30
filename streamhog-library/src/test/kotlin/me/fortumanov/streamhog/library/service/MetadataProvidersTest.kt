@@ -28,7 +28,18 @@ class MetadataProvidersTest : FunSpec({
             people = people,
         )
 
-    fun service(vararg providers: VideoMetadataProvider) = MetadataProviders(providers.toList(), mock())
+    fun service(vararg providers: VideoMetadataProvider): MetadataProviders {
+        providers.forEach { `when`(it.isConfigured()).thenReturn(true) }
+        return MetadataProviders(providers.toList(), mock())
+    }
+
+    test("leaves out providers that aren't configured") {
+        val configured = mock<VideoMetadataProvider>()
+        val unconfigured = mock<VideoMetadataProvider>()
+        `when`(configured.isConfigured()).thenReturn(true)
+
+        MetadataProviders(listOf(unconfigured, configured), mock()).ordered() shouldBe listOf(configured)
+    }
 
     test("returns the single episode unchanged") {
         val provider = mock<VideoMetadataProvider>()

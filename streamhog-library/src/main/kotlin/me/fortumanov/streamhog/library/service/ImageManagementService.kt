@@ -45,14 +45,14 @@ class ImageManagementService(
                 logger.error("Finding image candidates failed with error [{}]", it.message, it)
                 emptyList()
             }
-        }.distinctBy { it.url }.map {
+        }.distinctBy { it.url }.map { (url, previewUrl, width, height, language, source) ->
             ImageCandidateResponse(
-                url = it.url,
-                previewUrl = it.previewUrl,
-                width = it.width,
-                height = it.height,
-                language = it.language,
-                source = it.source,
+                url = url,
+                previewUrl = previewUrl,
+                width = width,
+                height = height,
+                language = language,
+                source = source,
             )
         }
     }
@@ -79,7 +79,7 @@ class ImageManagementService(
         }
         require(bytes.isNotEmpty()) { "Uploaded image is empty" }
 
-        val image = imageDownloadService.saveUploadedImage(owner.directory, bytes, extension, type)
+        val image = imageDownloadService.saveImage(owner.directory, bytes, extension, type)
         assignImage(owner, image)
     }
 

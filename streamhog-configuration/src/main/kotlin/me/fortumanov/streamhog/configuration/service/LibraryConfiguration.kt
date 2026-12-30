@@ -24,6 +24,9 @@ class LibraryConfiguration internal constructor(private val config: Configuratio
     val watchDelaySeconds: Long
         get() = config.getInt(keys.WATCH_DELAY_SECONDS).toLong()
 
+    val extractThumbnails: Boolean
+        get() = config.getBoolean(keys.EXTRACT_THUMBNAILS)
+
     val ffprobeProbeSize: String?
         get() = config.getString(keys.FFPROBE_PROBE_SIZE).ifBlank { null }
 
